@@ -279,11 +279,11 @@
 
   <script>
     /* =========================================================
-       CUSTOM PYTHON FASTAPI + SQLITE BACKEND URL
+       CUSTOM PYTHON FASTAPI + SQLITE BACKEND URL (LOCAL MACBOOK TUNNEL)
        ========================================================= */
     const API_URL = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
       ? 'http://127.0.0.1:8000'
-      : 'https://mydoctorg-backend.onrender.com'; // Update after Render deploy
+      : 'https://homepage-documented-pepper-mrs.trycloudflare.com';
 
     /* =========================================================
        AUDIO SYNTHESIS (CRANE, WELDING, FIRECRACKERS)
@@ -838,7 +838,7 @@
         window.location.href = 'New.html';
       } catch (err) {
         errBox.textContent = err.message === 'Failed to fetch'
-          ? 'Cannot reach Python backend at http://127.0.0.1:8000 — make sure uvicorn is running!'
+          ? 'Cannot reach local MacBook SQLite server — make sure uvicorn and cloudflared are running!'
           : err.message;
         errBox.classList.remove('hidden');
         submitBtn.disabled = false;
@@ -890,7 +890,7 @@
         window.location.href = 'New.html';
       } catch (err) {
         errBox.textContent = err.message === 'Failed to fetch'
-          ? 'Cannot reach Python backend at http://127.0.0.1:8000 — make sure uvicorn is running!'
+          ? 'Cannot reach local MacBook SQLite server — make sure uvicorn and cloudflared are running!'
           : err.message;
         errBox.classList.remove('hidden');
         loginBtn.disabled = false;
