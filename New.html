@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MyDoctorG — Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif}
+  .glass{background:rgba(13,20,38,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:1.5rem}
+  .ibox{background:rgba(4,9,23,0.8);border:1px solid rgba(51,65,85,0.6);color:#f8fafc}
+  .modal{opacity:0;pointer-events:none;visibility:hidden;transition:.3s}
+  .modal.show{opacity:1;pointer-events:auto;visibility:visible}
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .marquee-track{display:flex;width:max-content;animation:marqueeScroll 36s linear infinite}
+  .marquee-wrap:hover .marquee-track{animation-play-state:paused}
+
+  /* --- 500 Tiny Pixel Construction Crew Styles (Convoy-Triggered Build) --- */
+  body.building-active { overflow-x: hidden; }
+  body.building-active .build-stage {
+    opacity: 0;
+    filter: grayscale(1) brightness(0.75);
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  }
+  body.building-active .build-stage.crane-drop { transform: translateY(-45px); }
+  body.building-active .build-stage.carry-left { transform: translate(-40px, 15px) scale(0.97); }
+  body.building-active .build-stage.carry-right { transform: translate(-40px, 15px) scale(0.97); }
+  body.building-active .build-stage.carry-up { transform: translate(-35px, 25px) scale(0.97); }
+
+  body.building-active .build-stage.built {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  body.building-active .build-stage.painted,
+  body:not(.building-active) .build-stage {
+    opacity: 1;
+    transform: none;
+    filter: grayscale(0) brightness(1);
+  }
+
+  /* Dashed Blueprint Outlines during construction */
+  .blueprint-box {
+    position: fixed;
+    border: 1.5px dashed rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.02);
+    border-radius: 1.25rem;
+    pointer-events: none;
+    z-index: 45;
+    transition: opacity 0.24s ease;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .blueprint-label {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-size: 10px;
+    font-weight: 800;
+    color: rgba(250, 204, 21, 0.75);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #constructionHud {
+    font-family: 'JetBrains Mono', monospace;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
+  #constructionHud.hud-hide {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printableIdCard, #printableIdCard *, #printableSummaryCard, #printableSummaryCard * { visibility: visible; }
+    #printableIdCard, #printableSummaryCard { position: fixed; left: 0; top: 0; width: 100%; background: #0f172a !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="min-h-screen bg-[#070b14] text-slate-100 flex flex-col building-active">
+
+<!-- Construction Crew Top HUD -->
+<div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-4 py-1.5 flex items-center justify-between text-[11px] shadow-xl">
+  <div class="flex items-center gap-3">
+    <span class="px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold flex items-center gap-1.5">
+      <i class="fa-solid fa-train"></i> 500 CREW // 50 KM/H EXPRESS
+    </span>
+    <span id="buildPhaseText" class="text-slate-300 font-semibold hidden sm:inline">PHASE 1: CONVOY ENTERING FROM LEFT...</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="w-28 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+      <div id="buildProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 w-0 transition-all duration-75"></div>
+    </div>
+    <span id="buildPercent" class="text-amber-300 font-extrabold w-9 text-right">0%</span>
+    <button onclick="finishConstruction(true)" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] font-bold transition">
+      Skip
+    </button>
+  </div>
+</div>
+
+<!-- Canvas for 500 Pixel Workers, Gantry Crane, Paint Rollers & Welding Sparks -->
+<canvas id="workerCanvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
+<div id="blueprintLayer" class="fixed inset-0 pointer-events-none z-[45]"></div>
+
+<header id="stageHeader" data-blueprint="ZONE 01 // HEADER" class="build-stage crane-drop sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/80 border-b border-slate-800 px-6 h-20 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-lg shadow-lg shadow-emerald-500/25"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div><h1 class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">MyDoctorG</h1><p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
+  </div>
+  <div class="flex items-center gap-2">
+    <button onclick="generateVisitSummary()" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold hidden sm:flex items-center gap-1.5 transition" title="Generate 1-Click Doctor Visit Summary">
+      <i class="fa-solid fa-file-medical"></i> <span>Visit Summary</span>
+    </button>
+    <span id="userGreetingChip" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold items-center gap-1.5">
+      <i class="fa-solid fa-circle-user text-emerald-400"></i> <span id="userGreetingName">Hi, User</span>
+    </span>
+    <a id="headerSignupLink" href="index.html" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-bold items-center gap-1.5 transition">
+      <i class="fa-solid fa-user-plus"></i> <span>Sign Up / Log In</span>
+    </a>
+    <button onclick="replayConstruction()" class="text-xs px-3 py-1.5 rounded-xl ibox border-amber-400/30 text-amber-300 hover:border-amber-400 font-bold flex items-center gap-1.5 transition" title="Watch 500 Tiny Workers Rebuild">
+      <i class="fa-solid fa-helmet-safety"></i> <span class="hidden md:inline">Rebuild (500 Crew)</span>
+    </button>
+    <button id="headerLogoutBtn" onclick="logoutUser()" class="hidden text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition" title="Log Out">
+      <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
+    </button>
+  </div>
+</header>
+
+<!-- Moving Health Tips Marquee Ticker -->
+<div id="stageTicker" data-blueprint="ZONE 02 // TICKER BELT" class="build-stage crane-drop marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-2 overflow-hidden flex items-center relative">
+  <span class="px-3 py-0.5 ml-4 mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider shrink-0 z-10 flex items-center gap-1.5">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Health Pulse
+  </span>
+  <div class="overflow-hidden flex-1">
+    <div class="marquee-track text-xs text-slate-300 font-medium">
+      <div class="flex items-center gap-8 pr-8">
+        <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
+        <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
+        <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
+        <span><i class="fa-solid fa-sun text-orange-400 mr-1.5"></i>15 minutes of morning sunlight before 10 AM boosts natural Vitamin D & sleep quality.</span>
+        <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID & blood group updated for instant offline access.</span>
+      </div>
+      <div class="flex items-center gap-8 pr-8" aria-hidden="true">
+        <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
+        <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
+        <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
+        <span><i class="fa-solid fa-sun text-orange-400 mr-1.5"></i>15 minutes of morning sunlight before 10 AM boosts natural Vitamin D & sleep quality.</span>
+        <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID & blood group updated for instant offline access.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="max-w-7xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Box 1: AI Assistant with Read-Aloud & Multilingual Toggle -->
+<div id="stageBox1" data-blueprint="MODULE 01 // AI ASSISTANT" class="build-stage carry-left glass p-6 flex flex-col h-[580px]">
+  <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
+    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant</h3>
+    <div class="flex items-center gap-1.5">
+      <select id="aiLangSelect" class="text-[11px] px-2 py-1 rounded-full ibox text-cyan-300 font-bold focus:outline-none" title="AI Response Language">
+        <option value="English">EN</option>
+        <option value="Hinglish">Hinglish</option>
+        <option value="Hindi">हिंदी</option>
+        <option value="Kannada">ಕನ್ನಡ</option>
+      </select>
+      <button id="ttsToggleBtn" onclick="toggleAutoSpeak()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition" title="Toggle Auto Read-Aloud">
+        <i id="ttsIcon" class="fa-solid fa-volume-xmark"></i> <span id="ttsLabel">Voice Off</span>
+      </button>
+      <span class="hidden sm:inline text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">Active</span>
+    </div>
+  </div>
+  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-4 flex flex-col">
+    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
+      <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada.</span>
+      <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
+    </div>
+  </div>
+  <div class="flex gap-3">
+    <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+    <button id="weldBtn1" onclick="sendChat()" class="weld-target px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Box 2: Specialist & Nearby Care Finder -->
+<div id="stageBox2" data-blueprint="MODULE 02 // SPECIALIST & CARE FINDER" class="build-stage carry-right glass p-6 flex flex-col h-[580px] relative">
+  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
+    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder</h3>
+    <button id="savedTabBtn" onclick="toggleSavedView()" class="text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition">
+      <i class="fa-solid fa-star mr-1"></i> Saved (<span id="savedCount">0</span>)
+    </button>
+  </div>
+  <div class="grid grid-cols-2 gap-3 my-3">
+    <div>
+      <label class="text-xs font-bold text-slate-400">City</label>
+      <div class="relative">
+        <input id="searchCity" type="text" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-sm">
+        <button onclick="detectCity(true)" class="absolute right-2 top-3 text-emerald-400"><i id="locIcon" class="fa-solid fa-location-crosshairs"></i></button>
+      </div>
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Specialty</label>
+      <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+    </div>
+  </div>
+  <!-- Quick Nearby Care Maps Shortcuts -->
+  <div class="grid grid-cols-3 gap-2 mb-3">
+    <button onclick="openNearbyCare('24/7 Pharmacy')" class="py-1.5 px-2 rounded-xl ibox hover:border-cyan-400 text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
+      <i class="fa-solid fa-pills"></i> 24/7 Pharmacy
+    </button>
+    <button onclick="openNearbyCare('Blood Test Diagnostic Lab')" class="py-1.5 px-2 rounded-xl ibox hover:border-emerald-400 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
+      <i class="fa-solid fa-vial"></i> Blood Labs
+    </button>
+    <button onclick="openNearbyCare('24 Hour Emergency Hospital')" class="py-1.5 px-2 rounded-xl ibox hover:border-rose-400 text-[11px] font-bold text-rose-300 flex items-center justify-center gap-1 transition">
+      <i class="fa-solid fa-truck-medical"></i> Emergency
+    </button>
+  </div>
+  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();searchDocs()" class="weld-target w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm mb-3">Search Specialists</button>
+  <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+    <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
+  </div>
+  <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:200,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
+</div>
+
+<!-- Box 3: BMI, Water & AI Diet Planner -->
+<div id="stageBox3" data-blueprint="MODULE 03 // VITALS & DIET ENGINE" class="build-stage carry-up glass p-6 flex flex-col h-[580px] justify-between">
+  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
+    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> BMI, Water & AI Diet Planner</h3>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleModal('profileModal')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Patient Profile">
+        <i class="fa-solid fa-user-pen mr-1"></i>Profile
+      </button>
+      <span id="bmiBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">BMI: --</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 my-2">
+    <div>
+      <label class="text-xs font-bold text-slate-400">Height (cm)</label>
+      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Weight (kg)</label>
+      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Age & Gender</label>
+      <div class="flex gap-1.5 mt-1">
+        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2.5 rounded-xl text-sm">
+        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2.5 rounded-xl text-sm">
+          <option value="Male">M</option>
+          <option value="Female">F</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Activity Level</label>
+      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+        <option value="1.2">Sedentary (Desk)</option>
+        <option value="1.55" selected>Moderate (Walk/Gym)</option>
+        <option value="1.725">Active (Sports/Heavy)</option>
+      </select>
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Diet Type</label>
+      <select id="dietType" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+        <option value="Vegetarian">Vegetarian</option>
+        <option value="Non-Vegetarian">Non-Vegetarian</option>
+        <option value="Eggetarian">Eggetarian</option>
+        <option value="Vegan">Vegan</option>
+      </select>
+    </div>
+    <div>
+      <label class="text-xs font-bold text-slate-400">Health Goal</label>
+      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+        <option value="Maintain">Maintain Fitness</option>
+        <option value="Weight Loss">Weight Loss</option>
+        <option value="Muscle Gain">Muscle Gain</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-3 gap-2.5">
+    <div class="ibox p-3 rounded-xl text-center">
+      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Daily Water</p>
+      <p id="waterTargetOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- L</p>
+      <p id="waterGlassesOut" class="text-[10px] text-slate-400">Enter weight</p>
+    </div>
+    <div class="ibox p-3 rounded-xl text-center">
+      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meal Timing</p>
+      <p id="mealFreqOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- Meals</p>
+      <p id="mealGapOut" class="text-[10px] text-slate-400">Select goal</p>
+    </div>
+    <div class="ibox p-3 rounded-xl text-center">
+      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Daily Target</p>
+      <p id="calTargetOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- kcal</p>
+      <p id="bmiResult" class="text-[10px] text-slate-400">BMI: --</p>
+    </div>
+  </div>
+
+  <button id="weldBtn3" onclick="generateDietPlan()" class="weld-target w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Complete AI Diet & Schedule
+  </button>
+</div>
+
+<!-- Box 4: AI Lab Report Explainer & Drug Interaction Checker -->
+<div id="stageBox4" data-blueprint="MODULE 04 // LAB & DRUG AI" class="build-stage carry-up glass p-6 flex flex-col h-[580px] justify-between">
+  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
+    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Lab & Medicine Analyzer</h3>
+    <div class="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+      <button id="tabLabBtn" onclick="switchAnalyzerTab('lab')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition">Lab Report</button>
+      <button id="tabDrugBtn" onclick="switchAnalyzerTab('drug')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Drug Check</button>
+    </div>
+  </div>
+
+  <!-- Tab A: Lab Report Explainer -->
+  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-3 gap-3">
+    <div>
+      <label class="text-xs font-bold text-slate-400">Paste Blood Test / Prescription Values</label>
+      <textarea id="labInputText" rows="4" placeholder="Example: Hemoglobin 10.8 g/dL, WBC 12,400, Vitamin D 16 ng/mL, HbA1c 6.3%..." class="ibox w-full p-3 rounded-xl text-xs mt-1.5 resize-none focus:outline-none focus:border-cyan-400"></textarea>
+    </div>
+    <div id="labResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
+      <p class="text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Paste any lab report values above to get a simple breakdown of normal vs. out-of-range markers and questions to ask your doctor.</p>
+    </div>
+    <button onclick="analyzeLabReport()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-file-waveform"></i> Explain Lab Report in Simple Terms
+    </button>
+  </div>
+
+  <!-- Tab B: Drug Interaction & Timing Checker -->
+  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-3">
+    <div>
+      <label class="text-xs font-bold text-slate-400">Enter 2 or More Medicines (comma separated)</label>
+      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-3 rounded-xl text-xs mt-1.5 focus:outline-none focus:border-amber-400">
+    </div>
+    <div id="drugResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
+      <p class="text-slate-400"><i class="fa-solid fa-capsules text-amber-400 mr-1.5"></i>Check potential interactions, whether to take before or after meals, and key side-effect warnings.</p>
+    </div>
+    <button onclick="checkDrugInteractions()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-shield-virus"></i> Check Interactions & Food Timing
+    </button>
+  </div>
+</div>
+</main>
+
+<!-- Doctor Visit Summary Modal -->
+<div id="visitSummaryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col border border-emerald-500/40">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <h3 class="font-extrabold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-file-medical"></i> Doctor Visit Summary Report</h3>
+      <button onclick="toggleModal('visitSummaryModal')" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    <div id="printableSummaryCard" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">
+      Compiling your clinical summary...
+    </div>
+    <div class="flex gap-2">
+      <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs"><i class="fa-solid fa-print mr-1"></i> Print / Save PDF</button>
+      <button onclick="toggleModal('visitSummaryModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sign-Up / Login Required Gate Modal -->
+<div id="signupGateModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-sm p-6 space-y-4 border border-emerald-500/40 text-center shadow-2xl">
+    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mx-auto">
+      <i class="fa-solid fa-user-lock"></i>
+    </div>
+    <div class="space-y-1">
+      <h3 class="font-extrabold text-lg text-white">Account Required</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">Sign up or log in to your MyDoctorG account first to search specialists near you and unlock personalized doctor recommendations.</p>
+    </div>
+    <div class="flex flex-col gap-2 pt-1">
+      <a href="index.html" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-user-plus"></i> Go to Sign Up / Log In
+      </a>
+      <button onclick="toggleModal('signupGateModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+        Maybe Later
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Diet Plan Modal -->
+<div id="dietModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <h3 class="font-extrabold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-bowl-food"></i> Your Personalized Diet & Water Schedule</h3>
+      <button onclick="toggleModal('dietModal')" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    <div id="dietPlanContent" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">
+      Generating your custom plan...
+    </div>
+    <button onclick="toggleModal('dietModal')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs">Close</button>
+  </div>
+</div>
+
+<!-- Patient Profile Modal -->
+<div id="profileModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+  <div class="glass w-full max-w-md p-6 space-y-3 border-emerald-500/30">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <div>
+        <h3 class="font-extrabold text-emerald-400">Patient Profile</h3>
+        <p class="text-[11px] text-slate-400">Set up your health details for personalized care</p>
+      </div>
+      <button onclick="toggleModal('profileModal')" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    <input id="profileName" type="text" placeholder="Full Name" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <div class="grid grid-cols-2 gap-2.5">
+      <input id="profileAge" type="number" placeholder="Age" class="ibox w-full p-2.5 rounded-xl text-sm">
+      <select id="profileBlood" class="ibox w-full p-2.5 rounded-xl text-sm">
+        <option value="A+">Blood: A+</option><option value="A-">Blood: A-</option>
+        <option value="B+">Blood: B+</option><option value="B-">Blood: B-</option>
+        <option value="O+">Blood: O+</option><option value="O-">Blood: O-</option>
+        <option value="AB+">Blood: AB+</option><option value="AB-">Blood: AB-</option>
+      </select>
+    </div>
+    <input id="profileCity" type="text" placeholder="City" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <input id="profilePhone" type="text" placeholder="Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <input id="profileEmergency" type="text" placeholder="Emergency Contact & Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <textarea id="profileHistory" placeholder="Medical History / Allergies" class="ibox w-full p-2.5 rounded-xl text-sm resize-none"></textarea>
+    <div class="flex gap-2 pt-1">
+      <button onclick="saveProfile()" class="flex-1 py-3 bg-emerald-500 text-slate-950 font-extrabold rounded-xl text-xs">Save & Continue</button>
+      <button onclick="openMedicalIdCard()" class="px-4 py-3 ibox border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 font-extrabold rounded-xl text-xs flex items-center gap-1.5">
+        <i class="fa-solid fa-qrcode"></i> Medical ID & QR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Offline Medical ID Card & QR Modal -->
+<div id="medicalIdModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-md p-6 space-y-4 border-cyan-500/40">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <h3 class="font-extrabold text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Offline Emergency Medical ID</h3>
+      <button onclick="toggleModal('medicalIdModal')" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    <div id="printableIdCard" class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-4">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">Emergency Medical ID</span>
+          <h4 id="cardName" class="text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
+          <p id="cardMeta" class="text-xs text-slate-400">Age: -- • City: --</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] text-slate-400 block">Blood Group</span>
+          <span id="cardBlood" class="text-2xl font-extrabold text-rose-500">--</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-4">
+        <div class="space-y-2 text-xs flex-1">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Allergies / Conditions</span>
+            <p id="cardHistory" class="text-slate-200 font-semibold">None listed</p>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Emergency ICE Contact</span>
+            <p id="cardEmergency" class="text-emerald-400 font-bold">Not set</p>
+          </div>
+        </div>
+        <div class="bg-white p-2 rounded-xl shrink-0" id="medicalQrBox" title="Scan for offline emergency info"></div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs"><i class="fa-solid fa-print mr-1"></i> Print / Save PDF</button>
+      <button onclick="toggleModal('medicalIdModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL="/api/chat";
+let history=[], currentDocs=[], showingSaved=false, autoSpeak=false;
+
+/* =========================================================
+   AUTH HELPERS (USER GREETING & LOGOUT)
+   ========================================================= */
+function getLoggedInUser() {
+  try {
+    const u = JSON.parse(localStorage.getItem('mydoctorg_user') || 'null');
+    return (u && u.name && u.email) ? u : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function isUserSignedUp() {
+  return !!getLoggedInUser();
+}
+
+function logoutUser() {
+  localStorage.removeItem('mydoctorg_user');
+  window.location.href = 'index.html';
+}
+
+/* =========================================================
+   500 WORKERS: CONVOY-TRIGGERED LEFT -> RIGHT 50 KM/H EXPRESS
+   ========================================================= */
+let buildRaf=null, buildStart=0, buildDone=false, audioCtx=null;
+const WORKER_COUNT = 500;
+const BUILD_DURATION = 3500;
+const TRAIN_SPEED = 7.4;
+
+const wx = new Float32Array(WORKER_COUNT);
+const wy = new Float32Array(WORKER_COUNT);
+const wtx = new Float32Array(WORKER_COUNT);
+const wty = new Float32Array(WORKER_COUNT);
+const wexit = new Float32Array(WORKER_COUNT);
+const wphase = new Float32Array(WORKER_COUNT);
+const wrole = new Uint8Array(WORKER_COUNT);
+
+let sparks=[], paintStrokes=[], stageZones=[];
+
+function playTone(freq, dur, type='square', vol=0.015){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type=type; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+
+function createBlueprints(){
+  const layer=document.getElementById('blueprintLayer');
+  layer.innerHTML='';
+  stageZones=[];
+  document.querySelectorAll('.build-stage').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    const box=document.createElement('div');
+    box.className='blueprint-box';
+    box.style.left=r.left+'px';
+    box.style.top=r.top+'px';
+    box.style.width=r.width+'px';
+    box.style.height=r.height+'px';
+    box.innerHTML=`<span class="blueprint-label">${el.dataset.blueprint||'BUILD ZONE'}</span>`;
+    layer.appendChild(box);
+
+    stageZones.push({
+      el,
+      box,
+      buildTriggerX: r.left + Math.min(80, r.width * 0.18),
+      paintTriggerX: r.left + r.width * 0.65,
+      built: false,
+      painted: false
+    });
+  });
+}
+
+function initWorkers(){
+  const W=window.innerWidth, H=window.innerHeight;
+  const targets=[
+    document.getElementById('stageHeader'),
+    document.getElementById('stageBox1'),
+    document.getElementById('stageBox2'),
+    document.getElementById('stageBox3'),
+    document.getElementById('stageBox4')
+  ].filter(Boolean).map(el=>el.getBoundingClientRect());
+
+  sparks=[]; paintStrokes=[];
+  const roleMap=[0, 0, 1, 2, 3];
+
+  for(let i=0;i<WORKER_COUNT;i++){
+    const rCode=roleMap[i%5];
+    const tRect=targets[i % targets.length];
+    const tx=tRect.left + 12 + ((i*47) % Math.max(40, (tRect.width-24)|0));
+    const ty=Math.min(H-20, tRect.top + 12 + ((i*67) % Math.max(30, (tRect.height-24)|0)));
+
+    wrole[i]=rCode;
+    wx[i] = -18 - (i % 25) * 18;
+    wy[i] = Math.min(H-18, Math.max(32, ty + (Math.random()*100 - 50)));
+    wtx[i] = tx;
+    wty[i] = ty;
+    wexit[i] = W + 40 + (i % 25) * 16;
+    wphase[i] = (i % 20) * 0.31;
+  }
+}
+
+function drawWorkersSinglePass(ctx, t, clockingOut){
+  ctx.fillStyle='#1e293b';
+  ctx.beginPath();
+  for(let i=0;i<WORKER_COUNT;i++){
+    const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+    const px=(wx[i]+0.5)|0;
+    const py=(wy[i]+bob+0.5)|0;
+    ctx.rect(px-2.5, py+3, 2, 4);
+    ctx.rect(px+1, py+3, 2, 4);
+  }
+  ctx.fill();
+
+  ctx.fillStyle='#facc15';
+  ctx.beginPath();
+  for(let i=0;i<WORKER_COUNT;i++){
+    if(wrole[i]===3) continue;
+    const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+    const px=(wx[i]+0.5)|0;
+    const py=(wy[i]+bob+0.5)|0;
+    ctx.rect(px-3.5, py-2.5, 7, 6);
+  }
+  ctx.fill();
+
+  ctx.fillStyle='#38bdf8';
+  ctx.beginPath();
+  for(let i=0;i<WORKER_COUNT;i++){
+    if(wrole[i]!==3) continue;
+    const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+    const px=(wx[i]+0.5)|0;
+    const py=(wy[i]+bob+0.5)|0;
+    ctx.rect(px-3.5, py-2.5, 7, 6);
+  }
+  ctx.fill();
+
+  ctx.fillStyle='#fed7aa';
+  ctx.beginPath();
+  for(let i=0;i<WORKER_COUNT;i++){
+    const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+    const px=(wx[i]+0.5)|0;
+    const py=(wy[i]+bob+0.5)|0;
+    ctx.rect(px-3, py-6.5, 6, 4);
+  }
+  ctx.fill();
+
+  ctx.fillStyle='#eab308';
+  ctx.beginPath();
+  for(let i=0;i<WORKER_COUNT;i++){
+    const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+    const px=(wx[i]+0.5)|0;
+    const py=(wy[i]+bob+0.5)|0;
+    ctx.rect(px-4, py-9, 8, 2.5);
+  }
+  ctx.fill();
+
+  if(!clockingOut){
+    ctx.fillStyle='#10b981';
+    ctx.beginPath();
+    for(let i=0;i<WORKER_COUNT;i++){
+      if(wrole[i]!==1) continue;
+      const bob=Math.sin(t*0.025 + wphase[i])*1.4;
+      const px=(wx[i]+0.5)|0;
+      const py=(wy[i]+bob+0.5)|0;
+      ctx.rect(px-5, py-13.5, 10, 3);
+    }
+    ctx.fill();
+  }
+}
+
+function spawnSparks(x, y, count=2){
+  for(let i=0;i<count;i++){
+    sparks.push({
+      x, y,
+      vx:(Math.random()-0.5)*5,
+      vy:-Math.random()*4 - 1,
+      life:11 + Math.random()*7
+    });
+  }
+}
+
+function startConstruction(){
+  buildDone=false;
+  document.body.classList.add('building-active');
+  document.getElementById('constructionHud').classList.remove('hud-hide');
+  document.querySelectorAll('.build-stage').forEach(el=>el.classList.remove('built','painted'));
+
+  const canvas=document.getElementById('workerCanvas');
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+
+  createBlueprints();
+  initWorkers();
+  buildStart=performance.now();
+
+  let lastSound=0;
+
+  function loop(now){
+    if(buildDone) return;
+    const elapsed=now - buildStart;
+    const pct=Math.min(100, Math.floor((elapsed / BUILD_DURATION)*100));
+
+    document.getElementById('buildProgressBar').style.width=pct+'%';
+    document.getElementById('buildPercent').innerText=pct+'%';
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const clockingOut = pct >= 72;
+    let convoyFrontX = -100;
+    for(let i=0;i<WORKER_COUNT;i++){
+      if(!clockingOut){
+        const dx = wtx[i] - wx[i];
+        const dy = wty[i] - wy[i];
+        const distSq = dx*dx + dy*dy;
+        if(distSq > 9){
+          const invDist = 1 / Math.sqrt(distSq);
+          wx[i] += dx * invDist * TRAIN_SPEED;
+          wy[i] += dy * invDist * TRAIN_SPEED;
+        } else {
+          if((i & 15) === 0 && pct > 35){
+            if(wrole[i]===3) spawnSparks(wx[i]+4, wy[i]-2, 1);
+            else if(wrole[i]===2) paintStrokes.push({x:wx[i], y:wy[i]-4, r:16, life:14});
+          }
+        }
+      } else {
+        if(wx[i] < wexit[i]){
+          wx[i] += TRAIN_SPEED * 1.45;
+        }
+      }
+      if(wx[i] > convoyFrontX) convoyFrontX = wx[i];
+    }
+
+    let builtCount = 0;
+    for(let z=0; z<stageZones.length; z++){
+      const zone = stageZones[z];
+      if(!zone.built && convoyFrontX >= zone.buildTriggerX){
+        zone.built = true;
+        zone.el.classList.add('built');
+      }
+      if(!zone.painted && convoyFrontX >= zone.paintTriggerX){
+        zone.painted = true;
+        zone.el.classList.add('painted');
+        zone.box.style.opacity = '0';
+      }
+      if(zone.built) builtCount++;
+    }
+
+    if(clockingOut){
+      document.getElementById('buildPhaseText').innerText='PHASE 4: 500 CREW EXITING RIGHT AT 50 KM/H!';
+    } else if(builtCount >= stageZones.length){
+      document.getElementById('buildPhaseText').innerText='PHASE 3: WELDING & FINISHING DETAILS...';
+    } else if(builtCount > 0){
+      document.getElementById('buildPhaseText').innerText=`PHASE 2: CONVOY BUILDING ZONE ${builtCount}/${stageZones.length}...`;
+    }
+
+    if(pct < 28){
+      const hdr=document.getElementById('stageHeader').getBoundingClientRect();
+      const craneX=Math.max(hdr.left + 30, Math.min(hdr.right - 30, convoyFrontX));
+      const hookY=Math.min(hdr.bottom-8, (pct/28)*85);
+      ctx.strokeStyle='#facc15';
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(craneX, 26);
+      ctx.lineTo(craneX, hookY);
+      ctx.stroke();
+      ctx.fillStyle='#eab308';
+      ctx.fillRect(craneX-14, 24, 28, 6);
+      ctx.fillStyle='#f8fafc';
+      ctx.fillRect(craneX-3, hookY, 6, 8);
+      if(now - lastSound > 160){ playTone(180, 0.05, 'sawtooth', 0.008); lastSound=now; }
+    }
+
+    drawWorkersSinglePass(ctx, now, clockingOut);
+
+    for(let idx=paintStrokes.length-1;idx>=0;idx--){
+      const p=paintStrokes[idx];
+      ctx.fillStyle=`rgba(16, 185, 129, ${p.life/65})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+      p.life--;
+      if(p.life<=0) paintStrokes.splice(idx,1);
+    }
+
+    if(pct < 76){
+      document.querySelectorAll('.build-stage.built .weld-target').forEach(btn=>{
+        if(Math.random() < 0.55){
+          const r=btn.getBoundingClientRect();
+          spawnSparks(r.left + Math.random()*r.width, r.top + r.height*0.5, 2);
+        }
+      });
+      if(builtCount > 0 && now - lastSound > 110){ playTone(950 + Math.random()*450, 0.03, 'sawtooth', 0.01); lastSound=now; }
+    }
+
+    for(let idx=sparks.length-1;idx>=0;idx--){
+      const s=sparks[idx];
+      ctx.fillStyle = s.life > 6 ? '#fef08a' : '#f97316';
+      ctx.fillRect(s.x, s.y, 2.5, 2.5);
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.3;
+      s.life--;
+      if(s.life<=0) sparks.splice(idx,1);
+    }
+
+    if(elapsed >= BUILD_DURATION){
+      finishConstruction(false);
+    } else {
+      buildRaf=requestAnimationFrame(loop);
+    }
+  }
+  buildRaf=requestAnimationFrame(loop);
+}
+
+function finishConstruction(skipped){
+  buildDone=true;
+  if(buildRaf) cancelAnimationFrame(buildRaf);
+  document.body.classList.remove('building-active');
+  document.querySelectorAll('.build-stage').forEach(el=>el.classList.add('built','painted'));
+  document.getElementById('blueprintLayer').innerHTML='';
+  document.getElementById('constructionHud').classList.add('hud-hide');
+  const canvas=document.getElementById('workerCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  if(!skipped){
+    playTone(523.25, 0.1, 'triangle', 0.02);
+    setTimeout(()=>playTone(659.25, 0.15, 'triangle', 0.02), 90);
+  }
+}
+
+function replayConstruction(){
+  finishConstruction(true);
+  document.getElementById('blueprintLayer').style.opacity='1';
+  setTimeout(startConstruction, 40);
+}
+
+/* =========================================================
+   MYDOCTORG DASHBOARD LOGIC
+   ========================================================= */
+const toggleModal=id=>document.getElementById(id).classList.toggle('show');
+
+function toggleAutoSpeak(){
+  autoSpeak=!autoSpeak;
+  const btn=document.getElementById('ttsToggleBtn');
+  const icon=document.getElementById('ttsIcon');
+  const lbl=document.getElementById('ttsLabel');
+  if(autoSpeak){
+    btn.className='text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5 transition';
+    icon.className='fa-solid fa-volume-high';
+    lbl.innerText='Voice On';
+  } else {
+    window.speechSynthesis?.cancel();
+    btn.className='text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition';
+    icon.className='fa-solid fa-volume-xmark';
+    lbl.innerText='Voice Off';
+  }
+}
+
+function speakText(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean=text.replace(/<[^>]*>?/gm,'').replace(/[*#_]/g,'').trim();
+  if(!clean) return;
+  const lang = document.getElementById('aiLangSelect')?.value || 'English';
+  const utter=new SpeechSynthesisUtterance(clean);
+  utter.lang = lang==='Hindi' ? 'hi-IN' : lang==='Kannada' ? 'kn-IN' : 'en-IN';
+  utter.rate=1.0;
+  window.speechSynthesis.speak(utter);
+}
+
+async function detectCity(tr=false){
+  try{
+    const r=await fetch('https://ipwho.is/');
+    const d=await r.json();
+    const c=d.city||'Bengaluru';
+    document.getElementById('searchCity').value=c;
+    document.getElementById('profileCity').value=c;
+    if(tr && isUserSignedUp()) searchDocs();
+  }catch(e){document.getElementById('searchCity').value='Bengaluru';}
+}
+
+function openNearbyCare(queryType){
+  const city = document.getElementById('searchCity').value || 'Bengaluru';
+  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryType + ' near ' + city)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  startConstruction();
+
+  let p={};
+  try{
+    p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}');
+    ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k=>{
+      const el=document.getElementById('profile'+k);
+      if(el&&p[k.toLowerCase()])el.value=p[k.toLowerCase()];
+    });
+    if(p.age) document.getElementById('dietAge').value=p.age;
+  }catch(e){}
+
+  if(p.city)document.getElementById('searchCity').value=p.city;
+  else detectCity(false);
+
+  updateSavedCount();
+
+  const loggedUser = getLoggedInUser();
+  if(loggedUser){
+    const firstName = loggedUser.name.trim().split(/\s+/)[0] || 'User';
+    const greetingChip = document.getElementById('userGreetingChip');
+    const greetingName = document.getElementById('userGreetingName');
+    const logoutBtn = document.getElementById('headerLogoutBtn');
+    if(greetingChip && greetingName){
+      greetingName.textContent = `Hi, ${firstName}`;
+      greetingChip.classList.remove('hidden');
+      greetingChip.classList.add('inline-flex');
+    }
+    if(logoutBtn){
+      logoutBtn.classList.remove('hidden');
+      logoutBtn.classList.add('inline-flex');
+    }
+    searchDocs();
+  } else {
+    const signupLink=document.getElementById('headerSignupLink');
+    if(signupLink){ signupLink.classList.remove('hidden'); signupLink.classList.add('inline-flex'); }
+    document.getElementById('doctorResults').innerHTML=`
+      <div class="p-8 text-center space-y-3">
+        <p class="text-xs text-slate-400">Sign up or log in to search doctors in your city.</p>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition">
+          <i class="fa-solid fa-user-plus"></i> Sign Up / Log In Now
+        </a>
+      </div>`;
+  }
+});
+
+/* =========================================================
+   LAB REPORT EXPLAINER & DRUG INTERACTION CHECKER
+   ========================================================= */
+function switchAnalyzerTab(tab){
+  const isLab = tab === 'lab';
+  document.getElementById('labTabPanel').classList.toggle('hidden', !isLab);
+  document.getElementById('labTabPanel').classList.toggle('flex', isLab);
+  document.getElementById('drugTabPanel').classList.toggle('hidden', isLab);
+  document.getElementById('drugTabPanel').classList.toggle('flex', !isLab);
+
+  document.getElementById('tabLabBtn').className = isLab
+    ? 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition'
+    : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition';
+  document.getElementById('tabDrugBtn').className = !isLab
+    ? 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-extrabold transition'
+    : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition';
+}
+
+async function analyzeLabReport(){
+  const raw = document.getElementById('labInputText').value.trim();
+  const out = document.getElementById('labResultBox');
+  if(!raw){
+    out.innerHTML = `<p class="text-rose-400">Please paste your blood test or lab values first.</p>`;
+    return;
+  }
+  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Analyzing lab markers...</p></div>`;
+  try{
+    const reply = await callAI([
+      {role:"system",content:"You are MyDoctorG Lab Explainer AI. Translate medical lab results into simple, reassuring patient-friendly language. Highlight any out-of-range values with <b> tags, explain what each marker means, and list 2 questions to ask a doctor. Use clean HTML (<br>, <b>) without markdown asterisks."},
+      {role:"user",content:`Explain these lab values:\n${raw}`}
+    ]);
+    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){
+    out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`;
+  }
+}
+
+async function checkDrugInteractions(){
+  const meds = document.getElementById('drugInputText').value.trim();
+  const out = document.getElementById('drugResultBox');
+  if(!meds){
+    out.innerHTML = `<p class="text-rose-400">Please enter at least 2 medicine names.</p>`;
+    return;
+  }
+  out.innerHTML = `<div class="p-6 text-center text-amber-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Checking interactions & food timing...</p></div>`;
+  try{
+    const reply = await callAI([
+      {role:"system",content:"You are MyDoctorG Pharmacology Assistant. Check potential interactions between the listed medications, specify whether each should be taken before or after food, and note key precautions. Use clean HTML (<br>, <b>) without markdown asterisks."},
+      {role:"user",content:`Check interactions and timing for: ${meds}`}
+    ]);
+    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){
+    out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`;
+  }
+}
+
+/* =========================================================
+   DOCTOR VISIT SUMMARY
+   ========================================================= */
+async function generateVisitSummary(){
+  const p = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}');
+  const recentChat = history.slice(-4).map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n') || 'No recent symptom chat logged.';
+  const box = document.getElementById('printableSummaryCard');
+
+  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling your clinical Doctor Visit Summary...</p></div>`;
+  toggleModal('visitSummaryModal');
+
+  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:
+- Patient: ${p.name || 'Patient'}, Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}
+- Allergies/History: ${p.history || 'None reported'}
+- Recent AI Symptom Discussion: ${recentChat}
+
+Format cleanly with sections: Patient Overview, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
+
+  try{
+    const summary = await callAI([
+      {role:"system",content:"You are MyDoctorG Clinical Scribe AI. Format a crisp, doctor-ready visit summary using clean HTML tags (<b>, <br>) without markdown asterisks."},
+      {role:"user",content:prompt}
+    ]);
+    box.innerHTML = `<div class="space-y-2">${summary.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){
+    box.innerHTML = `<div class="space-y-2">
+      <p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot</p>
+      <p><b>Patient:</b> ${p.name || 'Guest'} (${p.age || '--'} yrs, Blood: ${p.blood || '--'})</p>
+      <p><b>Allergies/History:</b> ${p.history || 'None listed'}</p>
+      <p class="text-[11px] text-slate-400 pt-2">Note: Connect /api/chat for full AI narrative synthesis.</p>
+    </div>`;
+  }
+}
+
+/* =========================================================
+   MEDICAL ID, DIET PLANNER, AI CHAT & SPECIALIST SEARCH
+   ========================================================= */
+function openMedicalIdCard(){
+  saveProfile(false);
+  const p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}');
+  document.getElementById('cardName').innerText=p.name||'Guest Patient';
+  document.getElementById('cardMeta').innerText=`Age: ${p.age||'--'} • City: ${p.city||'--'} • Ph: ${p.phone||'--'}`;
+  document.getElementById('cardBlood').innerText=p.blood||'O+';
+  document.getElementById('cardHistory').innerText=p.history||'No known allergies';
+  document.getElementById('cardEmergency').innerText=p.emergency||'Not set';
+
+  const qrBox=document.getElementById('medicalQrBox');
+  qrBox.innerHTML='';
+  const qrPayload=`MYDOCTORG EMERGENCY ID\nName: ${p.name||'N/A'}\nBlood: ${p.blood||'N/A'}\nAge: ${p.age||'N/A'}\nAllergies/History: ${p.history||'None'}\nICE Contact: ${p.emergency||'N/A'}`;
+  new QRCode(qrBox,{text:qrPayload,width:96,height:96,colorDark:"#070b14",colorLight:"#ffffff"});
+
+  document.getElementById('profileModal').classList.remove('show');
+  toggleModal('medicalIdModal');
+}
+
+function calcHealthPlan(){
+  const h=parseFloat(document.getElementById('vitalsHeight').value);
+  const w=parseFloat(document.getElementById('vitalsWeight').value);
+  const age=parseFloat(document.getElementById('dietAge').value)||25;
+  const gender=document.getElementById('dietGender').value;
+  const act=parseFloat(document.getElementById('dietActivity').value);
+  const goal=document.getElementById('dietGoal').value;
+
+  const badge=document.getElementById('bmiBadge');
+  const bmiOut=document.getElementById('bmiResult');
+  const waterOut=document.getElementById('waterTargetOut');
+  const glassesOut=document.getElementById('waterGlassesOut');
+  const freqOut=document.getElementById('mealFreqOut');
+  const gapOut=document.getElementById('mealGapOut');
+  const calOut=document.getElementById('calTargetOut');
+
+  if(!w){
+    waterOut.innerText='-- L';
+    glassesOut.innerText='Enter weight';
+    calOut.innerText='-- kcal';
+  } else {
+    const actBonus = act > 1.55 ? 0.6 : (act > 1.2 ? 0.3 : 0);
+    const liters = ((w * 0.035) + actBonus).toFixed(1);
+    const glasses = Math.round((liters * 1000) / 250);
+    waterOut.innerText = `${liters} L`;
+    glassesOut.innerText = `~${glasses} glasses/day`;
+
+    if(goal==='Muscle Gain'){ freqOut.innerText='5–6 Meals'; gapOut.innerText='Every 2.5–3 hrs'; }
+    else if(goal==='Weight Loss'){ freqOut.innerText='4 Meals'; gapOut.innerText='Every 3.5–4 hrs'; }
+    else { freqOut.innerText='3–4 Meals'; gapOut.innerText='Every 4 hrs'; }
+
+    if(h){
+      const bmr = (10 * w) + (6.25 * h) - (5 * age) + (gender==='Male' ? 5 : -161);
+      let tdee = Math.round(bmr * act);
+      if(goal==='Weight Loss') tdee -= 400;
+      if(goal==='Muscle Gain') tdee += 350;
+      calOut.innerText = `${tdee} kcal`;
+    }
+  }
+
+  if(!h || !w){
+    badge.innerText='BMI: --';
+    bmiOut.innerText='BMI: --';
+    return;
+  }
+  const bmi=(w/((h/100)**2)).toFixed(1);
+  const status=bmi<18.5?'Underweight':bmi<25?'Normal':bmi<30?'Overweight':'Obese';
+  badge.innerText=`BMI: ${bmi} (${status})`;
+  bmiOut.innerText=`BMI: ${bmi}`;
+}
+
+async function generateDietPlan(){
+  const h=document.getElementById('vitalsHeight').value||'170';
+  const w=document.getElementById('vitalsWeight').value||'65';
+  const age=document.getElementById('dietAge').value||'25';
+  const gender=document.getElementById('dietGender').value;
+  const actText=document.getElementById('dietActivity').options[document.getElementById('dietActivity').selectedIndex].text;
+  const dietType=document.getElementById('dietType').value;
+  const goal=document.getElementById('dietGoal').value;
+  const water=document.getElementById('waterTargetOut').innerText;
+  const cals=document.getElementById('calTargetOut').innerText;
+
+  let allergies='None';
+  try{ const p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}'); if(p.history) allergies=p.history; }catch(e){}
+
+  const contentEl=document.getElementById('dietPlanContent');
+  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building your personalized Indian diet & hydration schedule...</p></div>`;
+  toggleModal('dietModal');
+
+  const prompt=`Create a practical, clean Indian daily diet & hydration schedule for:
+- Age: ${age}, Gender: ${gender}, Height: ${h}cm, Weight: ${w}kg
+- Activity: ${actText}, Diet Type: ${dietType}, Goal: ${goal}
+- Target Calories: ${cals}, Target Water: ${water}
+- Medical History/Allergies: ${allergies}
+
+Format clearly with exact timestamps (Morning Hydration, Breakfast, Mid-Morning, Lunch, Evening Snack, Dinner). Keep it concise and easy to follow.`;
+
+  try{
+    const plan=await callAI([{role:"system",content:"You are MyDoctorG Nutrition AI. Provide clear, practical Indian diet plans with exact meal timings and water intake reminders. Use clean HTML tags like <b> and <br> without markdown asterisks."},{role:"user",content:prompt}]);
+    contentEl.innerHTML=`<div class="space-y-2 text-slate-200">${plan.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){
+    contentEl.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${e.message}</div>`;
+  }
+}
+
+function saveProfile(closeAfter=true){
+  const p={};
+  ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k=>p[k.toLowerCase()]=document.getElementById('profile'+k).value);
+  localStorage.setItem('mydoctorg_profile',JSON.stringify(p));
+  if(closeAfter) toggleModal('profileModal');
+  if(p.city)document.getElementById('searchCity').value=p.city;
+  if(p.age)document.getElementById('dietAge').value=p.age;
+  if(closeAfter && isUserSignedUp()) searchDocs();
+}
+
+async function callAI(msgs){
+  const r=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({messages:msgs})
+  });
+  const text=await r.text();
+  let d;
+  try{ d=JSON.parse(text); }catch(e){ throw new Error("Backend /api/chat not running"); }
+  if(!r.ok) throw new Error(d.error||`HTTP ${r.status}`);
+  return d.reply;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatInput'),box=document.getElementById('chatBox'),msg=inp.value.trim();
+  const lang=document.getElementById('aiLangSelect')?.value || 'English';
+  if(!msg)return;
+  box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${msg}</div>`;
+  inp.value="";
+  history.push({role:"user",content:msg});
+  try{
+    const rep=await callAI([{role:"system",content:`You are MyDoctorG AI. Reply in ${lang}. Give concise medical guidance. If user mentions a condition, end with [SPECIALIST: EnglishSpecialtyName] else [SPECIALIST: NONE].`},...history]);
+    const match=rep.match(/\[SPECIALIST:\s*([^\]]+)\]/i);
+    if(match&&match[1]!=='NONE'){
+      showingSaved=false;
+      updateSavedBtn();
+      document.getElementById('searchSpecialty').value=match[1];
+      if(isUserSignedUp()) searchDocs();
+    }
+    const cleanRep=rep.replace(/\[SPECIALIST:[^\]]+\]/gi,'').trim();
+    const safeAttr=cleanRep.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${cleanRep}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
+    history.push({role:"assistant",content:cleanRep});
+    if(autoSpeak) speakText(cleanRep);
+  }catch(e){
+    box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${e.message}</div>`;
+  }
+  box.scrollTop=box.scrollHeight;
+}
+
+function checkScroll(){const el=document.getElementById('doctorResults'),btn=document.getElementById('scrollArrowBtn');if(!btn||!el)return;btn.classList.toggle('opacity-0',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));btn.classList.toggle('pointer-events-none',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));}
+
+function getSavedDocs(){return JSON.parse(localStorage.getItem('mydoctorg_saved_docs')||'[]');}
+function updateSavedCount(){document.getElementById('savedCount').innerText=getSavedDocs().length;}
+function updateSavedBtn(){
+  const btn=document.getElementById('savedTabBtn');
+  btn.className=showingSaved
+    ? 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
+    : 'text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition';
+}
+
+function toggleSavedView(){
+  showingSaved=!showingSaved;
+  updateSavedBtn();
+  if(showingSaved) renderDoctorCards(getSavedDocs(), true);
+  else renderDoctorCards(currentDocs, false);
+}
+
+function toggleBookmark(idx){
+  const list=showingSaved ? getSavedDocs() : currentDocs;
+  const doc=list[idx];
+  if(!doc) return;
+  let saved=getSavedDocs();
+  const exists=saved.findIndex(s=>s.name===doc.name && s.hospital===doc.hospital);
+  if(exists>-1) saved.splice(exists,1);
+  else saved.push({...doc, savedAt: new Date().toLocaleDateString()});
+  localStorage.setItem('mydoctorg_saved_docs',JSON.stringify(saved));
+  updateSavedCount();
+  renderDoctorCards(showingSaved ? saved : currentDocs, showingSaved);
+}
+
+function renderDoctorCards(docs, isSavedTab){
+  const res=document.getElementById('doctorResults');
+  const city=document.getElementById('searchCity').value||'';
+  const saved=getSavedDocs();
+
+  if(!docs || !docs.length){
+    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet. Click the ★ icon on any doctor to save them.' : 'No specialists found.'}</div>`;
+    checkScroll();
+    return;
+  }
+
+  res.innerHTML=docs.map((d,i)=>{
+    const isBookmarked=saved.some(s=>s.name===d.name && s.hospital===d.hospital);
+    const mapQuery=encodeURIComponent(`${d.hospital} ${d.address} ${d.city||city}`);
+    const mapUrl=`https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+    const cardStyle=d.isTop && !isSavedTab ? 'border-blue-500/40 bg-blue-500/10' : 'border-emerald-500/30 bg-emerald-500/5';
+    const titleColor=d.isTop && !isSavedTab ? 'text-blue-300' : 'text-emerald-300';
+
+    return `
+      <div class="p-3 rounded-xl border ${cardStyle} space-y-1.5">
+        <div class="flex justify-between items-start gap-2">
+          <div class="font-bold text-xs ${titleColor}">
+            Dr. ${d.name}
+            ${d.isTop && !isSavedTab ? '<span class="ml-1.5 bg-blue-500/20 px-1.5 py-0.5 rounded text-[9px]">Top Pick</span>' : ''}
+            ${d.specialty && isSavedTab ? `<span class="ml-1.5 bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${d.specialty}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps">
+              <i class="fa-solid fa-diamond-turn-right"></i> Maps
+            </a>
+            <button onclick="toggleBookmark(${i})" class="w-6 h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}">
+              <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i>
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-200"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${d.hospital}</p>
+        <p class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${d.address}</p>
+      </div>
+    `;
+  }).join('');
+  setTimeout(checkScroll,100);
+}
+
+async function searchDocs(){
+  if(!isUserSignedUp()){
+    toggleModal('signupGateModal');
+    return;
+  }
+
+  const city=document.getElementById('searchCity').value||'Bengaluru',spec=document.getElementById('searchSpecialty').value,res=document.getElementById('doctorResults');
+  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Searching...</div>`;
+  try{
+    const raw=await callAI([{role:"system",content:`Return valid JSON ONLY: {"top_pick":{"name":"","hospital":"","address":""},"other_doctors":[{"name":"","hospital":"","address":""}]}`},{role:"user",content:`Find 1 top pick and 5 other doctors for ${spec} in ${city}.`}]);
+    const js=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    currentDocs=[
+      {...js.top_pick, isTop:true, specialty:spec, city},
+      ...(js.other_doctors||[]).map(d=>({...d, isTop:false, specialty:spec, city}))
+    ];
+    if(!showingSaved) renderDoctorCards(currentDocs, false);
+  }catch(e){
+    res.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${e.message}</div>`;
+  }
+}
+</script>
+<footer class="mt-auto py-6 border-t transition dark:bg-slate-950/60 dark:border-slate-900 bg-white/60 border-slate-200">
+<div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">© 2026 MyDoctorG Healthcare Systems. All rights reserved.</div>
+</footer>
+</body>
+</html>
