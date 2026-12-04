@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>MyDoctorG — Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -9,8 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
+  html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
   body{font-family:'Plus Jakarta Sans',sans-serif}
-  .glass{background:rgba(13,20,38,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:1.5rem}
+  .glass{background:rgba(13,20,38,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:1.25rem}
+  @media(min-width:640px){.glass{border-radius:1.5rem}}
   .ibox{background:rgba(4,9,23,0.8);border:1px solid rgba(51,65,85,0.6);color:#f8fafc}
   .modal{opacity:0;pointer-events:none;visibility:hidden;transition:.3s}
   .modal.show{opacity:1;pointer-events:auto;visibility:visible}
@@ -73,6 +75,11 @@
     pointer-events: none;
   }
 
+  /* Mobile App Tab Switching */
+  @media (max-width: 1023px) {
+    .mobile-module-hidden { display: none !important; }
+  }
+
   @media print {
     body * { visibility: hidden; }
     #printableIdCard, #printableIdCard *, #printableSummaryCard, #printableSummaryCard * { visibility: visible; }
@@ -80,21 +87,21 @@
   }
 </style>
 </head>
-<body class="min-h-screen bg-[#070b14] text-slate-100 flex flex-col building-active">
+<body class="min-h-[100dvh] bg-[#070b14] text-slate-100 flex flex-col pb-20 lg:pb-0 building-active">
 
 <!-- Construction Crew Top HUD -->
-<div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-4 py-1.5 flex items-center justify-between text-[11px] shadow-xl">
-  <div class="flex items-center gap-3">
+<div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-3 sm:px-4 py-1.5 flex items-center justify-between text-[10px] sm:text-[11px] shadow-xl">
+  <div class="flex items-center gap-2 sm:gap-3">
     <span class="px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold flex items-center gap-1.5">
-      <i class="fa-solid fa-train"></i> 500 CREW // 50 KM/H EXPRESS
+      <i class="fa-solid fa-train"></i> 500 CREW
     </span>
     <span id="buildPhaseText" class="text-slate-300 font-semibold hidden sm:inline">PHASE 1: CONVOY ENTERING FROM LEFT...</span>
   </div>
-  <div class="flex items-center gap-3">
-    <div class="w-28 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+  <div class="flex items-center gap-2 sm:gap-3">
+    <div class="w-24 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
       <div id="buildProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 w-0 transition-all duration-75"></div>
     </div>
-    <span id="buildPercent" class="text-amber-300 font-extrabold w-9 text-right">0%</span>
+    <span id="buildPercent" class="text-amber-300 font-extrabold w-8 sm:w-9 text-right">0%</span>
     <button onclick="finishConstruction(true)" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] font-bold transition">
       Skip
     </button>
@@ -105,45 +112,45 @@
 <canvas id="workerCanvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
 <div id="blueprintLayer" class="fixed inset-0 pointer-events-none z-[45]"></div>
 
-<header id="stageHeader" data-blueprint="ZONE 01 // HEADER" class="build-stage crane-drop sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/80 border-b border-slate-800 px-6 h-20 flex items-center justify-between">
-  <div class="flex items-center gap-3">
-    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-lg shadow-lg shadow-emerald-500/25"><i class="fa-solid fa-heart-pulse"></i></div>
-    <div><h1 class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">MyDoctorG</h1><p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
+<header id="stageHeader" data-blueprint="ZONE 01 // HEADER" class="build-stage crane-drop sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-3.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+  <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-base sm:text-lg shadow-lg shadow-emerald-500/25"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div><h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
   </div>
-  <div class="flex items-center gap-2">
-    <button onclick="generateVisitSummary()" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold hidden sm:flex items-center gap-1.5 transition" title="Generate 1-Click Doctor Visit Summary">
-      <i class="fa-solid fa-file-medical"></i> <span>Visit Summary</span>
+  <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+    <button onclick="generateVisitSummary()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 1-Click Doctor Visit Summary">
+      <i class="fa-solid fa-file-medical"></i> <span class="hidden sm:inline">Visit Summary</span>
     </button>
-    <span id="userGreetingChip" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold items-center gap-1.5">
+    <span id="userGreetingChip" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold items-center gap-1.5 shrink-0">
       <i class="fa-solid fa-circle-user text-emerald-400"></i> <span id="userGreetingName">Hi, User</span>
     </span>
-    <a id="headerSignupLink" href="index.html" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-bold items-center gap-1.5 transition">
-      <i class="fa-solid fa-user-plus"></i> <span>Sign Up / Log In</span>
+    <a id="headerSignupLink" href="index.html" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-bold items-center gap-1.5 transition shrink-0">
+      <i class="fa-solid fa-user-plus"></i> <span>Sign Up</span>
     </a>
-    <button onclick="replayConstruction()" class="text-xs px-3 py-1.5 rounded-xl ibox border-amber-400/30 text-amber-300 hover:border-amber-400 font-bold flex items-center gap-1.5 transition" title="Watch 500 Tiny Workers Rebuild">
+    <button onclick="replayConstruction()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl ibox border-amber-400/30 text-amber-300 hover:border-amber-400 font-bold flex items-center gap-1.5 transition shrink-0" title="Watch 500 Tiny Workers Rebuild">
       <i class="fa-solid fa-helmet-safety"></i> <span class="hidden md:inline">Rebuild (500 Crew)</span>
     </button>
-    <button id="headerLogoutBtn" onclick="logoutUser()" class="hidden text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition" title="Log Out">
+    <button id="headerLogoutBtn" onclick="logoutUser()" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition shrink-0" title="Log Out">
       <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
     </button>
   </div>
 </header>
 
 <!-- Moving Health Tips Marquee Ticker -->
-<div id="stageTicker" data-blueprint="ZONE 02 // TICKER BELT" class="build-stage crane-drop marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-2 overflow-hidden flex items-center relative">
-  <span class="px-3 py-0.5 ml-4 mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider shrink-0 z-10 flex items-center gap-1.5">
+<div id="stageTicker" data-blueprint="ZONE 02 // TICKER BELT" class="build-stage crane-drop marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-1.5 sm:py-2 overflow-hidden flex items-center relative">
+  <span class="px-2.5 sm:px-3 py-0.5 ml-3 sm:ml-4 mr-2.5 sm:mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0 z-10 flex items-center gap-1.5">
     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Health Pulse
   </span>
   <div class="overflow-hidden flex-1">
-    <div class="marquee-track text-xs text-slate-300 font-medium">
-      <div class="flex items-center gap-8 pr-8">
+    <div class="marquee-track text-[11px] sm:text-xs text-slate-300 font-medium">
+      <div class="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8">
         <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
         <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
         <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
         <span><i class="fa-solid fa-sun text-orange-400 mr-1.5"></i>15 minutes of morning sunlight before 10 AM boosts natural Vitamin D &amp; sleep quality.</span>
         <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
       </div>
-      <div class="flex items-center gap-8 pr-8" aria-hidden="true">
+      <div class="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8" aria-hidden="true">
         <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
         <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
         <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
@@ -154,11 +161,19 @@
   </div>
 </div>
 
-<main class="max-w-7xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Mobile App View Mode Toggle (Show Single Tab vs All Cards) -->
+<div class="lg:hidden px-3.5 pt-3 flex items-center justify-between text-[11px] text-slate-400">
+  <span id="mobileActiveSectionLabel" class="font-bold text-emerald-400 uppercase tracking-wider">AI Health Assistant</span>
+  <button id="mobileViewAllBtn" onclick="toggleMobileViewAll()" class="px-2.5 py-1 rounded-lg ibox text-slate-300 font-bold">
+    Show All 4 Cards
+  </button>
+</div>
+
+<main class="max-w-7xl mx-auto w-full p-3.5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 <!-- Box 1: AI Assistant with Read-Aloud & Multilingual Toggle -->
-<div id="stageBox1" data-blueprint="MODULE 01 // AI ASSISTANT" class="build-stage carry-left glass p-6 flex flex-col h-[660px]">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
-    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant</h3>
+<div id="stageBox1" data-blueprint="MODULE 01 // AI ASSISTANT" class="build-stage carry-left glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[480px] lg:h-[660px]">
+  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800 gap-2">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant</h3>
     <div class="flex items-center gap-1.5">
       <select id="aiLangSelect" class="text-[11px] px-2 py-1 rounded-full ibox text-cyan-300 font-bold focus:outline-none" title="AI Response Language">
         <option value="English">EN</option>
@@ -166,60 +181,60 @@
         <option value="Hindi">हिंदी</option>
         <option value="Kannada">ಕನ್ನಡ</option>
       </select>
-      <button id="ttsToggleBtn" onclick="toggleAutoSpeak()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition" title="Toggle Auto Read-Aloud">
+      <button id="ttsToggleBtn" onclick="toggleAutoSpeak()" class="text-[11px] sm:text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition" title="Toggle Auto Read-Aloud">
         <i id="ttsIcon" class="fa-solid fa-volume-xmark"></i> <span id="ttsLabel">Voice Off</span>
       </button>
       <span class="hidden sm:inline text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">Active</span>
     </div>
   </div>
-  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-4 flex flex-col">
-    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
+  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-3.5 sm:p-4 rounded-2xl text-sm space-y-3 my-3 sm:my-4 flex flex-col">
+    <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
       <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada.</span>
       <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
     </div>
   </div>
-  <div class="flex gap-3">
-    <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-    <button id="weldBtn1" onclick="sendChat()" class="weld-target px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition shrink-0">
+  <div class="flex gap-2 sm:gap-3">
+    <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-3.5 sm:px-4 py-3 rounded-xl text-base sm:text-sm focus:outline-none focus:border-emerald-500">
+    <button id="weldBtn1" onclick="sendChat()" class="weld-target px-5 sm:px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold transition shrink-0">
       <i class="fa-solid fa-paper-plane"></i>
     </button>
   </div>
 </div>
 
 <!-- Box 2: Specialist & Nearby Care Finder -->
-<div id="stageBox2" data-blueprint="MODULE 02 // SPECIALIST & CARE FINDER" class="build-stage carry-right glass p-6 flex flex-col h-[660px] relative">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
-    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span></h3>
-    <button id="savedTabBtn" onclick="toggleSavedView()" class="text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition">
+<div id="stageBox2" data-blueprint="MODULE 02 // SPECIALIST & CARE FINDER" class="build-stage carry-right mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[520px] lg:h-[660px] relative">
+  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span></h3>
+    <button id="savedTabBtn" onclick="toggleSavedView()" class="text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition">
       <i class="fa-solid fa-star mr-1"></i> Saved (<span id="savedCount">0</span>)
     </button>
   </div>
-  <div class="grid grid-cols-2 gap-3 my-3">
+  <div class="grid grid-cols-2 gap-2.5 sm:gap-3 my-2.5 sm:my-3">
     <div>
-      <label class="text-xs font-bold text-slate-400">City</label>
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">City</label>
       <div class="relative">
-        <input id="searchCity" type="text" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-sm">
-        <button onclick="detectCity(true)" class="absolute right-2 top-3 text-emerald-400"><i id="locIcon" class="fa-solid fa-location-crosshairs"></i></button>
+        <input id="searchCity" type="text" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-base sm:text-sm">
+        <button onclick="detectCity(true)" class="absolute right-2.5 top-3 text-emerald-400"><i id="locIcon" class="fa-solid fa-location-crosshairs"></i></button>
       </div>
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Specialty</label>
-      <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Specialty</label>
+      <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm">
     </div>
   </div>
   <!-- Quick Nearby Care Maps Shortcuts -->
-  <div class="grid grid-cols-3 gap-2 mb-3">
-    <button onclick="openNearbyCare('24/7 Pharmacy')" class="py-1.5 px-2 rounded-xl ibox hover:border-cyan-400 text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
+  <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 sm:mb-3">
+    <button onclick="openNearbyCare('24/7 Pharmacy')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-cyan-400 text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
       <i class="fa-solid fa-pills"></i> 24/7 Pharmacy
     </button>
-    <button onclick="openNearbyCare('Blood Test Diagnostic Lab')" class="py-1.5 px-2 rounded-xl ibox hover:border-emerald-400 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
+    <button onclick="openNearbyCare('Blood Test Diagnostic Lab')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
       <i class="fa-solid fa-vial"></i> Blood Labs
     </button>
-    <button onclick="openNearbyCare('24 Hour Emergency Hospital')" class="py-1.5 px-2 rounded-xl ibox hover:border-rose-400 text-[11px] font-bold text-rose-300 flex items-center justify-center gap-1 transition">
+    <button onclick="openNearbyCare('24 Hour Emergency Hospital')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-rose-400 text-[10px] sm:text-[11px] font-bold text-rose-300 flex items-center justify-center gap-1 transition">
       <i class="fa-solid fa-truck-medical"></i> Emergency
     </button>
   </div>
-  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();searchDocs()" class="weld-target w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm mb-3">Search Specialists</button>
+  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();searchDocs()" class="weld-target w-full py-3 sm:py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-2.5 sm:mb-3">Search Specialists</button>
   <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2 pr-1">
     <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
   </div>
@@ -227,47 +242,47 @@
 </div>
 
 <!-- Box 3: BMI, Water & AI Diet Planner -->
-<div id="stageBox3" data-blueprint="MODULE 03 // VITALS & DIET ENGINE" class="build-stage carry-up glass p-6 flex flex-col h-[580px] justify-between">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
-    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> BMI, Water &amp; AI Diet Planner</h3>
-    <div class="flex items-center gap-2">
+<div id="stageBox3" data-blueprint="MODULE 03 // VITALS & DIET ENGINE" class="build-stage carry-up mobile-module-hidden glass p-4 sm:p-6 flex flex-col min-h-[540px] lg:h-[580px] justify-between">
+  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> BMI, Water &amp; AI Diet</h3>
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <button onclick="toggleModal('profileModal')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Patient Profile">
         <i class="fa-solid fa-user-pen mr-1"></i>Profile
       </button>
-      <span id="bmiBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">BMI: --</span>
+      <span id="bmiBadge" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-slate-800 text-slate-400">BMI: --</span>
     </div>
   </div>
 
-  <div class="grid grid-cols-2 gap-3 my-2">
+  <div class="grid grid-cols-2 gap-2.5 sm:gap-3 my-2">
     <div>
-      <label class="text-xs font-bold text-slate-400">Height (cm)</label>
-      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Height (cm)</label>
+      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Weight (kg)</label>
-      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Weight (kg)</label>
+      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Age &amp; Gender</label>
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Age &amp; Gender</label>
       <div class="flex gap-1.5 mt-1">
-        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2.5 rounded-xl text-sm">
-        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2.5 rounded-xl text-sm">
+        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2.5 rounded-xl text-base sm:text-sm">
+        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2.5 rounded-xl text-base sm:text-sm">
           <option value="Male">M</option>
           <option value="Female">F</option>
         </select>
       </div>
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Activity Level</label>
-      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Activity Level</label>
+      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
         <option value="1.2">Sedentary (Desk)</option>
         <option value="1.55" selected>Moderate (Walk/Gym)</option>
         <option value="1.725">Active (Sports/Heavy)</option>
       </select>
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Diet Type</label>
-      <select id="dietType" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Diet Type</label>
+      <select id="dietType" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
         <option value="Vegetarian">Vegetarian</option>
         <option value="Non-Vegetarian">Non-Vegetarian</option>
         <option value="Eggetarian">Eggetarian</option>
@@ -275,8 +290,8 @@
       </select>
     </div>
     <div>
-      <label class="text-xs font-bold text-slate-400">Health Goal</label>
-      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-sm mt-1">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Health Goal</label>
+      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
         <option value="Maintain">Maintain Fitness</option>
         <option value="Weight Loss">Weight Loss</option>
         <option value="Muscle Gain">Muscle Gain</option>
@@ -284,75 +299,99 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-3 gap-2.5">
-    <div class="ibox p-3 rounded-xl text-center">
-      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Daily Water</p>
-      <p id="waterTargetOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- L</p>
-      <p id="waterGlassesOut" class="text-[10px] text-slate-400">Enter weight</p>
+  <div class="grid grid-cols-3 gap-2 sm:gap-2.5 my-1">
+    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
+      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Water</p>
+      <p id="waterTargetOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- L</p>
+      <p id="waterGlassesOut" class="text-[9px] sm:text-[10px] text-slate-400">Enter weight</p>
     </div>
-    <div class="ibox p-3 rounded-xl text-center">
-      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meal Timing</p>
-      <p id="mealFreqOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- Meals</p>
-      <p id="mealGapOut" class="text-[10px] text-slate-400">Select goal</p>
+    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
+      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meals</p>
+      <p id="mealFreqOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- Meals</p>
+      <p id="mealGapOut" class="text-[9px] sm:text-[10px] text-slate-400">Select goal</p>
     </div>
-    <div class="ibox p-3 rounded-xl text-center">
-      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Daily Target</p>
-      <p id="calTargetOut" class="text-base font-extrabold text-slate-100 mt-0.5">-- kcal</p>
-      <p id="bmiResult" class="text-[10px] text-slate-400">BMI: --</p>
+    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
+      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Target</p>
+      <p id="calTargetOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- kcal</p>
+      <p id="bmiResult" class="text-[9px] sm:text-[10px] text-slate-400">BMI: --</p>
     </div>
   </div>
 
-  <button id="weldBtn3" onclick="generateDietPlan()" class="weld-target w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Complete AI Diet &amp; Schedule
+  <button id="weldBtn3" onclick="generateDietPlan()" class="weld-target w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2 mt-2">
+    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Diet &amp; Schedule
   </button>
 </div>
 
 <!-- Box 4: AI Lab Report Explainer & Drug Interaction Checker -->
-<div id="stageBox4" data-blueprint="MODULE 04 // LAB & DRUG AI" class="build-stage carry-up glass p-6 flex flex-col h-[580px] justify-between">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
-    <h3 class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Lab &amp; Medicine Analyzer</h3>
-    <div class="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+<div id="stageBox4" data-blueprint="MODULE 04 // LAB & DRUG AI" class="build-stage carry-up mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[520px] lg:h-[580px] justify-between">
+  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Lab &amp; Meds AI</h3>
+    <div class="flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
       <button id="tabLabBtn" onclick="switchAnalyzerTab('lab')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition">Lab Report</button>
       <button id="tabDrugBtn" onclick="switchAnalyzerTab('drug')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Drug Check</button>
     </div>
   </div>
 
   <!-- Tab A: Lab Report Explainer -->
-  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-3 gap-3">
+  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-2.5 sm:my-3 gap-2.5 sm:gap-3">
     <div>
-      <label class="text-xs font-bold text-slate-400">Paste Blood Test / Prescription Values</label>
-      <textarea id="labInputText" rows="4" placeholder="Example: Hemoglobin 10.8 g/dL, WBC 12,400, Vitamin D 16 ng/mL, HbA1c 6.3%..." class="ibox w-full p-3 rounded-xl text-xs mt-1.5 resize-none focus:outline-none focus:border-cyan-400"></textarea>
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Paste Blood Test / Prescription Values</label>
+      <textarea id="labInputText" rows="3" placeholder="Example: Hemoglobin 10.8 g/dL, WBC 12,400, Vitamin D 16 ng/mL, HbA1c 6.3%..." class="ibox w-full p-3 rounded-xl text-base sm:text-xs mt-1.5 resize-none focus:outline-none focus:border-cyan-400"></textarea>
     </div>
     <div id="labResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
       <p class="text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Paste any lab report values above to get a simple breakdown of normal vs. out-of-range markers and questions to ask your doctor.</p>
     </div>
-    <button onclick="analyzeLabReport()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-file-waveform"></i> Explain Lab Report in Simple Terms
+    <button onclick="analyzeLabReport()" class="w-full py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-file-waveform"></i> Explain Lab Report
     </button>
   </div>
 
   <!-- Tab B: Drug Interaction & Timing Checker -->
-  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-3">
+  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-2.5 sm:my-3 gap-2.5 sm:gap-3">
     <div>
-      <label class="text-xs font-bold text-slate-400">Enter 2 or More Medicines (comma separated)</label>
-      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-3 rounded-xl text-xs mt-1.5 focus:outline-none focus:border-amber-400">
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Enter 2 or More Medicines (comma separated)</label>
+      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-3 rounded-xl text-base sm:text-xs mt-1.5 focus:outline-none focus:border-amber-400">
     </div>
     <div id="drugResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
       <p class="text-slate-400"><i class="fa-solid fa-capsules text-amber-400 mr-1.5"></i>Check potential interactions, whether to take before or after meals, and key side-effect warnings.</p>
     </div>
-    <button onclick="checkDrugInteractions()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-shield-virus"></i> Check Interactions &amp; Food Timing
+    <button onclick="checkDrugInteractions()" class="w-full py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-shield-virus"></i> Check Interactions &amp; Timing
     </button>
   </div>
 </div>
 </main>
 
+<!-- Bottom App Navigation Bar (Phones & Tablets) -->
+<nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-2xl border-t border-slate-800/90 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+  <button onclick="switchMobileModule('stageBox1', 'AI Health Assistant', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
+    <i class="fa-solid fa-robot text-base"></i>
+    <span class="text-[10px] font-extrabold mt-0.5">AI Chat</span>
+  </button>
+  <button onclick="switchMobileModule('stageBox2', 'Specialist Finder', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+    <i class="fa-solid fa-stethoscope text-base"></i>
+    <span class="text-[10px] font-bold mt-0.5">Doctors</span>
+  </button>
+  <button onclick="switchMobileModule('stageBox3', 'BMI & AI Diet Planner', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+    <i class="fa-solid fa-utensils text-base"></i>
+    <span class="text-[10px] font-bold mt-0.5">Diet/BMI</span>
+  </button>
+  <button onclick="switchMobileModule('stageBox4', 'Lab & Medicine Analyzer', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+    <i class="fa-solid fa-microscope text-base"></i>
+    <span class="text-[10px] font-bold mt-0.5">Lab/Meds</span>
+  </button>
+  <button onclick="openMedicalIdCard()" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-cyan-400 hover:text-cyan-300 transition">
+    <i class="fa-solid fa-qrcode text-base"></i>
+    <span class="text-[10px] font-bold mt-0.5">SOS ID</span>
+  </button>
+</nav>
+
 <!-- Doctor Visit Summary Modal -->
 <div id="visitSummaryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col border border-emerald-500/40">
+  <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col border border-emerald-500/40">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-file-medical"></i> Doctor Visit Summary Report</h3>
-      <button onclick="toggleModal('visitSummaryModal')" class="text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-extrabold text-sm sm:text-base text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-file-medical"></i> Doctor Visit Summary Report</h3>
+      <button onclick="toggleModal('visitSummaryModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
     <div id="printableSummaryCard" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">
       Compiling your clinical summary...
@@ -387,10 +426,10 @@
 
 <!-- AI Diet Plan Modal -->
 <div id="dietModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col">
+  <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-bowl-food"></i> Your Personalized Diet &amp; Water Schedule</h3>
-      <button onclick="toggleModal('dietModal')" class="text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-extrabold text-sm sm:text-base text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-bowl-food"></i> Your Personalized Diet &amp; Water Schedule</h3>
+      <button onclick="toggleModal('dietModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
     <div id="dietPlanContent" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">
       Generating your custom plan...
@@ -401,28 +440,28 @@
 
 <!-- Patient Profile Modal -->
 <div id="profileModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-  <div class="glass w-full max-w-md p-6 space-y-3 border-emerald-500/30">
+  <div class="glass w-full max-w-md p-5 sm:p-6 space-y-3 border-emerald-500/30 max-h-[90vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
       <div>
         <h3 class="font-extrabold text-emerald-400">Patient Profile</h3>
         <p class="text-[11px] text-slate-400">Set up your health details for personalized care</p>
       </div>
-      <button onclick="toggleModal('profileModal')" class="text-slate-400 hover:text-white">✕</button>
+      <button onclick="toggleModal('profileModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
-    <input id="profileName" type="text" placeholder="Full Name" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <input id="profileName" type="text" placeholder="Full Name" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
     <div class="grid grid-cols-2 gap-2.5">
-      <input id="profileAge" type="number" placeholder="Age" class="ibox w-full p-2.5 rounded-xl text-sm">
-      <select id="profileBlood" class="ibox w-full p-2.5 rounded-xl text-sm">
+      <input id="profileAge" type="number" placeholder="Age" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
+      <select id="profileBlood" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
         <option value="A+">Blood: A+</option><option value="A-">Blood: A-</option>
         <option value="B+">Blood: B+</option><option value="B-">Blood: B-</option>
         <option value="O+">Blood: O+</option><option value="O-">Blood: O-</option>
         <option value="AB+">Blood: AB+</option><option value="AB-">Blood: AB-</option>
       </select>
     </div>
-    <input id="profileCity" type="text" placeholder="City" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <input id="profilePhone" type="text" placeholder="Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <input id="profileEmergency" type="text" placeholder="Emergency Contact &amp; Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <textarea id="profileHistory" placeholder="Medical History / Allergies" class="ibox w-full p-2.5 rounded-xl text-sm resize-none"></textarea>
+    <input id="profileCity" type="text" placeholder="City" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
+    <input id="profilePhone" type="text" placeholder="Phone" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
+    <input id="profileEmergency" type="text" placeholder="Emergency Contact &amp; Phone" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm">
+    <textarea id="profileHistory" placeholder="Medical History / Allergies" class="ibox w-full p-2.5 rounded-xl text-base sm:text-sm resize-none"></textarea>
     <div class="flex gap-2 pt-1">
       <button onclick="saveProfile()" class="flex-1 py-3 bg-emerald-500 text-slate-950 font-extrabold rounded-xl text-xs">Save &amp; Continue</button>
       <button onclick="openMedicalIdCard()" class="px-4 py-3 ibox border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 font-extrabold rounded-xl text-xs flex items-center gap-1.5">
@@ -434,16 +473,16 @@
 
 <!-- Offline Medical ID Card & QR Modal -->
 <div id="medicalIdModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-md p-6 space-y-4 border-cyan-500/40">
+  <div class="glass w-full max-w-md p-5 sm:p-6 space-y-4 border-cyan-500/40">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Offline Emergency Medical ID</h3>
-      <button onclick="toggleModal('medicalIdModal')" class="text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-extrabold text-sm sm:text-base text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Offline Emergency Medical ID</h3>
+      <button onclick="toggleModal('medicalIdModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
-    <div id="printableIdCard" class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-4">
+    <div id="printableIdCard" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-4">
       <div class="flex justify-between items-start border-b border-slate-800 pb-3">
         <div>
           <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">Emergency Medical ID</span>
-          <h4 id="cardName" class="text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
+          <h4 id="cardName" class="text-base sm:text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
           <p id="cardMeta" class="text-xs text-slate-400">Age: -- • City: --</p>
         </div>
         <div class="text-right">
@@ -478,7 +517,47 @@ const DB_API_URL = (window.location.hostname === '127.0.0.1' || window.location.
   ? 'http://127.0.0.1:8000'
   : 'https://mydoctorg-backend.onrender.com';
 
-let history=[], currentDocs=[], showingSaved=false, autoSpeak=false;
+let history=[], currentDocs=[], showingSaved=false, autoSpeak=false, mobileShowAll=false;
+
+/* =========================================================
+   MOBILE APP TAB SWITCHER
+   ========================================================= */
+function switchMobileModule(stageId, labelText, btnEl) {
+  mobileShowAll = false;
+  document.getElementById('mobileViewAllBtn').innerText = 'Show All 4 Cards';
+  document.getElementById('mobileActiveSectionLabel').innerText = labelText;
+
+  ['stageBox1', 'stageBox2', 'stageBox3', 'stageBox4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === stageId) el.classList.remove('mobile-module-hidden');
+    else el.classList.add('mobile-module-hidden');
+  });
+
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+    b.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition';
+  });
+  if (btnEl) {
+    btnEl.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-emerald-400 bg-emerald-500/10 transition';
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileViewAll() {
+  mobileShowAll = !mobileShowAll;
+  const btn = document.getElementById('mobileViewAllBtn');
+  const label = document.getElementById('mobileActiveSectionLabel');
+  if (mobileShowAll) {
+    btn.innerText = 'App Tab Mode';
+    label.innerText = 'All Health Modules';
+    ['stageBox1', 'stageBox2', 'stageBox3', 'stageBox4'].forEach(id => {
+      document.getElementById(id)?.classList.remove('mobile-module-hidden');
+    });
+  } else {
+    const firstBtn = document.querySelector('.mobile-nav-btn');
+    switchMobileModule('stageBox1', 'AI Health Assistant', firstBtn);
+  }
+}
 
 /* =========================================================
    AUTH HELPERS (USER GREETING, JWT TOKEN & LOGOUT)
@@ -543,6 +622,7 @@ function createBlueprints(){
   stageZones=[];
   document.querySelectorAll('.build-stage').forEach(el=>{
     const r=el.getBoundingClientRect();
+    if(r.width === 0 || r.height === 0) return;
     const box=document.createElement('div');
     box.className='blueprint-box';
     box.style.left=r.left+'px';
@@ -571,7 +651,7 @@ function initWorkers(){
     document.getElementById('stageBox2'),
     document.getElementById('stageBox3'),
     document.getElementById('stageBox4')
-  ].filter(Boolean).map(el=>el.getBoundingClientRect());
+  ].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(r=>r.width > 0 && r.height > 0);
 
   sparks=[]; paintStrokes=[];
   const roleMap=[0, 0, 1, 2, 3];
@@ -779,7 +859,7 @@ function startConstruction(){
       document.querySelectorAll('.build-stage.built .weld-target').forEach(btn=>{
         if(Math.random() < 0.55){
           const r=btn.getBoundingClientRect();
-          spawnSparks(r.left + Math.random()*r.width, r.top + r.height*0.5, 2);
+          if(r.width > 0) spawnSparks(r.left + Math.random()*r.width, r.top + r.height*0.5, 2);
         }
       });
       if(builtCount > 0 && now - lastSound > 110){ playTone(950 + Math.random()*450, 0.03, 'sawtooth', 0.01); lastSound=now; }
@@ -868,12 +948,12 @@ function toggleAutoSpeak(){
   const icon=document.getElementById('ttsIcon');
   const lbl=document.getElementById('ttsLabel');
   if(autoSpeak){
-    btn.className='text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5 transition';
+    btn.className='text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5 transition';
     icon.className='fa-solid fa-volume-high';
     lbl.innerText='Voice On';
   } else {
     window.speechSynthesis?.cancel();
-    btn.className='text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition';
+    btn.className='text-[11px] sm:text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition';
     icon.className='fa-solid fa-volume-xmark';
     lbl.innerText='Voice Off';
   }
@@ -1179,7 +1259,7 @@ async function sendChat(){
   const inp=document.getElementById('chatInput'),box=document.getElementById('chatBox'),msg=inp.value.trim();
   const lang=document.getElementById('aiLangSelect')?.value || 'English';
   if(!msg)return;
-  box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${msg}</div>`;
+  box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${msg}</div>`;
   inp.value="";
   history.push({role:"user",content:msg});
   try{
@@ -1193,11 +1273,11 @@ async function sendChat(){
     }
     const cleanRep=rep.replace(/\[SPECIALIST:[^\]]+\]/gi,'').trim();
     const safeAttr=cleanRep.replace(/'/g,"\\'").replace(/"/g,'&quot;');
-    box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${cleanRep}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
+    box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${cleanRep}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
     history.push({role:"assistant",content:cleanRep});
     if(autoSpeak) speakText(cleanRep);
   }catch(e){
-    box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${e.message}</div>`;
+    box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${e.message}</div>`;
   }
   box.scrollTop=box.scrollHeight;
 }
@@ -1213,8 +1293,8 @@ function updateSavedCount(){document.getElementById('savedCount').innerText=getS
 function updateSavedBtn(){
   const btn=document.getElementById('savedTabBtn');
   btn.className=showingSaved
-    ? 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
-    : 'text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition';
+    ? 'text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
+    : 'text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition';
 }
 
 function toggleSavedView(){
@@ -1279,7 +1359,7 @@ function renderDoctorCards(docs, isSavedTab){
     const titleColor=d.isTop && !isSavedTab ? 'text-blue-300' : 'text-emerald-300';
 
     return `
-      <div class="p-2.5 rounded-xl border ${cardStyle} space-y-1">
+      <div class="p-2.5 sm:p-3 rounded-xl border ${cardStyle} space-y-1">
         <div class="flex justify-between items-start gap-2">
           <div class="font-bold text-xs ${titleColor}">
             Dr. ${docName}
@@ -1287,10 +1367,10 @@ function renderDoctorCards(docs, isSavedTab){
             ${d.specialty && isSavedTab ? `<span class="ml-1.5 bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${d.specialty}</span>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps">
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps">
               <i class="fa-solid fa-diamond-turn-right"></i> Maps
             </a>
-            <button onclick="toggleBookmark(${i})" class="w-6 h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}">
+            <button onclick="toggleBookmark(${i})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}">
               <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i>
             </button>
           </div>
