@@ -2,10 +2,11 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MyDoctorG — Sign Up &amp; Login</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -15,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
     .glass { background: rgba(13, 20, 38, 0.85); backdrop-filter: blur(24px); border-radius: 1.5rem; }
     html:not(.dark) .glass { background: rgba(255, 255, 255, 0.9); }
     .dark .ibox { background: rgba(7, 13, 30, 0.75); border: 1px solid rgba(51, 65, 85, 0.8); color: #f8fafc; }
@@ -26,7 +27,6 @@
     .animate-marquee { display: flex; width: max-content; animation: marquee 32s linear infinite; }
     .animate-marquee:hover { animation-play-state: paused; }
 
-    /* --- 500 Tiny Pixel Construction Crew Styles (Convoy-Triggered Build) --- */
     body.building-active { overflow-x: hidden; }
     body.building-active .build-stage {
       opacity: 0;
@@ -35,17 +35,9 @@
     }
     body.building-active .build-stage.crane-drop { transform: translateY(-45px); }
     body.building-active .build-stage.carry-up { transform: translate(-35px, 25px) scale(0.97); }
-
-    body.building-active .build-stage.built {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-    }
+    body.building-active .build-stage.built { opacity: 1; transform: translate(0, 0) scale(1); }
     body.building-active .build-stage.painted,
-    body:not(.building-active) .build-stage {
-      opacity: 1;
-      transform: none;
-      filter: grayscale(0) brightness(1);
-    }
+    body:not(.building-active) .build-stage { opacity: 1; transform: none; filter: grayscale(0) brightness(1); }
 
     .blueprint-box {
       position: fixed;
@@ -67,84 +59,69 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-
-    #constructionHud {
-      font-family: 'JetBrains Mono', monospace;
-      transition: transform 0.35s ease, opacity 0.35s ease;
-    }
-    #constructionHud.hud-hide {
-      transform: translateY(-100%);
-      opacity: 0;
-      pointer-events: none;
-    }
+    #constructionHud { font-family: 'JetBrains Mono', monospace; transition: transform 0.35s ease, opacity 0.35s ease; }
+    #constructionHud.hud-hide { transform: translateY(-100%); opacity: 0; pointer-events: none; }
 
     @keyframes celebratePulse {
       0%, 100% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.35); }
       50% { box-shadow: 0 0 60px rgba(250, 204, 21, 0.65), 0 0 90px rgba(236, 72, 153, 0.45); }
     }
-    .celebrate-card {
-      animation: celebratePulse 0.6s ease-in-out infinite;
-      border-color: rgba(250, 204, 21, 0.7) !important;
-    }
+    .celebrate-card { animation: celebratePulse 0.6s ease-in-out infinite; border-color: rgba(250, 204, 21, 0.7) !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased dark:bg-[#070b14] bg-slate-50 text-slate-800 dark:text-slate-100 selection:bg-emerald-500 selection:text-white justify-between building-active">
+<body class="min-h-[100dvh] flex flex-col antialiased dark:bg-[#070b14] bg-slate-50 text-slate-800 dark:text-slate-100 selection:bg-emerald-500 selection:text-white justify-between building-active">
 
   <!-- Construction Crew Top HUD -->
-  <div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-4 py-1.5 flex items-center justify-between text-[11px] shadow-xl">
-    <div class="flex items-center gap-3">
+  <div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-3 sm:px-4 py-1.5 flex items-center justify-between text-[10px] sm:text-[11px] shadow-xl">
+    <div class="flex items-center gap-2 sm:gap-3">
       <span class="px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold flex items-center gap-1.5">
-        <i class="fa-solid fa-train"></i> 500 CREW // 50 KM/H EXPRESS
+        <i class="fa-solid fa-train"></i> 500 CREW
       </span>
       <span id="buildPhaseText" class="text-slate-300 font-semibold hidden sm:inline">PHASE 1: CONVOY ENTERING FROM LEFT...</span>
     </div>
-    <div class="flex items-center gap-3">
-      <div class="w-28 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-24 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
         <div id="buildProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 w-0 transition-all duration-75"></div>
       </div>
-      <span id="buildPercent" class="text-amber-300 font-extrabold w-9 text-right">0%</span>
-      <button onclick="finishConstruction(true)" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] font-bold transition">
-        Skip
-      </button>
+      <span id="buildPercent" class="text-amber-300 font-extrabold w-8 sm:w-9 text-right">0%</span>
+      <button onclick="finishConstruction(true)" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] font-bold transition">Skip</button>
     </div>
   </div>
 
-  <!-- Overlay Canvas for 500 Workers + Firecrackers -->
   <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
   <div id="blueprintLayer" class="fixed inset-0 pointer-events-none z-[45]"></div>
 
   <!-- Header -->
   <header id="stageHeader" data-blueprint="ZONE 01 // HEADER" class="build-stage crane-drop sticky top-0 z-40 backdrop-blur-2xl border-b transition dark:bg-slate-950/75 dark:border-slate-800/80 bg-white/75 border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 p-0.5 shadow-lg shadow-emerald-500/25">
-          <div class="w-full h-full rounded-[14px] dark:bg-slate-950/90 bg-white flex items-center justify-center">
-            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 p-0.5 shadow-lg shadow-emerald-500/25">
+          <div class="w-full h-full rounded-[11px] sm:rounded-[14px] dark:bg-slate-950/90 bg-white flex items-center justify-center">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z" fill="url(#mdgGrad)" fill-opacity="0.22" stroke="url(#mdgGrad)" stroke-width="1.8" stroke-linejoin="round" />
               <path d="M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
               <defs>
                 <linearGradient id="mdgGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#10b981" />
-                  <stop offset="1" stop-color="#22d3ee" />
+                  <stop stop-color="#10b981" /><stop offset="1" stop-color="#22d3ee" />
                 </linearGradient>
               </defs>
             </svg>
           </div>
         </div>
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">MyDoctorG</h1>
-          <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Your Digital Health Partner</p>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">MyDoctorG</h1>
+          <p class="text-[9px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Your Digital Health Partner</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <button onclick="replayConstruction()" class="text-xs px-3 py-2 rounded-xl border dark:bg-slate-900 dark:border-amber-400/30 dark:text-amber-300 bg-amber-50 border-amber-300 text-amber-700 hover:border-amber-400 font-bold flex items-center gap-1.5 transition" title="Watch 500 Tiny Workers Rebuild">
+      <div class="flex items-center gap-2">
+        <button onclick="replayConstruction()" class="text-xs px-2.5 sm:px-3 py-2 rounded-xl border dark:bg-slate-900 dark:border-amber-400/30 dark:text-amber-300 bg-amber-50 border-amber-300 text-amber-700 hover:border-amber-400 font-bold flex items-center gap-1.5 transition" title="Watch 500 Tiny Workers Rebuild">
           <i class="fa-solid fa-helmet-safety"></i> <span class="hidden sm:inline">Rebuild (500 Crew)</span>
         </button>
-        <a href="New.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl border dark:border-slate-700 border-slate-200 hover:border-emerald-500 transition">
+        <a href="New.html" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border dark:border-slate-700 border-slate-200 hover:border-emerald-500 transition">
           Dashboard <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
-        <button onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle theme" class="w-10 h-10 rounded-xl flex items-center justify-center border transition dark:bg-slate-900 dark:border-slate-700 dark:text-amber-400 bg-slate-100 border-slate-200 text-indigo-600">
+        <button onclick="document.documentElement.classList.toggle('dark')" aria-label="Toggle theme" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition dark:bg-slate-900 dark:border-slate-700 dark:text-amber-400 bg-slate-100 border-slate-200 text-indigo-600">
           <i class="fa-solid fa-moon"></i>
         </button>
       </div>
@@ -152,13 +129,13 @@
   </header>
 
   <!-- Health Pulse Marquee -->
-  <div id="stageTicker" data-blueprint="ZONE 02 // HEALTH PULSE TICKER" class="build-stage crane-drop border-b transition dark:bg-[#050914]/90 dark:border-slate-800/80 bg-white/90 border-slate-200 py-2.5 px-4">
-    <div class="max-w-7xl mx-auto flex items-center gap-4 overflow-hidden">
-      <span class="shrink-0 inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>HEALTH PULSE
+  <div id="stageTicker" data-blueprint="ZONE 02 // HEALTH PULSE TICKER" class="build-stage crane-drop border-b transition dark:bg-[#050914]/90 dark:border-slate-800/80 bg-white/90 border-slate-200 py-2 px-3 sm:px-4">
+    <div class="max-w-7xl mx-auto flex items-center gap-3 sm:gap-4 overflow-hidden">
+      <span class="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>HEALTH PULSE
       </span>
       <div class="overflow-hidden flex-1">
-        <div class="animate-marquee gap-10 text-xs font-medium dark:text-slate-300 text-slate-700">
+        <div class="animate-marquee gap-8 sm:gap-10 text-[11px] sm:text-xs font-medium dark:text-slate-300 text-slate-700">
           <span class="inline-flex items-center gap-2">🚶‍♂️ A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
           <span class="inline-flex items-center gap-2">☀️ 15 minutes of morning sunlight before 10 AM boosts natural Vitamin D &amp; sleep quality.</span>
           <span class="inline-flex items-center gap-2">🛡️ Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
@@ -173,9 +150,8 @@
   </div>
 
   <!-- Auth Portal Card (Sign Up & Login Toggle) -->
-  <main class="flex-1 max-w-lg mx-auto w-full px-4 py-10 flex items-center justify-center">
-    <div id="stageFormCard" data-blueprint="MODULE 01 // CUSTOM PYTHON DB AUTH" class="build-stage carry-up glass p-8 sm:p-10 w-full space-y-6 border border-emerald-500/20 shadow-2xl">
-      <!-- Toggle Tabs -->
+  <main class="flex-1 max-w-lg mx-auto w-full px-3.5 sm:px-4 py-6 sm:py-10 flex items-center justify-center">
+    <div id="stageFormCard" data-blueprint="MODULE 01 // SUPABASE CLOUD AUTH" class="build-stage carry-up glass p-6 sm:p-10 w-full space-y-5 sm:space-y-6 border border-emerald-500/20 shadow-2xl">
       <div class="grid grid-cols-2 p-1 rounded-2xl dark:bg-slate-950/90 bg-slate-200/80 border dark:border-slate-800 border-slate-300">
         <button type="button" id="tabSignupBtn" onclick="switchAuthTab('signup')" class="py-2.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md">
           <i class="fa-solid fa-user-plus mr-1"></i> Sign Up
@@ -186,46 +162,41 @@
       </div>
 
       <div class="text-center space-y-1">
-        <h2 id="authTitle" class="text-2xl font-extrabold tracking-tight">Create Account</h2>
-        <p id="authSubtitle" class="text-xs text-slate-400">Powered by MyDoctorG Custom SQLite Engine</p>
+        <h2 id="authTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Create Account</h2>
+        <p id="authSubtitle" class="text-xs text-slate-400">24/7 Cloud Sync powered by Supabase</p>
       </div>
 
       <!-- Sign-Up Form -->
-      <form id="signupForm" action="https://formspree.io/f/mvkapepd" method="POST" class="space-y-4">
+      <form id="signupForm" action="https://formspree.io/f/mvkapepd" method="POST" class="space-y-3.5 sm:space-y-4">
         <div class="relative">
           <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="signupName" type="text" name="name" placeholder="Full Name" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="signupName" type="text" name="name" placeholder="Full Name" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="signupEmail" type="email" name="email" placeholder="Email Address" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="signupEmail" type="email" name="email" placeholder="Email Address" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div class="relative">
             <i class="fa-solid fa-calendar-day absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-            <input id="signupAge" type="number" name="age" min="15" placeholder="Age (Min 15)" required class="ibox w-full pl-10 pr-3 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+            <input id="signupAge" type="number" name="age" min="15" placeholder="Age (Min 15)" required class="ibox w-full pl-10 pr-3 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
           </div>
           <div class="relative">
             <i class="fa-solid fa-location-dot absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-            <input id="signupCity" type="text" name="city" placeholder="City" required class="ibox w-full pl-10 pr-3 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+            <input id="signupCity" type="text" name="city" placeholder="City" required class="ibox w-full pl-10 pr-3 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
           </div>
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="signupPhone" type="tel" name="phone" placeholder="Your Phone Number" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="signupPhone" type="tel" name="phone" placeholder="Your Phone Number" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-truck-medical absolute left-3.5 top-3.5 text-rose-400 text-xs"></i>
-          <input id="signupEmergency" type="tel" name="emergency" placeholder="Emergency Contact Number" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="signupEmergency" type="tel" name="emergency" placeholder="Emergency Contact Number" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="signupPassword" type="password" name="password" autocomplete="new-password" placeholder="••••••••" minlength="6" required class="ibox w-full pl-10 pr-12 py-3 rounded-xl text-xs font-medium focus:outline-none" title="Password must be at least 6 characters long" />
+          <input id="signupPassword" type="password" name="password" autocomplete="new-password" placeholder="••••••••" minlength="6" required class="ibox w-full pl-10 pr-12 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
           <button type="button" onclick="togglePwd('signupPassword','signupEye')" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-emerald-500 transition">
             <i id="signupEye" class="fa-solid fa-eye text-xs"></i>
           </button>
@@ -246,12 +217,11 @@
       <form id="loginForm" class="hidden space-y-4">
         <div class="relative">
           <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="loginEmail" type="email" placeholder="Registered Email Address" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="loginEmail" type="email" placeholder="Registered Email Address" required class="ibox w-full pl-10 pr-4 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password (min 6 chars)" minlength="6" required class="ibox w-full pl-10 pr-12 py-3 rounded-xl text-xs font-medium focus:outline-none" />
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password (min 6 chars)" minlength="6" required class="ibox w-full pl-10 pr-12 py-3 rounded-xl text-base sm:text-xs font-medium focus:outline-none" />
           <button type="button" onclick="togglePwd('loginPassword','loginEye')" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-emerald-500 transition">
             <i id="loginEye" class="fa-solid fa-eye text-xs"></i>
           </button>
@@ -270,236 +240,120 @@
     </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="mt-auto py-6 border-t transition dark:bg-slate-950/60 dark:border-slate-900 bg-white/60 border-slate-200">
+  <footer class="mt-auto py-5 border-t transition dark:bg-slate-950/60 dark:border-slate-900 bg-white/60 border-slate-200">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
       © 2026 MyDoctorG Healthcare Systems. All rights reserved.
     </div>
   </footer>
 
   <script>
-    /* =========================================================
-       CUSTOM PYTHON FASTAPI + SQLITE BACKEND URL (LOCAL MACBOOK TUNNEL)
-       ========================================================= */
-    const API_URL = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
-      ? 'http://127.0.0.1:8000'
-      : 'https://poster-gamma-humidity-creatures.trycloudflare.com';
+    const SUPABASE_URL = "https://adxqckxcmssodpphqtjv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oB2cIWxbVVCBuGbfkrUIQA_4m6eg6M8";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    /* =========================================================
-       AUDIO SYNTHESIS (CRANE, WELDING, FIRECRACKERS)
-       ========================================================= */
     let audioCtx = null;
-
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
-
     function playTone(freq, dur, type = 'square', vol = 0.015) {
       try {
-        const ctx = getAudioCtx();
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        const ctx = getAudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(vol, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
       } catch (_) {}
     }
-
     function playFirecrackerSound() {
       try {
-        const ctx = getAudioCtx();
-        const now = ctx.currentTime;
-
-        const boomOsc = ctx.createOscillator();
-        const boomGain = ctx.createGain();
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        const boomOsc = ctx.createOscillator(), boomGain = ctx.createGain();
         boomOsc.type = 'sine';
         boomOsc.frequency.setValueAtTime(150 + Math.random() * 60, now);
         boomOsc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
         boomGain.gain.setValueAtTime(0.22, now);
         boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        boomOsc.connect(boomGain);
-        boomGain.connect(ctx.destination);
-        boomOsc.start(now);
-        boomOsc.stop(now + 0.38);
+        boomOsc.connect(boomGain); boomGain.connect(ctx.destination);
+        boomOsc.start(now); boomOsc.stop(now + 0.38);
 
         const bufferSize = Math.floor(ctx.sampleRate * 0.28);
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1400 + Math.random() * 1200;
-
-        const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(0.18, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-        noise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(ctx.destination);
-        noise.start(now);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        const noise = ctx.createBufferSource(); noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1400 + Math.random() * 1200;
+        const noiseGain = ctx.createGain(); noiseGain.gain.setValueAtTime(0.18, now); noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(ctx.destination); noise.start(now);
       } catch (_) {}
     }
 
-    /* =========================================================
-       500 WORKERS: CONVOY-TRIGGERED LEFT -> RIGHT 50 KM/H EXPRESS
-       ========================================================= */
     let buildRaf = null, buildStart = 0, buildDone = false;
-    const WORKER_COUNT = 500;
-    const BUILD_DURATION = 3500;
-    const TRAIN_SPEED = 7.4;
-
-    const wx = new Float32Array(WORKER_COUNT);
-    const wy = new Float32Array(WORKER_COUNT);
-    const wtx = new Float32Array(WORKER_COUNT);
-    const wty = new Float32Array(WORKER_COUNT);
-    const wexit = new Float32Array(WORKER_COUNT);
-    const wphase = new Float32Array(WORKER_COUNT);
-    const wrole = new Uint8Array(WORKER_COUNT);
-
+    const WORKER_COUNT = 500, BUILD_DURATION = 3500, TRAIN_SPEED = 7.4;
+    const wx = new Float32Array(WORKER_COUNT), wy = new Float32Array(WORKER_COUNT);
+    const wtx = new Float32Array(WORKER_COUNT), wty = new Float32Array(WORKER_COUNT);
+    const wexit = new Float32Array(WORKER_COUNT), wphase = new Float32Array(WORKER_COUNT), wrole = new Uint8Array(WORKER_COUNT);
     let sparks = [], paintStrokes = [], stageZones = [];
 
     function createBlueprints() {
       const layer = document.getElementById('blueprintLayer');
-      layer.innerHTML = '';
-      stageZones = [];
+      layer.innerHTML = ''; stageZones = [];
       document.querySelectorAll('.build-stage').forEach(el => {
         const r = el.getBoundingClientRect();
         const box = document.createElement('div');
         box.className = 'blueprint-box';
-        box.style.left = r.left + 'px';
-        box.style.top = r.top + 'px';
-        box.style.width = r.width + 'px';
-        box.style.height = r.height + 'px';
+        box.style.left = r.left + 'px'; box.style.top = r.top + 'px';
+        box.style.width = r.width + 'px'; box.style.height = r.height + 'px';
         box.innerHTML = `<span class="blueprint-label">${el.dataset.blueprint || 'BUILD ZONE'}</span>`;
         layer.appendChild(box);
-
-        stageZones.push({
-          el,
-          box,
-          buildTriggerX: r.left + Math.min(80, r.width * 0.18),
-          paintTriggerX: r.left + r.width * 0.65,
-          built: false,
-          painted: false
-        });
+        stageZones.push({ el, box, buildTriggerX: r.left + Math.min(80, r.width * 0.18), paintTriggerX: r.left + r.width * 0.65, built: false, painted: false });
       });
     }
 
     function initWorkers() {
       const W = window.innerWidth, H = window.innerHeight;
-      const targets = [
-        document.getElementById('stageHeader'),
-        document.getElementById('stageTicker'),
-        document.getElementById('stageFormCard')
-      ].map(el => el.getBoundingClientRect());
-
+      const targets = [document.getElementById('stageHeader'), document.getElementById('stageTicker'), document.getElementById('stageFormCard')].map(el => el.getBoundingClientRect());
       sparks = []; paintStrokes = [];
       const roleMap = [0, 0, 1, 2, 3];
-
       for (let i = 0; i < WORKER_COUNT; i++) {
-        const rCode = roleMap[i % 5];
-        const tRect = targets[i % targets.length];
-        const tx = tRect.left + 12 + ((i * 47) % Math.max(40, (tRect.width - 24) | 0));
-        const ty = tRect.top + 10 + ((i * 67) % Math.max(20, (tRect.height - 20) | 0));
-
+        const rCode = roleMap[i % 5], tRect = targets[i % targets.length];
         wrole[i] = rCode;
         wx[i] = -18 - (i % 25) * 18;
-        wy[i] = Math.min(H - 18, Math.max(32, ty + (Math.random() * 100 - 50)));
-        wtx[i] = tx;
-        wty[i] = ty;
+        wy[i] = Math.min(H - 18, Math.max(32, tRect.top + 10 + ((i * 67) % Math.max(20, (tRect.height - 20) | 0)) + (Math.random() * 100 - 50)));
+        wtx[i] = tRect.left + 12 + ((i * 47) % Math.max(40, (tRect.width - 24) | 0));
+        wty[i] = tRect.top + 10 + ((i * 67) % Math.max(20, (tRect.height - 20) | 0));
         wexit[i] = W + 40 + (i % 25) * 16;
         wphase[i] = (i % 20) * 0.31;
       }
     }
 
     function drawWorkersSinglePass(ctx, t, clockingOut) {
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      for (let i = 0; i < WORKER_COUNT; i++) {
-        const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-        const px = (wx[i] + 0.5) | 0;
-        const py = (wy[i] + bob + 0.5) | 0;
-        ctx.rect(px - 2.5, py + 3, 2, 4);
-        ctx.rect(px + 1, py + 3, 2, 4);
-      }
+      ctx.fillStyle = '#1e293b'; ctx.beginPath();
+      for (let i = 0; i < WORKER_COUNT; i++) { const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 2.5, py + 3, 2, 4); ctx.rect(px + 1, py + 3, 2, 4); }
       ctx.fill();
-
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      for (let i = 0; i < WORKER_COUNT; i++) {
-        if (wrole[i] === 3) continue;
-        const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-        const px = (wx[i] + 0.5) | 0;
-        const py = (wy[i] + bob + 0.5) | 0;
-        ctx.rect(px - 3.5, py - 2.5, 7, 6);
-      }
+      ctx.fillStyle = '#facc15'; ctx.beginPath();
+      for (let i = 0; i < WORKER_COUNT; i++) { if (wrole[i] === 3) continue; const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 3.5, py - 2.5, 7, 6); }
       ctx.fill();
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      for (let i = 0; i < WORKER_COUNT; i++) {
-        if (wrole[i] !== 3) continue;
-        const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-        const px = (wx[i] + 0.5) | 0;
-        const py = (wy[i] + bob + 0.5) | 0;
-        ctx.rect(px - 3.5, py - 2.5, 7, 6);
-      }
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath();
+      for (let i = 0; i < WORKER_COUNT; i++) { if (wrole[i] !== 3) continue; const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 3.5, py - 2.5, 7, 6); }
       ctx.fill();
-
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath();
-      for (let i = 0; i < WORKER_COUNT; i++) {
-        const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-        const px = (wx[i] + 0.5) | 0;
-        const py = (wy[i] + bob + 0.5) | 0;
-        ctx.rect(px - 3, py - 6.5, 6, 4);
-      }
+      ctx.fillStyle = '#fed7aa'; ctx.beginPath();
+      for (let i = 0; i < WORKER_COUNT; i++) { const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 3, py - 6.5, 6, 4); }
       ctx.fill();
-
-      ctx.fillStyle = '#eab308';
-      ctx.beginPath();
-      for (let i = 0; i < WORKER_COUNT; i++) {
-        const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-        const px = (wx[i] + 0.5) | 0;
-        const py = (wy[i] + bob + 0.5) | 0;
-        ctx.rect(px - 4, py - 9, 8, 2.5);
-      }
+      ctx.fillStyle = '#eab308'; ctx.beginPath();
+      for (let i = 0; i < WORKER_COUNT; i++) { const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 4, py - 9, 8, 2.5); }
       ctx.fill();
-
       if (!clockingOut) {
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        for (let i = 0; i < WORKER_COUNT; i++) {
-          if (wrole[i] !== 1) continue;
-          const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4;
-          const px = (wx[i] + 0.5) | 0;
-          const py = (wy[i] + bob + 0.5) | 0;
-          ctx.rect(px - 5, py - 13.5, 10, 3);
-        }
+        ctx.fillStyle = '#10b981'; ctx.beginPath();
+        for (let i = 0; i < WORKER_COUNT; i++) { if (wrole[i] !== 1) continue; const bob = Math.sin(t * 0.025 + wphase[i]) * 1.4, px = (wx[i] + 0.5) | 0, py = (wy[i] + bob + 0.5) | 0; ctx.rect(px - 5, py - 13.5, 10, 3); }
         ctx.fill();
       }
     }
 
     function spawnSparks(x, y, count = 2) {
-      for (let i = 0; i < count; i++) {
-        sparks.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 5,
-          vy: -Math.random() * 4 - 1,
-          life: 11 + Math.random() * 7
-        });
-      }
+      for (let i = 0; i < count; i++) sparks.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4 - 1, life: 11 + Math.random() * 7 });
     }
 
     function startConstruction() {
@@ -507,121 +361,66 @@
       document.body.classList.add('building-active');
       document.getElementById('constructionHud').classList.remove('hud-hide');
       document.querySelectorAll('.build-stage').forEach(el => el.classList.remove('built', 'painted'));
-
       const canvas = document.getElementById('fxCanvas');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
       const ctx = canvas.getContext('2d');
-
-      createBlueprints();
-      initWorkers();
-      buildStart = performance.now();
-      let lastSound = 0;
+      createBlueprints(); initWorkers();
+      buildStart = performance.now(); let lastSound = 0;
 
       function loop(now) {
         if (buildDone) return;
-        const elapsed = now - buildStart;
-        const pct = Math.min(100, Math.floor((elapsed / BUILD_DURATION) * 100));
-
+        const elapsed = now - buildStart, pct = Math.min(100, Math.floor((elapsed / BUILD_DURATION) * 100));
         document.getElementById('buildProgressBar').style.width = pct + '%';
         document.getElementById('buildPercent').innerText = pct + '%';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
         const clockingOut = pct >= 72;
         let convoyFrontX = -100;
         for (let i = 0; i < WORKER_COUNT; i++) {
           if (!clockingOut) {
-            const dx = wtx[i] - wx[i];
-            const dy = wty[i] - wy[i];
-            const distSq = dx * dx + dy * dy;
-            if (distSq > 9) {
-              const invDist = 1 / Math.sqrt(distSq);
-              wx[i] += dx * invDist * TRAIN_SPEED;
-              wy[i] += dy * invDist * TRAIN_SPEED;
-            } else {
-              if ((i & 15) === 0 && pct > 35) {
-                if (wrole[i] === 3) spawnSparks(wx[i] + 4, wy[i] - 2, 1);
-                else if (wrole[i] === 2) paintStrokes.push({ x: wx[i], y: wy[i] - 4, r: 16, life: 14 });
-              }
+            const dx = wtx[i] - wx[i], dy = wty[i] - wy[i], distSq = dx * dx + dy * dy;
+            if (distSq > 9) { const inv = 1 / Math.sqrt(distSq); wx[i] += dx * inv * TRAIN_SPEED; wy[i] += dy * inv * TRAIN_SPEED; }
+            else if ((i & 15) === 0 && pct > 35) {
+              if (wrole[i] === 3) spawnSparks(wx[i] + 4, wy[i] - 2, 1);
+              else if (wrole[i] === 2) paintStrokes.push({ x: wx[i], y: wy[i] - 4, r: 16, life: 14 });
             }
-          } else {
-            if (wx[i] < wexit[i]) {
-              wx[i] += TRAIN_SPEED * 1.45;
-            }
-          }
+          } else if (wx[i] < wexit[i]) wx[i] += TRAIN_SPEED * 1.45;
           if (wx[i] > convoyFrontX) convoyFrontX = wx[i];
         }
-
         let builtCount = 0;
         for (let z = 0; z < stageZones.length; z++) {
           const zone = stageZones[z];
-          if (!zone.built && convoyFrontX >= zone.buildTriggerX) {
-            zone.built = true;
-            zone.el.classList.add('built');
-          }
-          if (!zone.painted && convoyFrontX >= zone.paintTriggerX) {
-            zone.painted = true;
-            zone.el.classList.add('painted');
-            zone.box.style.opacity = '0';
-          }
+          if (!zone.built && convoyFrontX >= zone.buildTriggerX) { zone.built = true; zone.el.classList.add('built'); }
+          if (!zone.painted && convoyFrontX >= zone.paintTriggerX) { zone.painted = true; zone.el.classList.add('painted'); zone.box.style.opacity = '0'; }
           if (zone.built) builtCount++;
         }
-
-        if (clockingOut) {
-          document.getElementById('buildPhaseText').innerText = 'PHASE 4: 500 CREW EXITING RIGHT AT 50 KM/H!';
-        } else if (builtCount >= stageZones.length) {
-          document.getElementById('buildPhaseText').innerText = 'PHASE 3: WELDING & FINISHING DETAILS...';
-        } else if (builtCount > 0) {
-          document.getElementById('buildPhaseText').innerText = `PHASE 2: CONVOY BUILDING ZONE ${builtCount}/${stageZones.length}...`;
-        }
+        if (clockingOut) document.getElementById('buildPhaseText').innerText = 'PHASE 4: 500 CREW EXITING RIGHT AT 50 KM/H!';
+        else if (builtCount >= stageZones.length) document.getElementById('buildPhaseText').innerText = 'PHASE 3: WELDING & FINISHING DETAILS...';
+        else if (builtCount > 0) document.getElementById('buildPhaseText').innerText = `PHASE 2: CONVOY BUILDING ZONE ${builtCount}/${stageZones.length}...`;
 
         if (pct < 28) {
           const hdr = document.getElementById('stageHeader').getBoundingClientRect();
-          const craneX = Math.max(hdr.left + 30, Math.min(hdr.right - 30, convoyFrontX));
-          const hookY = Math.min(hdr.bottom - 8, (pct / 28) * 85);
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(craneX, 26);
-          ctx.lineTo(craneX, hookY);
-          ctx.stroke();
-          ctx.fillStyle = '#eab308';
-          ctx.fillRect(craneX - 14, 24, 28, 6);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(craneX - 3, hookY, 6, 8);
+          const craneX = Math.max(hdr.left + 30, Math.min(hdr.right - 30, convoyFrontX)), hookY = Math.min(hdr.bottom - 8, (pct / 28) * 85);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(craneX, 26); ctx.lineTo(craneX, hookY); ctx.stroke();
+          ctx.fillStyle = '#eab308'; ctx.fillRect(craneX - 14, 24, 28, 6);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(craneX - 3, hookY, 6, 8);
           if (now - lastSound > 160) { playTone(180, 0.05, 'sawtooth', 0.008); lastSound = now; }
         }
-
         drawWorkersSinglePass(ctx, now, clockingOut);
-
         for (let idx = paintStrokes.length - 1; idx >= 0; idx--) {
-          const p = paintStrokes[idx];
-          ctx.fillStyle = `rgba(16, 185, 129, ${p.life / 65})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          p.life--;
-          if (p.life <= 0) paintStrokes.splice(idx, 1);
+          const p = paintStrokes[idx]; ctx.fillStyle = `rgba(16, 185, 129, ${p.life / 65})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          if (--p.life <= 0) paintStrokes.splice(idx, 1);
         }
-
         if (pct < 76) {
           document.querySelectorAll('.build-stage.built .weld-target').forEach(btn => {
-            if (Math.random() < 0.55) {
-              const r = btn.getBoundingClientRect();
-              spawnSparks(r.left + Math.random() * r.width, r.top + r.height * 0.5, 2);
-            }
+            if (Math.random() < 0.55) { const r = btn.getBoundingClientRect(); spawnSparks(r.left + Math.random() * r.width, r.top + r.height * 0.5, 2); }
           });
           if (builtCount > 0 && now - lastSound > 110) { playTone(950 + Math.random() * 450, 0.03, 'sawtooth', 0.01); lastSound = now; }
         }
-
         for (let idx = sparks.length - 1; idx >= 0; idx--) {
-          const s = sparks[idx];
-          ctx.fillStyle = s.life > 6 ? '#fef08a' : '#f97316';
-          ctx.fillRect(s.x, s.y, 2.5, 2.5);
-          s.x += s.vx; s.y += s.vy; s.vy += 0.3; s.life--;
-          if (s.life <= 0) sparks.splice(idx, 1);
+          const s = sparks[idx]; ctx.fillStyle = s.life > 6 ? '#fef08a' : '#f97316'; ctx.fillRect(s.x, s.y, 2.5, 2.5);
+          s.x += s.vx; s.y += s.vy; s.vy += 0.3;
+          if (--s.life <= 0) sparks.splice(idx, 1);
         }
-
         if (elapsed >= BUILD_DURATION) finishConstruction(false);
         else buildRaf = requestAnimationFrame(loop);
       }
@@ -637,10 +436,7 @@
       document.getElementById('constructionHud').classList.add('hud-hide');
       const canvas = document.getElementById('fxCanvas');
       canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      if (!skipped) {
-        playTone(523.25, 0.1, 'triangle', 0.02);
-        setTimeout(() => playTone(659.25, 0.15, 'triangle', 0.02), 90);
-      }
+      if (!skipped) { playTone(523.25, 0.1, 'triangle', 0.02); setTimeout(() => playTone(659.25, 0.15, 'triangle', 0.02), 90); }
     }
 
     function replayConstruction() {
@@ -649,19 +445,14 @@
       setTimeout(startConstruction, 40);
     }
 
-    /* =========================================================
-       2-SECOND COLOR & FIRECRACKERS CELEBRATION ON SIGN-UP / LOGIN
-       ========================================================= */
     function triggerFirecrackers(durationMs = 2000) {
       return new Promise(resolve => {
         finishConstruction(true);
         const canvas = document.getElementById('fxCanvas');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
         const ctx = canvas.getContext('2d');
         const card = document.getElementById('stageFormCard');
         card.classList.add('celebrate-card');
-
         const palette = ['#10b981', '#22d3ee', '#facc15', '#f43f5e', '#a855f7', '#fb923c', '#38bdf8'];
         let particles = [];
 
@@ -669,107 +460,56 @@
           playFirecrackerSound();
           const baseColor = palette[Math.floor(Math.random() * palette.length)];
           for (let i = 0; i < 55; i++) {
-            const angle = (Math.PI * 2 * i) / 55 + (Math.random() * 0.15);
-            const speed = 2.5 + Math.random() * 6.5;
-            particles.push({
-              x: cx,
-              y: cy,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              color: Math.random() < 0.7 ? baseColor : palette[Math.floor(Math.random() * palette.length)],
-              size: 2.5 + Math.random() * 3,
-              alpha: 1,
-              decay: 0.018 + Math.random() * 0.015
-            });
+            const angle = (Math.PI * 2 * i) / 55 + (Math.random() * 0.15), speed = 2.5 + Math.random() * 6.5;
+            particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color: Math.random() < 0.7 ? baseColor : palette[Math.floor(Math.random() * palette.length)], size: 2.5 + Math.random() * 3, alpha: 1, decay: 0.018 + Math.random() * 0.015 });
           }
         }
-
-        const start = performance.now();
-        let nextBurst = 0;
-
+        const start = performance.now(); let nextBurst = 0;
         function animate(now) {
           const elapsed = now - start;
-          ctx.fillStyle = 'rgba(7, 11, 20, 0.18)';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+          ctx.fillStyle = 'rgba(7, 11, 20, 0.18)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
           if (elapsed >= nextBurst && elapsed < durationMs - 250) {
-            const bx = canvas.width * (0.2 + Math.random() * 0.6);
-            const by = canvas.height * (0.18 + Math.random() * 0.45);
-            launchBurst(bx, by);
+            launchBurst(canvas.width * (0.2 + Math.random() * 0.6), canvas.height * (0.18 + Math.random() * 0.45));
             nextBurst = elapsed + 320;
           }
-
           for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.08;
-            p.vx *= 0.98;
-            p.alpha -= p.decay;
-
-            if (p.alpha <= 0) {
-              particles.splice(i, 1);
-            } else {
-              ctx.save();
-              ctx.globalAlpha = Math.max(0, p.alpha);
-              ctx.fillStyle = p.color;
-              ctx.shadowBlur = 10;
-              ctx.shadowColor = p.color;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
+            const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.vx *= 0.98; p.alpha -= p.decay;
+            if (p.alpha <= 0) particles.splice(i, 1);
+            else {
+              ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color; ctx.shadowBlur = 10; ctx.shadowColor = p.color;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
             }
           }
-
-          if (elapsed < durationMs) {
-            requestAnimationFrame(animate);
-          } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            card.classList.remove('celebrate-card');
-            resolve();
-          }
+          if (elapsed < durationMs) requestAnimationFrame(animate);
+          else { ctx.clearRect(0, 0, canvas.width, canvas.height); card.classList.remove('celebrate-card'); resolve(); }
         }
         requestAnimationFrame(animate);
       });
     }
 
-    /* =========================================================
-       SIGN-UP / LOGIN TAB TOGGLE & CUSTOM FASTAPI AUTH LOGIC
-       ========================================================= */
     function switchAuthTab(mode) {
       const isSignup = mode === 'signup';
-      const signupForm = document.getElementById('signupForm');
-      const loginForm = document.getElementById('loginForm');
-      const tabSignupBtn = document.getElementById('tabSignupBtn');
-      const tabLoginBtn = document.getElementById('tabLoginBtn');
-      const authTitle = document.getElementById('authTitle');
-      const authSubtitle = document.getElementById('authSubtitle');
-
       document.getElementById('formError').classList.add('hidden');
       document.getElementById('loginError').classList.add('hidden');
-
       if (isSignup) {
-        signupForm.classList.remove('hidden');
-        loginForm.classList.add('hidden');
-        tabSignupBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md';
-        tabLoginBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-emerald-400';
-        authTitle.textContent = 'Create Account';
-        authSubtitle.textContent = 'Powered by MyDoctorG Custom SQLite Engine';
+        document.getElementById('signupForm').classList.remove('hidden');
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('tabSignupBtn').className = 'py-2.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md';
+        document.getElementById('tabLoginBtn').className = 'py-2.5 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-emerald-400';
+        document.getElementById('authTitle').textContent = 'Create Account';
+        document.getElementById('authSubtitle').textContent = '24/7 Cloud Sync powered by Supabase';
       } else {
-        signupForm.classList.add('hidden');
-        loginForm.classList.remove('hidden');
-        tabLoginBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-md';
-        tabSignupBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-emerald-400';
-        authTitle.textContent = 'Welcome Back';
-        authSubtitle.textContent = 'Log in to access your AI Health Hub & saved doctors';
+        document.getElementById('signupForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('tabLoginBtn').className = 'py-2.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-md';
+        document.getElementById('tabSignupBtn').className = 'py-2.5 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-emerald-400';
+        document.getElementById('authTitle').textContent = 'Welcome Back';
+        document.getElementById('authSubtitle').textContent = 'Log in to access your AI Health Hub & saved doctors';
       }
     }
 
     function togglePwd(inputId, eyeId) {
-      const pwd = document.getElementById(inputId);
-      const eye = document.getElementById(eyeId);
-      const isHidden = pwd.type === 'password';
+      const pwd = document.getElementById(inputId), eye = document.getElementById(eyeId), isHidden = pwd.type === 'password';
       pwd.type = isHidden ? 'text' : 'password';
       eye.classList.toggle('fa-eye', !isHidden);
       eye.classList.toggle('fa-eye-slash', isHidden);
@@ -777,7 +517,6 @@
 
     document.addEventListener('DOMContentLoaded', startConstruction);
 
-    // Custom FastAPI Sign-Up Submit (also logs backup to Formspree)
     document.getElementById('signupForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const name = document.getElementById('signupName').value.trim();
@@ -787,111 +526,96 @@
       const phone = document.getElementById('signupPhone').value.trim();
       const emergency = document.getElementById('signupEmergency').value.trim();
       const password = document.getElementById('signupPassword').value;
-      const errBox = document.getElementById('formError');
-      const submitBtn = document.getElementById('submitBtn');
+      const errBox = document.getElementById('formError'), submitBtn = document.getElementById('submitBtn');
 
-      if (isNaN(age) || age < 15) {
-        errBox.textContent = 'Minimum age requirement is 15 years.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (phone === emergency) {
-        errBox.textContent = 'Emergency contact number must be different from your personal phone number.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (password.length < 6) {
-        errBox.textContent = 'Password must be at least 6 characters long.';
-        errBox.classList.remove('hidden');
-        return;
-      }
+      if (isNaN(age) || age < 15) { errBox.textContent = 'Minimum age requirement is 15 years.'; errBox.classList.remove('hidden'); return; }
+      if (phone === emergency) { errBox.textContent = 'Emergency contact number must be different from your personal phone number.'; errBox.classList.remove('hidden'); return; }
+      if (password.length < 6) { errBox.textContent = 'Password must be at least 6 characters long.'; errBox.classList.remove('hidden'); return; }
 
       errBox.classList.add('hidden');
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Saving to Custom DB...';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Saving to Supabase Cloud...';
 
       try {
-        const res = await fetch(`${API_URL}/signup`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password })
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name, age, city, phone, emergency } }
         });
-        const data = await res.json();
+        if (error) throw error;
 
-        if (!res.ok) {
-          throw new Error(data.detail || 'Sign-up failed');
+        if (data.user) {
+          await sb.from('patients').upsert({
+            id: data.user.id,
+            name,
+            email,
+            age,
+            city,
+            phone,
+            emergency
+          });
         }
 
-        localStorage.setItem('mydoctorg_token', data.token);
-        localStorage.setItem('mydoctorg_user', JSON.stringify({ id: data.user.id, name, email, age, city, phone, emergency }));
+        localStorage.setItem('mydoctorg_user', JSON.stringify({ id: data.user?.id || '', name, email, age, city, phone, emergency }));
         localStorage.setItem('mydoctorg_profile', JSON.stringify({ name, age, blood: 'O+', city, phone, emergency, history: '' }));
-
         submitBtn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Account Created! Celebrating...';
 
-        const formSubmitPromise = fetch(this.action, {
-          method: 'POST',
-          body: new FormData(this),
-          headers: { 'Accept': 'application/json' }
-        }).catch(() => {});
-
+        const formSubmitPromise = fetch(this.action, { method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' } }).catch(() => {});
         await Promise.all([formSubmitPromise, triggerFirecrackers(2000)]);
         window.location.href = 'New.html';
       } catch (err) {
-        errBox.textContent = err.message === 'Failed to fetch'
-          ? 'Cannot reach local MacBook SQLite server — make sure uvicorn and cloudflared are running!'
-          : err.message;
+        errBox.textContent = err.message || 'Sign-up failed. Please try again.';
         errBox.classList.remove('hidden');
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account &amp; Proceed';
       }
     });
 
-    // Custom FastAPI Login Submit
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
-      const errBox = document.getElementById('loginError');
-      const loginBtn = document.getElementById('loginSubmitBtn');
+      const errBox = document.getElementById('loginError'), loginBtn = document.getElementById('loginSubmitBtn');
 
-      if (password.length < 6) {
-        errBox.textContent = 'Password must be at least 6 characters long.';
-        errBox.classList.remove('hidden');
-        return;
-      }
+      if (password.length < 6) { errBox.textContent = 'Password must be at least 6 characters long.'; errBox.classList.remove('hidden'); return; }
 
       errBox.classList.add('hidden');
       loginBtn.disabled = true;
       loginBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Signing In...';
 
       try {
-        const res = await fetch(`${API_URL}/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
 
-        if (!res.ok) {
-          throw new Error(data.detail || 'Invalid email or password');
-        }
+        const meta = data.user?.user_metadata || {};
+        const { data: patientRow } = await sb.from('patients').select('*').eq('id', data.user.id).maybeSingle();
 
-        const existingUser = JSON.parse(localStorage.getItem('mydoctorg_user') || '{}');
-        localStorage.setItem('mydoctorg_token', data.token);
-        localStorage.setItem('mydoctorg_user', JSON.stringify({
-          ...existingUser,
+        const userObj = {
           id: data.user.id,
-          name: data.user.name,
-          email: data.user.email
+          name: patientRow?.name || meta.full_name || email.split('@')[0],
+          email: data.user.email,
+          age: patientRow?.age || meta.age || '',
+          city: patientRow?.city || meta.city || '',
+          phone: patientRow?.phone || meta.phone || '',
+          emergency: patientRow?.emergency || meta.emergency || ''
+        };
+
+        localStorage.setItem('mydoctorg_user', JSON.stringify(userObj));
+        localStorage.setItem('mydoctorg_profile', JSON.stringify({
+          name: userObj.name,
+          age: userObj.age,
+          blood: 'O+',
+          city: userObj.city,
+          phone: userObj.phone,
+          emergency: userObj.emergency,
+          history: ''
         }));
 
         loginBtn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Logged In! Entering Hub...';
         await triggerFirecrackers(2000);
         window.location.href = 'New.html';
       } catch (err) {
-        errBox.textContent = err.message === 'Failed to fetch'
-          ? 'Cannot reach local MacBook SQLite server — make sure uvicorn and cloudflared are running!'
-          : err.message;
+        errBox.textContent = err.message || 'Invalid email or password.';
         errBox.classList.remove('hidden');
         loginBtn.disabled = false;
         loginBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log In to Dashboard';
