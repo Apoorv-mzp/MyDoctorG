@@ -109,7 +109,7 @@ cat << 'EOF' > New.html
     <button onclick="replayConstruction()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl ibox border-amber-400/30 text-amber-300 hover:border-amber-400 font-bold flex items-center gap-1.5 transition shrink-0" title="Watch 500 Tiny Workers Rebuild">
       <i class="fa-solid fa-helmet-safety"></i> <span class="hidden md:inline">Rebuild (500 Crew)</span>
     </button>
-    <button id="headerLogoutBtn" onclick="logoutUser()" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition shrink-0" title="Log Out">
+    <button id="headerLogoutBtn" onclick="openLogoutConfirmModal()" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition shrink-0" title="Log Out">
       <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
     </button>
   </div>
@@ -389,6 +389,28 @@ cat << 'EOF' > New.html
   </div>
 </div>
 
+<div id="logoutConfirmModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-sm p-6 space-y-4 border border-rose-500/40 text-center shadow-2xl">
+    <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mx-auto">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </div>
+    <div class="space-y-1">
+      <h3 class="font-extrabold text-lg text-white">Are you sure you want to logout?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">To confirm logout, please enter the name you used while signing in.</p>
+    </div>
+    <div class="text-left space-y-1.5">
+      <input id="logoutConfirmNameInput" type="text" placeholder="Enter your registered name..." onkeydown="if(event.key==='Enter')verifyAndLogout()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-rose-500">
+      <p id="logoutConfirmError" class="hidden text-[11px] font-semibold text-rose-400"></p>
+    </div>
+    <div class="flex gap-2 pt-1">
+      <button onclick="toggleModal('logoutConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Cancel</button>
+      <button id="confirmLogoutBtn" onclick="verifyAndLogout()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs shadow-lg shadow-rose-500/20 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-right-from-bracket"></i> Confirm Logout
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="dietModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
   <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -534,6 +556,49 @@ async function resolveCurrentUser() {
 }
 
 function isUserSignedUp() { return !!activeUser; }
+
+function openLogoutConfirmModal() {
+  const inp = document.getElementById('logoutConfirmNameInput');
+  const err = document.getElementById('logoutConfirmError');
+  if (inp) inp.value = '';
+  if (err) { err.textContent = ''; err.classList.add('hidden'); }
+  document.getElementById('logoutConfirmModal').classList.add('show');
+  setTimeout(() => inp?.focus(), 100);
+}
+
+async function verifyAndLogout() {
+  const inp = document.getElementById('logoutConfirmNameInput');
+  const err = document.getElementById('logoutConfirmError');
+  const btn = document.getElementById('confirmLogoutBtn');
+  const enteredName = (inp?.value || '').trim().toLowerCase();
+
+  let profileName = '';
+  try {
+    const p = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}');
+    profileName = (p.name || '').trim();
+  } catch (e) {}
+
+  const registeredName = (activeUser?.name || profileName || '').trim().toLowerCase();
+
+  if (!enteredName) {
+    err.textContent = 'Please enter the name you used while signing in.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  if (registeredName && enteredName !== registeredName) {
+    err.textContent = 'Name does not match the name used during sign in.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  err.classList.add('hidden');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Logging out...';
+  }
+  await logoutUser();
+}
 
 async function logoutUser() {
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
