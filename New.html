@@ -96,6 +96,14 @@
     <div><h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+    <!-- Family Health Vault Member Switcher -->
+    <div class="flex items-center gap-1 px-2 py-1 rounded-xl ibox border-purple-500/35 shrink-0" title="Family Health Vault — Switch Active Member">
+      <i class="fa-solid fa-people-roof text-purple-400 text-xs"></i>
+      <select id="familyMemberSelect" onchange="switchFamilyMember(this.value)" class="bg-transparent text-[11px] sm:text-xs font-extrabold text-purple-300 focus:outline-none cursor-pointer max-w-[110px] sm:max-w-[145px]"></select>
+      <button onclick="openAddFamilyMemberModal()" class="w-5 h-5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-300 flex items-center justify-center text-[10px] transition" title="Add Family Member">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
     <button onclick="generateVisitSummary()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 1-Click Doctor Visit Summary">
       <i class="fa-solid fa-file-medical"></i> <span class="hidden sm:inline">Visit Summary</span>
     </button>
@@ -147,7 +155,7 @@
 <!-- Box 1: AI Assistant -->
 <div id="stageBox1" data-blueprint="MODULE 01 // AI ASSISTANT" class="build-stage carry-left glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[480px] lg:h-[660px]">
   <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800 gap-2">
-    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant</h3>
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant <span id="chatMemberTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">Self</span></h3>
     <div class="flex items-center gap-1.5">
       <select id="aiLangSelect" class="text-[11px] px-2 py-1 rounded-full ibox text-cyan-300 font-bold focus:outline-none" title="AI Response Language">
         <option value="English">EN</option>
@@ -219,8 +227,8 @@
   <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
     <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> BMI, Water &amp; AI Diet</h3>
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button onclick="toggleModal('profileModal')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Patient Profile">
-        <i class="fa-solid fa-user-pen mr-1"></i>Profile
+      <button onclick="openProfileModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Member Profile">
+        <i class="fa-solid fa-user-pen mr-1"></i><span id="profileBtnLabel">Profile</span>
       </button>
       <span id="bmiBadge" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-slate-800 text-slate-400">BMI: --</span>
     </div>
@@ -411,6 +419,58 @@
   </div>
 </div>
 
+<!-- Add Family Member Modal -->
+<div id="addMemberModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-sm p-5 sm:p-6 space-y-3.5 border border-purple-500/40 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <h3 class="font-extrabold text-sm sm:text-base text-purple-300 flex items-center gap-2"><i class="fa-solid fa-people-roof"></i> Add Family Member</h3>
+      <button onclick="toggleModal('addMemberModal')" class="text-slate-400 hover:text-white p-1">✕</button>
+    </div>
+    <p class="text-[11px] text-slate-400">Create a dedicated health profile, saved doctors list, and offline Emergency Medical ID for a family member.</p>
+    <div class="space-y-2.5">
+      <div>
+        <label class="text-[11px] font-bold text-slate-400">Relation</label>
+        <select id="newMemberRelation" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
+          <option value="Father">Father</option>
+          <option value="Mother">Mother</option>
+          <option value="Spouse">Spouse</option>
+          <option value="Child">Child</option>
+          <option value="Sibling">Sibling</option>
+          <option value="Grandparent">Grandparent</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-slate-400">Full Name</label>
+        <input id="newMemberName" type="text" placeholder="e.g., Rajesh Pandey" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-slate-400">Age</label>
+          <input id="newMemberAge" type="number" placeholder="45" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-400">Blood Group</label>
+          <select id="newMemberBlood" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-slate-400">Allergies / Conditions</label>
+        <input id="newMemberHistory" type="text" placeholder="e.g., Hypertension, Penicillin allergy" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
+      </div>
+    </div>
+    <p id="addMemberError" class="hidden text-[11px] font-semibold text-rose-400"></p>
+    <div class="flex gap-2 pt-1">
+      <button onclick="toggleModal('addMemberModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Cancel</button>
+      <button onclick="createFamilyMember()" class="flex-1 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-xs shadow-lg shadow-purple-500/20">Add Member</button>
+    </div>
+  </div>
+</div>
+
 <div id="dietModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
   <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -426,8 +486,8 @@
   <div class="glass w-full max-w-md p-5 sm:p-6 space-y-3 border-emerald-500/30 max-h-[90vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
       <div>
-        <h3 class="font-extrabold text-emerald-400">Patient Profile</h3>
-        <p class="text-[11px] text-slate-400">Set up your health details for personalized care</p>
+        <h3 class="font-extrabold text-emerald-400">Member Profile <span id="profileModalMemberBadge" class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">Self</span></h3>
+        <p class="text-[11px] text-slate-400">Set up health details for the active family member</p>
       </div>
       <button onclick="toggleModal('profileModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
@@ -450,6 +510,9 @@
       <button onclick="openMedicalIdCard()" class="px-4 py-3 ibox border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 font-extrabold rounded-xl text-xs flex items-center gap-1.5">
         <i class="fa-solid fa-qrcode"></i> Medical ID &amp; QR
       </button>
+      <button id="deleteMemberBtn" onclick="deleteActiveFamilyMember()" class="hidden px-3 py-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-extrabold text-xs" title="Remove Family Member">
+        <i class="fa-solid fa-trash"></i>
+      </button>
     </div>
   </div>
 </div>
@@ -463,7 +526,7 @@
     <div id="printableIdCard" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-4">
       <div class="flex justify-between items-start border-b border-slate-800 pb-3">
         <div>
-          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">Emergency Medical ID</span>
+          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">Emergency Medical ID • <span id="cardRelationTag">Self</span></span>
           <h4 id="cardName" class="text-base sm:text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
           <p id="cardMeta" class="text-xs text-slate-400">Age: -- • City: --</p>
         </div>
@@ -500,6 +563,149 @@ const SUPABASE_ANON_KEY = "sb_publishable_oB2cIWxbVVCBuGbfkrUIQA_4m6eg6M8";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let history=[], currentDocs=[], showingSaved=false, autoSpeak=false, mobileShowAll=false, activeUser=null;
+let familyVault = { activeId: 'self', members: {} };
+
+function loadFamilyVault() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mydoctorg_family_vault') || 'null');
+    if (saved && saved.members && saved.members.self) {
+      familyVault = saved;
+      return;
+    }
+  } catch (e) {}
+  let legacyProfile = {};
+  let legacyDocs = [];
+  try { legacyProfile = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}'); } catch (e) {}
+  try { legacyDocs = JSON.parse(localStorage.getItem('mydoctorg_saved_docs') || '[]'); } catch (e) {}
+  familyVault = {
+    activeId: 'self',
+    members: {
+      self: {
+        id: 'self',
+        relation: 'Self',
+        profile: legacyProfile,
+        savedDocs: legacyDocs
+      }
+    }
+  };
+  saveFamilyVault();
+}
+
+function saveFamilyVault() {
+  localStorage.setItem('mydoctorg_family_vault', JSON.stringify(familyVault));
+  const active = getActiveMember();
+  if (active) {
+    localStorage.setItem('mydoctorg_profile', JSON.stringify(active.profile || {}));
+    localStorage.setItem('mydoctorg_saved_docs', JSON.stringify(active.savedDocs || []));
+  }
+}
+
+function getActiveMember() {
+  return familyVault.members[familyVault.activeId] || familyVault.members.self;
+}
+
+function renderFamilyDropdown() {
+  const sel = document.getElementById('familyMemberSelect');
+  if (!sel) return;
+  const members = Object.values(familyVault.members);
+  sel.innerHTML = members.map(m => {
+    const displayName = m.profile?.name ? m.profile.name.split(/\s+/)[0] : '';
+    const label = m.id === 'self' ? `Self${displayName ? ' (' + displayName + ')' : ''}` : `${m.relation}${displayName ? ' (' + displayName + ')' : ''}`;
+    return `<option value="${m.id}" ${m.id === familyVault.activeId ? 'selected' : ''}>${label}</option>`;
+  }).join('');
+}
+
+function applyActiveMemberToUI() {
+  const member = getActiveMember();
+  const p = member.profile || {};
+  ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k => {
+    const el = document.getElementById('profile' + k);
+    if (el) el.value = p[k.toLowerCase()] || (k === 'Blood' ? 'O+' : '');
+  });
+  document.getElementById('dietAge').value = p.age || '';
+  if (p.city) document.getElementById('searchCity').value = p.city;
+
+  const badgeText = member.id === 'self' ? 'Self' : `${member.relation}${p.name ? ' • ' + p.name.split(/\s+/)[0] : ''}`;
+  const chatTag = document.getElementById('chatMemberTag');
+  const profBadge = document.getElementById('profileModalMemberBadge');
+  const profBtnLbl = document.getElementById('profileBtnLabel');
+  const delBtn = document.getElementById('deleteMemberBtn');
+
+  if (chatTag) chatTag.innerText = badgeText;
+  if (profBadge) profBadge.innerText = badgeText;
+  if (profBtnLbl) profBtnLbl.innerText = member.id === 'self' ? 'Profile' : member.relation;
+  if (delBtn) delBtn.classList.toggle('hidden', member.id === 'self');
+
+  updateSavedCount();
+  if (showingSaved) renderDoctorCards(getSavedDocs(), true);
+  calcHealthPlan();
+}
+
+function switchFamilyMember(memberId) {
+  if (!familyVault.members[memberId]) return;
+  familyVault.activeId = memberId;
+  saveFamilyVault();
+  renderFamilyDropdown();
+  applyActiveMemberToUI();
+}
+
+function openAddFamilyMemberModal() {
+  document.getElementById('newMemberName').value = '';
+  document.getElementById('newMemberAge').value = '';
+  document.getElementById('newMemberHistory').value = '';
+  const err = document.getElementById('addMemberError');
+  err.textContent = '';
+  err.classList.add('hidden');
+  document.getElementById('addMemberModal').classList.add('show');
+  setTimeout(() => document.getElementById('newMemberName').focus(), 100);
+}
+
+function createFamilyMember() {
+  const relation = document.getElementById('newMemberRelation').value;
+  const name = document.getElementById('newMemberName').value.trim();
+  const age = document.getElementById('newMemberAge').value.trim();
+  const blood = document.getElementById('newMemberBlood').value;
+  const historyVal = document.getElementById('newMemberHistory').value.trim();
+  const err = document.getElementById('addMemberError');
+
+  if (!name) {
+    err.textContent = 'Please enter the family member’s full name.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  const selfProfile = familyVault.members.self?.profile || {};
+  const id = 'member_' + Date.now();
+  familyVault.members[id] = {
+    id,
+    relation,
+    profile: {
+      name,
+      age,
+      blood,
+      city: selfProfile.city || document.getElementById('searchCity')?.value || '',
+      phone: selfProfile.phone || '',
+      emergency: selfProfile.name ? `${selfProfile.name} (${selfProfile.phone || 'Primary'})` : '',
+      history: historyVal
+    },
+    savedDocs: []
+  };
+  familyVault.activeId = id;
+  saveFamilyVault();
+  renderFamilyDropdown();
+  applyActiveMemberToUI();
+  toggleModal('addMemberModal');
+}
+
+function deleteActiveFamilyMember() {
+  if (familyVault.activeId === 'self') return;
+  delete familyVault.members[familyVault.activeId];
+  familyVault.activeId = 'self';
+  saveFamilyVault();
+  renderFamilyDropdown();
+  applyActiveMemberToUI();
+  toggleModal('profileModal');
+}
 
 function switchMobileModule(stageId, labelText, btnEl) {
   mobileShowAll = false;
@@ -572,13 +778,8 @@ async function verifyAndLogout() {
   const btn = document.getElementById('confirmLogoutBtn');
   const enteredName = (inp?.value || '').trim().toLowerCase();
 
-  let profileName = '';
-  try {
-    const p = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}');
-    profileName = (p.name || '').trim();
-  } catch (e) {}
-
-  const registeredFullName = (activeUser?.name || profileName || '').trim().toLowerCase();
+  const selfName = (familyVault.members.self?.profile?.name || '').trim();
+  const registeredFullName = (activeUser?.name || selfName || '').trim().toLowerCase();
 
   if (!enteredName) {
     err.textContent = 'Please enter your full name.';
@@ -619,7 +820,10 @@ async function syncSavedDoctorsFromCloud() {
         address: d.address || d.hospital || '',
         city: d.city || document.getElementById('searchCity')?.value || 'Bengaluru'
       }));
-      localStorage.setItem('mydoctorg_saved_docs', JSON.stringify(mapped));
+      if (familyVault.members.self) {
+        familyVault.members.self.savedDocs = mapped;
+        saveFamilyVault();
+      }
       updateSavedCount();
     }
   } catch (e) {}
@@ -792,6 +996,7 @@ function replayConstruction(){
 }
 
 const toggleModal=id=>document.getElementById(id).classList.toggle('show');
+const openProfileModal=()=>{ applyActiveMemberToUI(); document.getElementById('profileModal').classList.add('show'); };
 
 function toggleAutoSpeak(){
   autoSpeak=!autoSpeak;
@@ -836,21 +1041,13 @@ function openNearbyCare(queryType){
 
 document.addEventListener("DOMContentLoaded", async ()=>{
   startConstruction();
+  loadFamilyVault();
+  renderFamilyDropdown();
+  applyActiveMemberToUI();
 
-  let p={};
-  try{
-    p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}');
-    ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k=>{
-      const el=document.getElementById('profile'+k);
-      if(el&&p[k.toLowerCase()])el.value=p[k.toLowerCase()];
-    });
-    if(p.age) document.getElementById('dietAge').value=p.age;
-  }catch(e){}
-
-  if(p.city)document.getElementById('searchCity').value=p.city;
+  const p = getActiveMember().profile || {};
+  if(p.city) document.getElementById('searchCity').value=p.city;
   else detectCity(false);
-
-  updateSavedCount();
 
   const loggedUser = await resolveCurrentUser();
   if(loggedUser){
@@ -858,7 +1055,15 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     const greetingChip = document.getElementById('userGreetingChip'), greetingName = document.getElementById('userGreetingName'), logoutBtn = document.getElementById('headerLogoutBtn');
     if(greetingChip && greetingName){ greetingName.textContent = `Hi, ${firstName}`; greetingChip.classList.remove('hidden'); greetingChip.classList.add('inline-flex'); }
     if(logoutBtn){ logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex'); }
-    if(loggedUser.phone && !document.getElementById('profilePhone').value) document.getElementById('profilePhone').value = loggedUser.phone;
+
+    const selfMember = familyVault.members.self;
+    if (selfMember) {
+      if (!selfMember.profile.name) selfMember.profile.name = loggedUser.name;
+      if (!selfMember.profile.phone && loggedUser.phone) selfMember.profile.phone = loggedUser.phone;
+      saveFamilyVault();
+      renderFamilyDropdown();
+      applyActiveMemberToUI();
+    }
     await syncSavedDoctorsFromCloud();
     searchDocs();
   } else {
@@ -886,12 +1091,13 @@ function switchAnalyzerTab(tab){
 
 async function analyzeLabReport(){
   const raw = document.getElementById('labInputText').value.trim(), out = document.getElementById('labResultBox');
+  const member = getActiveMember(), p = member.profile || {};
   if(!raw){ out.innerHTML = `<p class="text-rose-400">Please paste your blood test or lab values first.</p>`; return; }
-  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Analyzing lab markers...</p></div>`;
+  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Analyzing lab markers for ${p.name || member.relation}...</p></div>`;
   try{
     const reply = await callAI([
       {role:"system",content:"You are MyDoctorG Lab Explainer AI. Translate medical lab results into simple, reassuring patient-friendly language. Highlight any out-of-range values with <b> tags, explain what each marker means, and list 2 questions to ask a doctor. Use clean HTML (<br>, <b>) without markdown asterisks."},
-      {role:"user",content:`Explain these lab values:\n${raw}`}
+      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}) lab values:\n${raw}`}
     ]);
     out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
   }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`; }
@@ -899,42 +1105,44 @@ async function analyzeLabReport(){
 
 async function checkDrugInteractions(){
   const meds = document.getElementById('drugInputText').value.trim(), out = document.getElementById('drugResultBox');
+  const member = getActiveMember(), p = member.profile || {};
   if(!meds){ out.innerHTML = `<p class="text-rose-400">Please enter at least 2 medicine names.</p>`; return; }
   out.innerHTML = `<div class="p-6 text-center text-amber-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Checking interactions &amp; food timing...</p></div>`;
   try{
     const reply = await callAI([
       {role:"system",content:"You are MyDoctorG Pharmacology Assistant. Check potential interactions between the listed medications, specify whether each should be taken before or after food, and note key precautions. Use clean HTML (<br>, <b>) without markdown asterisks."},
-      {role:"user",content:`Check interactions and timing for: ${meds}`}
+      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}, Allergies/History: ${p.history || 'None'}) medications: ${meds}`}
     ]);
     out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
   }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`; }
 }
 
 async function generateVisitSummary(){
-  const p = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}');
+  const member = getActiveMember(), p = member.profile || {};
   const recentChat = history.slice(-4).map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n') || 'No recent symptom chat logged.';
   const box = document.getElementById('printableSummaryCard');
-  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling your clinical Doctor Visit Summary...</p></div>`;
+  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling Doctor Visit Summary for ${p.name || member.relation}...</p></div>`;
   toggleModal('visitSummaryModal');
-  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:\n- Patient: ${p.name || 'Patient'}, Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}\n- Allergies/History: ${p.history || 'None reported'}\n- Recent AI Symptom Discussion: ${recentChat}\n\nFormat cleanly with sections: Patient Overview, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
+  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:\n- Patient: ${p.name || 'Patient'} (${member.relation}), Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}\n- Allergies/History: ${p.history || 'None reported'}\n- Recent AI Symptom Discussion: ${recentChat}\n\nFormat cleanly with sections: Patient Overview, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
   try{
     const summary = await callAI([{role:"system",content:"You are MyDoctorG Clinical Scribe AI. Format a crisp, doctor-ready visit summary using clean HTML tags (<b>, <br>) without markdown asterisks."},{role:"user",content:prompt}]);
     box.innerHTML = `<div class="space-y-2">${summary.replace(/\n/g,'<br>')}</div>`;
   }catch(e){
-    box.innerHTML = `<div class="space-y-2"><p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot</p><p><b>Patient:</b> ${p.name || 'Guest'} (${p.age || '--'} yrs, Blood: ${p.blood || '--'})</p><p><b>Allergies/History:</b> ${p.history || 'None listed'}</p></div>`;
+    box.innerHTML = `<div class="space-y-2"><p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot (${member.relation})</p><p><b>Patient:</b> ${p.name || 'Guest'} (${p.age || '--'} yrs, Blood: ${p.blood || '--'})</p><p><b>Allergies/History:</b> ${p.history || 'None listed'}</p></div>`;
   }
 }
 
 function openMedicalIdCard(){
   saveProfile(false);
-  const p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}');
+  const member = getActiveMember(), p = member.profile || {};
+  document.getElementById('cardRelationTag').innerText = member.relation || 'Self';
   document.getElementById('cardName').innerText=p.name||'Guest Patient';
   document.getElementById('cardMeta').innerText=`Age: ${p.age||'--'} • City: ${p.city||'--'} • Ph: ${p.phone||'--'}`;
   document.getElementById('cardBlood').innerText=p.blood||'O+';
   document.getElementById('cardHistory').innerText=p.history||'No known allergies';
   document.getElementById('cardEmergency').innerText=p.emergency||'Not set';
   const qrBox=document.getElementById('medicalQrBox'); qrBox.innerHTML='';
-  new QRCode(qrBox,{text:`MYDOCTORG EMERGENCY ID\nName: ${p.name||'N/A'}\nBlood: ${p.blood||'N/A'}\nAge: ${p.age||'N/A'}\nAllergies/History: ${p.history||'None'}\nICE Contact: ${p.emergency||'N/A'}`,width:96,height:96,colorDark:"#070b14",colorLight:"#ffffff"});
+  new QRCode(qrBox,{text:`MYDOCTORG EMERGENCY ID (${member.relation})\nName: ${p.name||'N/A'}\nBlood: ${p.blood||'N/A'}\nAge: ${p.age||'N/A'}\nAllergies/History: ${p.history||'None'}\nICE Contact: ${p.emergency||'N/A'}`,width:96,height:96,colorDark:"#070b14",colorLight:"#ffffff"});
   document.getElementById('profileModal').classList.remove('show');
   toggleModal('medicalIdModal');
 }
@@ -967,14 +1175,15 @@ function calcHealthPlan(){
 }
 
 async function generateDietPlan(){
-  const h=document.getElementById('vitalsHeight').value||'170', w=document.getElementById('vitalsWeight').value||'65', age=document.getElementById('dietAge').value||'25', gender=document.getElementById('dietGender').value;
+  const member = getActiveMember(), p = member.profile || {};
+  const h=document.getElementById('vitalsHeight').value||'170', w=document.getElementById('vitalsWeight').value||'65', age=document.getElementById('dietAge').value||p.age||'25', gender=document.getElementById('dietGender').value;
   const actText=document.getElementById('dietActivity').options[document.getElementById('dietActivity').selectedIndex].text, dietType=document.getElementById('dietType').value, goal=document.getElementById('dietGoal').value;
   const water=document.getElementById('waterTargetOut').innerText, cals=document.getElementById('calTargetOut').innerText;
-  let allergies='None'; try{ const p=JSON.parse(localStorage.getItem('mydoctorg_profile')||'{}'); if(p.history) allergies=p.history; }catch(e){}
+  const allergies = p.history || 'None';
   const contentEl=document.getElementById('dietPlanContent');
-  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building your personalized Indian diet &amp; hydration schedule...</p></div>`;
+  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building personalized Indian diet &amp; hydration schedule for ${p.name || member.relation}...</p></div>`;
   toggleModal('dietModal');
-  const prompt=`Create a practical, clean Indian daily diet & hydration schedule for:\n- Age: ${age}, Gender: ${gender}, Height: ${h}cm, Weight: ${w}kg\n- Activity: ${actText}, Diet Type: ${dietType}, Goal: ${goal}\n- Target Calories: ${cals}, Target Water: ${water}\n- Medical History/Allergies: ${allergies}\n\nFormat clearly with exact timestamps (Morning Hydration, Breakfast, Mid-Morning, Lunch, Evening Snack, Dinner). Keep it concise and easy to follow.`;
+  const prompt=`Create a practical, clean Indian daily diet & hydration schedule for ${p.name || 'Patient'} (${member.relation}):\n- Age: ${age}, Gender: ${gender}, Height: ${h}cm, Weight: ${w}kg\n- Activity: ${actText}, Diet Type: ${dietType}, Goal: ${goal}\n- Target Calories: ${cals}, Target Water: ${water}\n- Medical History/Allergies: ${allergies}\n\nFormat clearly with exact timestamps (Morning Hydration, Breakfast, Mid-Morning, Lunch, Evening Snack, Dinner). Keep it concise and easy to follow.`;
   try{
     const plan=await callAI([{role:"system",content:"You are MyDoctorG Nutrition AI. Provide clear, practical Indian diet plans with exact meal timings and water intake reminders. Use clean HTML tags like <b> and <br> without markdown asterisks."},{role:"user",content:prompt}]);
     contentEl.innerHTML=`<div class="space-y-2 text-slate-200">${plan.replace(/\n/g,'<br>')}</div>`;
@@ -982,9 +1191,13 @@ async function generateDietPlan(){
 }
 
 function saveProfile(closeAfter=true){
-  const p={};
+  const member = getActiveMember();
+  const p = member.profile || {};
   ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k=>p[k.toLowerCase()]=document.getElementById('profile'+k).value);
-  localStorage.setItem('mydoctorg_profile',JSON.stringify(p));
+  member.profile = p;
+  saveFamilyVault();
+  renderFamilyDropdown();
+  applyActiveMemberToUI();
   if(closeAfter) toggleModal('profileModal');
   if(p.city)document.getElementById('searchCity').value=p.city;
   if(p.age)document.getElementById('dietAge').value=p.age;
@@ -1001,11 +1214,13 @@ async function callAI(msgs){
 
 async function sendChat(){
   const inp=document.getElementById('chatInput'),box=document.getElementById('chatBox'),msg=inp.value.trim(), lang=document.getElementById('aiLangSelect')?.value || 'English';
+  const member = getActiveMember(), p = member.profile || {};
   if(!msg)return;
   box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${msg}</div>`;
   inp.value=""; history.push({role:"user",content:msg});
   try{
-    const rep=await callAI([{role:"system",content:`You are MyDoctorG AI. Reply in ${lang}. Give concise medical guidance. If user mentions a condition, end with [SPECIALIST: EnglishSpecialtyName] else [SPECIALIST: NONE].`},...history]);
+    const memberCtx = `Active patient: ${p.name || member.relation} (${member.relation}, Age: ${p.age || 'unknown'}, Blood: ${p.blood || 'unknown'}, Allergies/History: ${p.history || 'none'}).`;
+    const rep=await callAI([{role:"system",content:`You are MyDoctorG AI. ${memberCtx} Reply in ${lang}. Give concise medical guidance tailored to this patient. If user mentions a condition, end with [SPECIALIST: EnglishSpecialtyName] else [SPECIALIST: NONE].`},...history]);
     const match=rep.match(/\[SPECIALIST:\s*([^\]]+)\]/i);
     if(match&&match[1]!=='NONE'){ showingSaved=false; updateSavedBtn(); document.getElementById('searchSpecialty').value=match[1]; if(isUserSignedUp()) searchDocs(); }
     const cleanRep=rep.replace(/\[SPECIALIST:[^\]]+\]/gi,'').trim(), safeAttr=cleanRep.replace(/'/g,"\\'").replace(/"/g,'&quot;');
@@ -1018,7 +1233,7 @@ async function sendChat(){
 
 function checkScroll(){const el=document.getElementById('doctorResults'),btn=document.getElementById('scrollArrowBtn');if(!btn||!el)return;btn.classList.toggle('opacity-0',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));btn.classList.toggle('pointer-events-none',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));}
 function cleanDoctorName(name) { return (name || 'Specialist').replace(/^dr\.?\s*/i, '').trim(); }
-function getSavedDocs(){return JSON.parse(localStorage.getItem('mydoctorg_saved_docs')||'[]');}
+function getSavedDocs(){ return getActiveMember().savedDocs || []; }
 function updateSavedCount(){document.getElementById('savedCount').innerText=getSavedDocs().length;}
 function updateSavedBtn(){
   const btn=document.getElementById('savedTabBtn');
@@ -1033,16 +1248,18 @@ function toggleSavedView(){
 async function toggleBookmark(idx){
   const list=showingSaved ? getSavedDocs() : currentDocs, doc=list[idx];
   if(!doc) return;
-  let saved=getSavedDocs();
+  const member = getActiveMember();
+  let saved = [...(member.savedDocs || [])];
   const docName=cleanDoctorName(doc.name), exists=saved.findIndex(s=>cleanDoctorName(s.name)===docName && s.hospital===doc.hospital);
   if(exists>-1) {
     saved.splice(exists,1);
-    if (sb && activeUser && activeUser.id) sb.from('saved_doctors').delete().eq('user_id', activeUser.id).eq('doctor_name', docName).eq('hospital', doc.hospital).then(()=>{});
+    if (sb && activeUser && activeUser.id && member.id === 'self') sb.from('saved_doctors').delete().eq('user_id', activeUser.id).eq('doctor_name', docName).eq('hospital', doc.hospital).then(()=>{});
   } else {
     saved.push({...doc, name: docName, savedAt: new Date().toLocaleDateString()});
-    if (sb && activeUser && activeUser.id) sb.from('saved_doctors').insert({ user_id: activeUser.id, doctor_name: docName, specialty: doc.specialty || 'Specialist', hospital: doc.hospital, address: doc.address || doc.hospital, city: doc.city || document.getElementById('searchCity')?.value || 'Bengaluru' }).then(()=>{});
+    if (sb && activeUser && activeUser.id && member.id === 'self') sb.from('saved_doctors').insert({ user_id: activeUser.id, doctor_name: docName, specialty: doc.specialty || 'Specialist', hospital: doc.hospital, address: doc.address || doc.hospital, city: doc.city || document.getElementById('searchCity')?.value || 'Bengaluru' }).then(()=>{});
   }
-  localStorage.setItem('mydoctorg_saved_docs',JSON.stringify(saved));
+  member.savedDocs = saved;
+  saveFamilyVault();
   updateSavedCount();
   renderDoctorCards(showingSaved ? saved : currentDocs, showingSaved);
 }
@@ -1051,7 +1268,7 @@ function renderDoctorCards(docs, isSavedTab){
   const res=document.getElementById('doctorResults'), countEl=document.getElementById('docResultCount'), city=document.getElementById('searchCity').value||'', saved=getSavedDocs();
   if(countEl) countEl.innerText = docs && docs.length ? `(${docs.length})` : '';
   if(!docs || !docs.length){
-    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet. Click the ★ icon on any doctor to save them.' : 'No specialists found.'}</div>`;
+    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found.'}</div>`;
     checkScroll(); return;
   }
   res.innerHTML=docs.map((d,i)=>{
