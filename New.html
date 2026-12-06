@@ -385,7 +385,6 @@
       <button onclick="toggleModal('findDoctorWizardModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
 
-    <!-- Step 1: City -->
     <div id="wizardStep1" class="space-y-3">
       <label class="block text-xs font-bold text-slate-300">1. Which city are you searching in?</label>
       <input id="wizardCityInput" type="text" placeholder="e.g., Bengaluru, Mumbai, Delhi..." onkeydown="if(event.key==='Enter')confirmWizardCity()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-emerald-400">
@@ -396,14 +395,13 @@
       </div>
     </div>
 
-    <!-- Step 2: Local Address + Grok Verification -->
     <div id="wizardStep2" class="hidden space-y-3">
       <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
         City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
       </div>
       <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality (e.g., Whitefield)</label>
       <input id="wizardLocalAddressInput" type="text" placeholder="Type your locality, e.g., Whitefield" onkeydown="if(event.key==='Enter')verifyAndProceedAddress()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <p class="text-[11px] text-slate-400">Grok AI will verify that this local address exists inside your city before showing nearby care.</p>
+      <p class="text-[11px] text-slate-400">Grok AI + map verification checks that this local address genuinely exists inside your city.</p>
       <p id="wizardStep2Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
       <div class="flex justify-between gap-2 pt-1">
         <button onclick="goToWizardStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
@@ -413,7 +411,6 @@
       </div>
     </div>
 
-    <!-- Step 3: Range (Max 5 km: 1, 2, 3, 4, 5 km) -->
     <div id="wizardStep3" class="hidden space-y-3">
       <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200">
         ✓ Verified: <strong id="wizardVerifiedAddressLabel"></strong>
@@ -433,7 +430,6 @@
       </div>
     </div>
 
-    <!-- Step 4: Facility Type -->
     <div id="wizardStep4" class="hidden space-y-3">
       <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
         <strong id="wizardSummaryLine" class="text-cyan-300"></strong>
@@ -1573,7 +1569,7 @@ function renderDoctorCards(docs, isSavedTab){
 }
 
 /* =========================
-   FIND DOCTOR WIZARD + GROK ADDRESS VERIFICATION
+   FIND DOCTOR WIZARD + STRICT GROK & MAP ADDRESS VERIFICATION
 ========================= */
 function startFindDoctorWizard() {
   if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
@@ -1630,41 +1626,61 @@ function confirmWizardCity() {
 }
 
 async function verifyLocalAddressWithGrok(city, localAddress) {
-  // 1. Try dedicated Grok backend route (/api/grok-verify) first
+  const cleanCity = String(city || '').trim();
+  const cleanArea = String(localAddress || '').trim();
+
+  // 1. Call Grok backend route (/api/grok-verify) first
   try {
     const r = await fetch(GROK_VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city, localAddress, provider: 'grok' })
+      body: JSON.stringify({ city: cleanCity, localAddress: cleanArea, provider: 'grok' })
     });
     if (r.ok) {
       const data = await r.json();
       if (typeof data.exists === 'boolean') {
         return {
           exists: data.exists,
-          normalizedAddress: data.normalizedAddress || `${localAddress}, ${city}`,
-          reason: data.reason || (data.exists ? 'Verified local address.' : 'Could not confirm this local address in the city.')
+          normalizedAddress: data.normalizedAddress || `${cleanArea}, ${cleanCity}`,
+          reason: data.reason || (data.exists ? 'Verified local address.' : 'Address does not exist in this city.')
         };
       }
     }
   } catch (e) {}
 
-  // 2. Fallback to /api/chat with explicit Grok verification prompt
-  const raw = await callAI([
-    {
-      role: 'system',
-      content: 'You are Grok Address Verification AI for MyDoctorG. Check whether the given local address/locality is a real, existing locality or area inside the specified city. Reject gibberish, random letters, non-existent places, or areas clearly outside that city. Return ONLY valid JSON with no markdown: {"exists":true/false,"normalizedAddress":"Locality, City","reason":"short explanation"}'
-    },
-    {
-      role: 'user',
-      content: `Verify if local address "${localAddress}" exists in city "${city}".`
-    }
-  ]);
-  const parsed = JSON.parse(String(raw || '{}').replace(/```json|```/g, '').trim());
+  // 2. Direct OpenStreetMap Nominatim check inside the requested city (never guesses true if missing)
+  const q = encodeURIComponent(`${cleanArea}, ${cleanCity}, India`);
+  const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=jsonv2&addressdetails=1&limit=5`);
+  const geoList = geoRes.ok ? await geoRes.json() : [];
+
+  const cityLower = cleanCity.toLowerCase();
+  const areaLower = cleanArea.toLowerCase();
+  const matches = (Array.isArray(geoList) ? geoList : []).filter(item => {
+    const addr = item.address || {};
+    const hay = [
+      item.display_name || '',
+      addr.city || '',
+      addr.town || '',
+      addr.municipality || '',
+      addr.county || '',
+      addr.state || ''
+    ].join(' ').toLowerCase();
+    const nameMatch = String(item.name || '').toLowerCase().includes(areaLower) || hay.includes(areaLower);
+    return hay.includes(cityLower) && nameMatch;
+  });
+
+  if (!matches.length) {
+    return {
+      exists: false,
+      normalizedAddress: `${cleanArea}, ${cleanCity}`,
+      reason: `"${cleanArea}" does not exist as a locality in ${cleanCity}.`
+    };
+  }
+
   return {
-    exists: Boolean(parsed.exists),
-    normalizedAddress: parsed.normalizedAddress || `${localAddress}, ${city}`,
-    reason: parsed.reason || (parsed.exists ? 'Local address verified.' : 'Address does not exist in this city.')
+    exists: true,
+    normalizedAddress: `${cleanArea}, ${cleanCity}`,
+    reason: `Confirmed in ${cleanCity}.`
   };
 }
 
@@ -1697,7 +1713,6 @@ async function verifyAndProceedAddress() {
     wizardState.verifiedAddress = check.normalizedAddress;
     document.getElementById('wizardVerifiedAddressLabel').innerText = `${check.normalizedAddress} (${check.reason})`;
 
-    // Highlight current range button (default 5 km)
     const defaultRange = Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5));
     wizardState.rangeKm = defaultRange;
     document.querySelectorAll('.wizard-range-btn').forEach(b => {
