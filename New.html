@@ -372,7 +372,7 @@
   </button>
 </nav>
 
-<!-- Step-by-Step Find Doctor Modal (City -> Local Address + Grok Check -> Range <= 5 km -> Facility Type) -->
+<!-- Step-by-Step Find Doctor Modal (City -> Strict City-Only Local Address Check -> Range <= 5 km -> Facility Type) -->
 <div id="findDoctorWizardModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
   <div class="glass w-full max-w-md p-5 sm:p-6 space-y-4 border border-emerald-500/40 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -399,9 +399,9 @@
       <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
         City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
       </div>
-      <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality (e.g., Whitefield)</label>
+      <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality strictly inside this city (e.g., Whitefield)</label>
       <input id="wizardLocalAddressInput" type="text" placeholder="Type your locality, e.g., Whitefield" onkeydown="if(event.key==='Enter')verifyAndProceedAddress()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <p class="text-[11px] text-slate-400">Grok AI + map verification checks that this local address genuinely exists inside your city.</p>
+      <p class="text-[11px] text-slate-400">Checks strictly inside your selected city—rejects outside areas and random/placeholder text.</p>
       <p id="wizardStep2Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
       <div class="flex justify-between gap-2 pt-1">
         <button onclick="goToWizardStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
@@ -1344,7 +1344,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     document.getElementById('doctorResults').innerHTML = `
       <div class="p-6 text-center space-y-2.5 text-slate-300">
         <i class="fa-solid fa-map-location-dot text-2xl text-emerald-400"></i>
-        <p class="text-xs font-bold">Click <span class="text-emerald-400">Find Doctor</span> to choose your City, Local Address (verified with Grok), Range (up to 5 km), and Doctor / Clinic / Hospital.</p>
+        <p class="text-xs font-bold">Click <span class="text-emerald-400">Find Doctor</span> to choose your City, Local Address (strict city check), Range (up to 5 km), and Doctor / Clinic / Hospital.</p>
       </div>`;
   } else {
     const signupLink=document.getElementById('headerSignupLink');
@@ -1554,7 +1554,7 @@ function renderDoctorCards(docs, isSavedTab){
   const res=document.getElementById('doctorResults'), countEl=document.getElementById('docResultCount'), city=document.getElementById('searchCity').value||'', saved=getSavedDocs();
   if(countEl) countEl.innerText = docs && docs.length ? `(${docs.length})` : '';
   if(!docs || !docs.length){
-    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found for this locality, range, and facility type.'}</div>`;
+    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found strictly inside this city, range, and facility type.'}</div>`;
     checkScroll(); return;
   }
   res.innerHTML=docs.map((d,i)=>{
@@ -1569,7 +1569,7 @@ function renderDoctorCards(docs, isSavedTab){
 }
 
 /* =========================
-   FIND DOCTOR WIZARD + STRICT GROK & MAP ADDRESS VERIFICATION
+   FIND DOCTOR WIZARD + STRICT CITY-ONLY GROK & MAP ADDRESS VERIFICATION
 ========================= */
 function startFindDoctorWizard() {
   if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
@@ -1602,7 +1602,7 @@ function goToWizardStep(stepNum) {
   });
   const titles = {
     1: 'Step 1 of 4 • Enter Your City',
-    2: 'Step 2 of 4 • Enter & Verify Local Address (Grok AI)',
+    2: 'Step 2 of 4 • Enter & Verify Local Address (Strict City Check)',
     3: 'Step 3 of 4 • Select Range (Max 5 km)',
     4: 'Step 4 of 4 • Doctor, Clinic, or Hospital?'
   };
@@ -1628,13 +1628,33 @@ function confirmWizardCity() {
 async function verifyLocalAddressWithGrok(city, localAddress) {
   const cleanCity = String(city || '').trim();
   const cleanArea = String(localAddress || '').trim();
+  const areaLower = cleanArea.toLowerCase();
+  const cityLower = cleanCity.toLowerCase();
 
-  // 1. Call Grok backend route (/api/grok-verify) first
+  const blockedWords = new Set(['abcd', 'abc', 'test', 'demo', 'foo', 'bar', 'xxx', 'none', 'na', 'n/a', 'mp', 'up']);
+  if (
+    cleanArea.length < 3 ||
+    blockedWords.has(areaLower) ||
+    /^(.)\1{2,}$/.test(areaLower) ||
+    !/[aeiou]/i.test(cleanArea)
+  ) {
+    return {
+      exists: false,
+      normalizedAddress: `${cleanArea}, ${cleanCity}`,
+      reason: `"${cleanArea}" is not a valid locality name inside ${cleanCity}.`
+    };
+  }
+
   try {
     const r = await fetch(GROK_VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city: cleanCity, localAddress: cleanArea, provider: 'grok' })
+      body: JSON.stringify({
+        city: cleanCity,
+        localAddress: cleanArea,
+        strictCityOnly: true,
+        provider: 'grok'
+      })
     });
     if (r.ok) {
       const data = await r.json();
@@ -1642,45 +1662,54 @@ async function verifyLocalAddressWithGrok(city, localAddress) {
         return {
           exists: data.exists,
           normalizedAddress: data.normalizedAddress || `${cleanArea}, ${cleanCity}`,
-          reason: data.reason || (data.exists ? 'Verified local address.' : 'Address does not exist in this city.')
+          reason: data.reason || (data.exists ? `Verified inside ${cleanCity}.` : `Not found strictly inside ${cleanCity}.`)
         };
       }
     }
   } catch (e) {}
 
-  // 2. Direct OpenStreetMap Nominatim check inside the requested city (never guesses true if missing)
-  const q = encodeURIComponent(`${cleanArea}, ${cleanCity}, India`);
-  const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=jsonv2&addressdetails=1&limit=5`);
+  const q = encodeURIComponent(`${cleanArea}, ${cleanCity}, Karnataka, India`);
+  const geoRes = await fetch(
+    `https://nominatim.openstreetmap.org/search?q=${q}&format=jsonv2&addressdetails=1&limit=8`
+  );
   const geoList = geoRes.ok ? await geoRes.json() : [];
 
-  const cityLower = cleanCity.toLowerCase();
-  const areaLower = cleanArea.toLowerCase();
-  const matches = (Array.isArray(geoList) ? geoList : []).filter(item => {
+  const isBengaluru = cityLower === 'bengaluru' || cityLower === 'bangalore';
+  const wordRegex = new RegExp(`(^|[^a-z0-9])${areaLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i');
+
+  const strictMatches = (Array.isArray(geoList) ? geoList : []).filter(item => {
     const addr = item.address || {};
-    const hay = [
-      item.display_name || '',
-      addr.city || '',
-      addr.town || '',
-      addr.municipality || '',
-      addr.county || '',
-      addr.state || ''
-    ].join(' ').toLowerCase();
-    const nameMatch = String(item.name || '').toLowerCase().includes(areaLower) || hay.includes(areaLower);
-    return hay.includes(cityLower) && nameMatch;
+    const cityField = String(addr.city || addr.town || addr.municipality || '').toLowerCase();
+    const districtField = String(addr.state_district || addr.county || '').toLowerCase();
+    const displayLower = String(item.display_name || '').toLowerCase();
+    const itemName = String(item.name || '').toLowerCase();
+
+    const insideCity = isBengaluru
+      ? (cityField.includes('bengaluru') || cityField.includes('bangalore') || districtField.includes('bengaluru urban'))
+      : (cityField.includes(cityLower) || displayLower.includes(`, ${cityLower}`));
+
+    const realLocalityMatch =
+      wordRegex.test(itemName) ||
+      wordRegex.test(String(addr.suburb || '')) ||
+      wordRegex.test(String(addr.neighbourhood || '')) ||
+      wordRegex.test(String(addr.quarter || '')) ||
+      wordRegex.test(String(addr.road || ''));
+
+    return insideCity && realLocalityMatch;
   });
 
-  if (!matches.length) {
+  if (!strictMatches.length) {
     return {
       exists: false,
       normalizedAddress: `${cleanArea}, ${cleanCity}`,
-      reason: `"${cleanArea}" does not exist as a locality in ${cleanCity}.`
+      reason: `"${cleanArea}" was not found strictly inside ${cleanCity}.`
     };
   }
 
   return {
     exists: true,
     normalizedAddress: `${cleanArea}, ${cleanCity}`,
-    reason: `Confirmed in ${cleanCity}.`
+    reason: `Verified inside ${cleanCity}.`
   };
 }
 
@@ -1704,7 +1733,7 @@ async function verifyAndProceedAddress() {
   try {
     const check = await verifyLocalAddressWithGrok(wizardState.city, localAddr);
     if (!check.exists) {
-      errEl.textContent = `Grok could not verify "${localAddr}" in ${wizardState.city}. ${check.reason} Please enter a real local area (like Whitefield).`;
+      errEl.textContent = `Could not verify "${localAddr}" strictly inside ${wizardState.city}. ${check.reason} Please enter a real locality inside ${wizardState.city} (like Whitefield).`;
       errEl.classList.remove('hidden');
       return;
     }
@@ -1802,11 +1831,11 @@ async function searchDocs(){
     return;
   }
 
-  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Finding ${escapeHtml(facilityType)} (${escapeHtml(spec)}) in ${escapeHtml(localArea)}, ${escapeHtml(city)} within ${rangeKm} km...</div>`;
+  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Finding ${escapeHtml(facilityType)} (${escapeHtml(spec)}) strictly inside ${escapeHtml(localArea)}, ${escapeHtml(city)} within ${rangeKm} km...</div>`;
   try{
     const raw=await callAI([
-      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""}]}`},
-      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" in local area "${localArea}", ${city}, India strictly within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short and set distance_km up to ${rangeKm}.`}
+      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Every result must be strictly inside the requested city and locality (never outside the city or in neighbouring towns/districts). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""}]}`},
+      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" strictly inside local area "${localArea}", ${city}, India (strictly inside ${city} city limits, NOT neighbouring areas) within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short and set distance_km up to ${rangeKm}.`}
     ]);
     const js=JSON.parse(raw.replace(/```json|```/g,'').trim());
     currentDocs=[
