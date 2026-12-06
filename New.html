@@ -96,7 +96,6 @@
     <div><h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
-    <!-- Family Health Vault Member Switcher -->
     <div class="flex items-center gap-1 px-2 py-1 rounded-xl ibox border-purple-500/35 shrink-0" title="Family Health Vault — Switch Active Member">
       <i class="fa-solid fa-people-roof text-purple-400 text-xs"></i>
       <select id="familyMemberSelect" onchange="switchFamilyMember(this.value)" class="bg-transparent text-[11px] sm:text-xs font-extrabold text-purple-300 focus:outline-none cursor-pointer max-w-[110px] sm:max-w-[145px]"></select>
@@ -200,7 +199,7 @@
     <div>
       <label class="text-[11px] sm:text-xs font-bold text-slate-400">City</label>
       <div class="relative">
-        <input id="searchCity" type="text" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-base sm:text-sm">
+        <input id="searchCity" type="text" placeholder="e.g., Bengaluru" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-base sm:text-sm">
         <button onclick="detectCity(true)" class="absolute right-2.5 top-3 text-emerald-400"><i id="locIcon" class="fa-solid fa-location-crosshairs"></i></button>
       </div>
     </div>
@@ -208,6 +207,10 @@
       <label class="text-[11px] sm:text-xs font-bold text-slate-400">Specialty</label>
       <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm">
     </div>
+  </div>
+  <div id="activeFilterSummary" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center justify-between gap-2">
+    <span id="activeFilterText" class="truncate"></span>
+    <button onclick="startFindDoctorWizard()" class="text-[10px] underline text-emerald-300 shrink-0">Change</button>
   </div>
   <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 sm:mb-3">
     <button onclick="openNearbyCare('24/7 Pharmacy')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-cyan-400 text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
@@ -220,7 +223,7 @@
       <i class="fa-solid fa-truck-medical"></i> Emergency
     </button>
   </div>
-  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();searchDocs()" class="weld-target w-full py-3 sm:py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-2.5 sm:mb-3">Search Specialists</button>
+  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="weld-target w-full py-3 sm:py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-2.5 sm:mb-3">Find Doctor</button>
   <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2 pr-1">
     <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
   </div>
@@ -369,6 +372,97 @@
   </button>
 </nav>
 
+<!-- Step-by-Step Find Doctor Modal (City -> Local Address + Grok Check -> Range <= 5 km -> Facility Type) -->
+<div id="findDoctorWizardModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-md p-5 sm:p-6 space-y-4 border border-emerald-500/40 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <div>
+        <h3 class="font-extrabold text-sm sm:text-base text-emerald-400 flex items-center gap-2">
+          <i class="fa-solid fa-location-dot"></i> Smart Local Doctor Finder
+        </h3>
+        <p id="wizardStepIndicator" class="text-[11px] text-slate-400">Step 1 of 4 • Confirm Your City</p>
+      </div>
+      <button onclick="toggleModal('findDoctorWizardModal')" class="text-slate-400 hover:text-white p-1">✕</button>
+    </div>
+
+    <!-- Step 1: City -->
+    <div id="wizardStep1" class="space-y-3">
+      <label class="block text-xs font-bold text-slate-300">1. Which city are you searching in?</label>
+      <input id="wizardCityInput" type="text" placeholder="e.g., Bengaluru, Mumbai, Delhi..." onkeydown="if(event.key==='Enter')confirmWizardCity()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-emerald-400">
+      <p id="wizardStep1Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="toggleModal('findDoctorWizardModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Cancel</button>
+        <button onclick="confirmWizardCity()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Next: Local Address →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Local Address + Grok Verification -->
+    <div id="wizardStep2" class="hidden space-y-3">
+      <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
+        City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
+      </div>
+      <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality (e.g., Whitefield)</label>
+      <input id="wizardLocalAddressInput" type="text" placeholder="Type your locality, e.g., Whitefield" onkeydown="if(event.key==='Enter')verifyAndProceedAddress()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
+      <p class="text-[11px] text-slate-400">Grok AI will verify that this local address exists inside your city before showing nearby care.</p>
+      <p id="wizardStep2Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
+      <div class="flex justify-between gap-2 pt-1">
+        <button onclick="goToWizardStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
+        <button id="wizardVerifyAddrBtn" onclick="verifyAndProceedAddress()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-check"></i> Verify Address with Grok
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Range (Max 5 km: 1, 2, 3, 4, 5 km) -->
+    <div id="wizardStep3" class="hidden space-y-3">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200">
+        ✓ Verified: <strong id="wizardVerifiedAddressLabel"></strong>
+      </div>
+      <label class="block text-xs font-bold text-slate-300">3. In how much range do you want care? (Max 5 km)</label>
+      <div class="grid grid-cols-5 gap-2">
+        <button type="button" onclick="selectWizardRange(1, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">1 km</button>
+        <button type="button" onclick="selectWizardRange(2, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">2 km</button>
+        <button type="button" onclick="selectWizardRange(3, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">3 km</button>
+        <button type="button" onclick="selectWizardRange(4, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">4 km</button>
+        <button type="button" onclick="selectWizardRange(5, this)" class="wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold">5 km</button>
+      </div>
+      <p id="wizardStep3Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
+      <div class="flex justify-between gap-2 pt-1">
+        <button onclick="goToWizardStep(2)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
+        <button onclick="confirmWizardRange()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Next: Doctor / Clinic / Hospital →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Facility Type -->
+    <div id="wizardStep4" class="hidden space-y-3">
+      <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
+        <strong id="wizardSummaryLine" class="text-cyan-300"></strong>
+      </div>
+      <label class="block text-xs font-bold text-slate-300">4. What do you want?</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="selectWizardFacility('Doctor', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
+          <i class="fa-solid fa-user-doctor text-emerald-400"></i> Doctor
+        </button>
+        <button type="button" onclick="selectWizardFacility('Clinic', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
+          <i class="fa-solid fa-house-medical text-cyan-400"></i> Clinic
+        </button>
+        <button type="button" onclick="selectWizardFacility('Hospital', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
+          <i class="fa-solid fa-hospital text-rose-400"></i> Hospital
+        </button>
+        <button type="button" onclick="selectWizardFacility('Clinic or Hospital', this)" class="wizard-fac-btn p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold text-left flex items-center gap-2">
+          <i class="fa-solid fa-notes-medical"></i> Clinic or Hospital
+        </button>
+      </div>
+      <div class="flex justify-between gap-2 pt-1">
+        <button onclick="goToWizardStep(3)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
+        <button onclick="finishWizardAndSearchDocs()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-magnifying-glass"></i> Show Doctors
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Previous Chats History Modal -->
 <div id="chatHistoryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
   <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col border border-cyan-500/40 shadow-2xl">
@@ -450,7 +544,6 @@
   </div>
 </div>
 
-<!-- Add Family Member Modal -->
 <div id="addMemberModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
   <div class="glass w-full max-w-sm p-5 sm:p-6 space-y-3.5 border border-purple-500/40 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -589,12 +682,15 @@
 
 <script>
 const API_URL = "/api/chat";
+const GROK_VERIFY_URL = "/api/grok-verify";
 const SUPABASE_URL = "https://adxqckxcmssodpphqtjv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_oB2cIWxbVVCBuGbfkrUIQA_4m6eg6M8";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let history=[], currentSessionId=null, currentDocs=[], showingSaved=false, autoSpeak=false, mobileShowAll=false, activeUser=null;
 let familyVault = { activeId: 'self', members: {} };
+let searchFilters = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
+let wizardState = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
 
 const DEFAULT_WELCOME_HTML = `
   <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
@@ -1211,13 +1307,16 @@ async function detectCity(tr=false){
     const c=d.city||'Bengaluru';
     document.getElementById('searchCity').value=c;
     document.getElementById('profileCity').value=c;
-    if(tr && isUserSignedUp()) searchDocs();
+    if(tr && isUserSignedUp()) startFindDoctorWizard();
   }catch(e){document.getElementById('searchCity').value='Bengaluru';}
 }
 
 function openNearbyCare(queryType){
   const city = document.getElementById('searchCity').value || 'Bengaluru';
-  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryType + ' near ' + city)}`, '_blank', 'noopener,noreferrer');
+  const area = searchFilters.verifiedAddress || searchFilters.localAddress;
+  const locPart = area ? `${area}, ${city}` : city;
+  const rangePart = searchFilters.rangeKm ? ` within ${searchFilters.rangeKm} km` : '';
+  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${queryType}${rangePart} near ${locPart}`)}`, '_blank', 'noopener,noreferrer');
 }
 
 document.addEventListener("DOMContentLoaded", async ()=>{
@@ -1246,7 +1345,11 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       applyActiveMemberToUI();
     }
     await syncSavedDoctorsFromCloud();
-    searchDocs();
+    document.getElementById('doctorResults').innerHTML = `
+      <div class="p-6 text-center space-y-2.5 text-slate-300">
+        <i class="fa-solid fa-map-location-dot text-2xl text-emerald-400"></i>
+        <p class="text-xs font-bold">Click <span class="text-emerald-400">Find Doctor</span> to choose your City, Local Address (verified with Grok), Range (up to 5 km), and Doctor / Clinic / Hospital.</p>
+      </div>`;
   } else {
     const signupLink=document.getElementById('headerSignupLink');
     if(signupLink){ signupLink.classList.remove('hidden'); signupLink.classList.add('inline-flex'); }
@@ -1382,7 +1485,6 @@ function saveProfile(closeAfter=true){
   if(closeAfter) toggleModal('profileModal');
   if(p.city)document.getElementById('searchCity').value=p.city;
   if(p.age)document.getElementById('dietAge').value=p.age;
-  if(closeAfter && isUserSignedUp()) searchDocs();
 }
 
 async function callAI(msgs){
@@ -1404,7 +1506,12 @@ async function sendChat(){
     const memberCtx = `Active patient: ${p.name || member.relation} (${member.relation}, Age: ${p.age || 'unknown'}, Blood: ${p.blood || 'unknown'}, Allergies/History: ${p.history || 'none'}).`;
     const rep=await callAI([{role:"system",content:`You are MyDoctorG AI. ${memberCtx} Reply in ${lang}. Give concise medical guidance tailored to this patient. If user mentions a condition, end with [SPECIALIST: EnglishSpecialtyName] else [SPECIALIST: NONE].`},...history]);
     const match=rep.match(/\[SPECIALIST:\s*([^\]]+)\]/i);
-    if(match&&match[1]!=='NONE'){ showingSaved=false; updateSavedBtn(); document.getElementById('searchSpecialty').value=match[1]; if(isUserSignedUp()) searchDocs(); }
+    if(match&&match[1]!=='NONE'){
+      showingSaved=false;
+      updateSavedBtn();
+      document.getElementById('searchSpecialty').value=match[1];
+      if(isUserSignedUp() && searchFilters.verifiedAddress) searchDocs();
+    }
     const cleanRep=rep.replace(/\[SPECIALIST:[^\]]+\]/gi,'').trim(), safeAttr=cleanRep.replace(/'/g,"\\'").replace(/"/g,'&quot;');
     box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${escapeHtml(cleanRep)}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
     history.push({role:"assistant",content:cleanRep});
@@ -1451,32 +1558,248 @@ function renderDoctorCards(docs, isSavedTab){
   const res=document.getElementById('doctorResults'), countEl=document.getElementById('docResultCount'), city=document.getElementById('searchCity').value||'', saved=getSavedDocs();
   if(countEl) countEl.innerText = docs && docs.length ? `(${docs.length})` : '';
   if(!docs || !docs.length){
-    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found.'}</div>`;
+    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found for this locality, range, and facility type.'}</div>`;
     checkScroll(); return;
   }
   res.innerHTML=docs.map((d,i)=>{
     const docName=cleanDoctorName(d.name), isBookmarked=saved.some(s=>cleanDoctorName(s.name)===docName && s.hospital===d.hospital);
-    const mapUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.hospital} ${d.address} ${d.city||city}`)}`;
+    const areaText = d.area || searchFilters.verifiedAddress || '';
+    const mapUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.hospital} ${areaText} ${d.address} ${d.city||city}`)}`;
     const cardStyle=d.isTop && !isSavedTab ? 'border-blue-500/40 bg-blue-500/10' : 'border-emerald-500/30 bg-emerald-500/5';
     const titleColor=d.isTop && !isSavedTab ? 'text-blue-300' : 'text-emerald-300';
-    return `<div class="p-2.5 sm:p-3 rounded-xl border ${cardStyle} space-y-1"><div class="flex justify-between items-start gap-2"><div class="font-bold text-xs ${titleColor}">Dr. ${docName}${d.isTop && !isSavedTab ? '<span class="ml-1.5 bg-blue-500/20 px-1.5 py-0.5 rounded text-[9px]">Top Pick</span>' : ''}${d.specialty && isSavedTab ? `<span class="ml-1.5 bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${d.specialty}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a><button onclick="toggleBookmark(${i})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}"><i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i></button></div></div><p class="text-[11px] text-slate-200 truncate"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${d.hospital}</p><p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-location-dot mr-1"></i>${d.address}</p></div>`;
+    return `<div class="p-2.5 sm:p-3 rounded-xl border ${cardStyle} space-y-1"><div class="flex justify-between items-start gap-2"><div class="font-bold text-xs ${titleColor}">Dr. ${docName}${d.isTop && !isSavedTab ? '<span class="ml-1.5 bg-blue-500/20 px-1.5 py-0.5 rounded text-[9px]">Top Pick</span>' : ''}${d.facility_type && !isSavedTab ? `<span class="ml-1.5 bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.facility_type)}</span>` : ''}${d.specialty && isSavedTab ? `<span class="ml-1.5 bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.specialty)}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a><button onclick="toggleBookmark(${i})" class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}"><i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i></button></div></div><p class="text-[11px] text-slate-200 truncate"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${escapeHtml(d.hospital)}</p><p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(d.address)}${d.distance_km ? ` • ~${escapeHtml(d.distance_km)} km` : ''}</p></div>`;
   }).join('');
   setTimeout(checkScroll,100);
 }
 
+/* =========================
+   FIND DOCTOR WIZARD + GROK ADDRESS VERIFICATION
+========================= */
+function startFindDoctorWizard() {
+  if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
+  const currentCity = (document.getElementById('searchCity')?.value || '').trim();
+  wizardState = {
+    city: currentCity,
+    localAddress: searchFilters.localAddress || '',
+    verifiedAddress: '',
+    rangeKm: searchFilters.rangeKm || 5,
+    facilityType: searchFilters.facilityType || 'Clinic or Hospital'
+  };
+  document.getElementById('wizardCityInput').value = wizardState.city;
+  document.getElementById('wizardLocalAddressInput').value = wizardState.localAddress;
+  document.getElementById('wizardStep1Error').classList.add('hidden');
+  document.getElementById('wizardStep2Error').classList.add('hidden');
+  document.getElementById('wizardStep3Error').classList.add('hidden');
+
+  goToWizardStep(1);
+  document.getElementById('findDoctorWizardModal').classList.add('show');
+  setTimeout(() => {
+    if (!wizardState.city) document.getElementById('wizardCityInput').focus();
+    else document.getElementById('wizardLocalAddressInput').focus();
+  }, 80);
+}
+
+function goToWizardStep(stepNum) {
+  [1, 2, 3, 4].forEach(n => {
+    const el = document.getElementById('wizardStep' + n);
+    if (el) el.classList.toggle('hidden', n !== stepNum);
+  });
+  const titles = {
+    1: 'Step 1 of 4 • Enter Your City',
+    2: 'Step 2 of 4 • Enter & Verify Local Address (Grok AI)',
+    3: 'Step 3 of 4 • Select Range (Max 5 km)',
+    4: 'Step 4 of 4 • Doctor, Clinic, or Hospital?'
+  };
+  document.getElementById('wizardStepIndicator').innerText = titles[stepNum] || '';
+}
+
+function confirmWizardCity() {
+  const cityVal = (document.getElementById('wizardCityInput')?.value || '').trim();
+  const errEl = document.getElementById('wizardStep1Error');
+  if (!cityVal || cityVal.length < 2) {
+    errEl.textContent = 'Please enter a valid city name first.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+  wizardState.city = cityVal;
+  document.getElementById('searchCity').value = cityVal;
+  document.getElementById('wizardSelectedCityLabel').innerText = cityVal;
+  goToWizardStep(2);
+  setTimeout(() => document.getElementById('wizardLocalAddressInput').focus(), 60);
+}
+
+async function verifyLocalAddressWithGrok(city, localAddress) {
+  // 1. Try dedicated Grok backend route (/api/grok-verify) first
+  try {
+    const r = await fetch(GROK_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, localAddress, provider: 'grok' })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      if (typeof data.exists === 'boolean') {
+        return {
+          exists: data.exists,
+          normalizedAddress: data.normalizedAddress || `${localAddress}, ${city}`,
+          reason: data.reason || (data.exists ? 'Verified local address.' : 'Could not confirm this local address in the city.')
+        };
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback to /api/chat with explicit Grok verification prompt
+  const raw = await callAI([
+    {
+      role: 'system',
+      content: 'You are Grok Address Verification AI for MyDoctorG. Check whether the given local address/locality is a real, existing locality or area inside the specified city. Reject gibberish, random letters, non-existent places, or areas clearly outside that city. Return ONLY valid JSON with no markdown: {"exists":true/false,"normalizedAddress":"Locality, City","reason":"short explanation"}'
+    },
+    {
+      role: 'user',
+      content: `Verify if local address "${localAddress}" exists in city "${city}".`
+    }
+  ]);
+  const parsed = JSON.parse(String(raw || '{}').replace(/```json|```/g, '').trim());
+  return {
+    exists: Boolean(parsed.exists),
+    normalizedAddress: parsed.normalizedAddress || `${localAddress}, ${city}`,
+    reason: parsed.reason || (parsed.exists ? 'Local address verified.' : 'Address does not exist in this city.')
+  };
+}
+
+async function verifyAndProceedAddress() {
+  const addrInput = document.getElementById('wizardLocalAddressInput');
+  const errEl = document.getElementById('wizardStep2Error');
+  const btn = document.getElementById('wizardVerifyAddrBtn');
+  const localAddr = (addrInput?.value || '').trim();
+
+  if (!localAddr || localAddr.length < 2) {
+    errEl.textContent = 'Please enter your local address (e.g., Whitefield).';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  errEl.classList.add('hidden');
+  btn.disabled = true;
+  const oldHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Grok Checking...';
+
+  try {
+    const check = await verifyLocalAddressWithGrok(wizardState.city, localAddr);
+    if (!check.exists) {
+      errEl.textContent = `Grok could not verify "${localAddr}" in ${wizardState.city}. ${check.reason} Please enter a real local area (like Whitefield).`;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    wizardState.localAddress = localAddr;
+    wizardState.verifiedAddress = check.normalizedAddress;
+    document.getElementById('wizardVerifiedAddressLabel').innerText = `${check.normalizedAddress} (${check.reason})`;
+
+    // Highlight current range button (default 5 km)
+    const defaultRange = Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5));
+    wizardState.rangeKm = defaultRange;
+    document.querySelectorAll('.wizard-range-btn').forEach(b => {
+      const val = parseInt(b.textContent, 10);
+      const active = val === defaultRange;
+      b.className = active
+        ? 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold'
+        : 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
+    });
+
+    goToWizardStep(3);
+  } catch (e) {
+    errEl.textContent = `Address verification failed: ${e.message}. Please try again.`;
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+function selectWizardRange(km, btnEl) {
+  const safeKm = Math.min(5, Math.max(1, Number(km) || 5));
+  wizardState.rangeKm = safeKm;
+  document.getElementById('wizardStep3Error').classList.add('hidden');
+  document.querySelectorAll('.wizard-range-btn').forEach(b => {
+    b.className = 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
+  });
+  if (btnEl) {
+    btnEl.className = 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold';
+  }
+}
+
+function confirmWizardRange() {
+  const errEl = document.getElementById('wizardStep3Error');
+  const km = Number(wizardState.rangeKm);
+  if (!km || km < 1 || km > 5) {
+    errEl.textContent = 'Select a range between 1 km and 5 km (max 5 km).';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+  document.getElementById('wizardSummaryLine').innerText =
+    `${wizardState.verifiedAddress} • Within ${km} km`;
+  goToWizardStep(4);
+}
+
+function selectWizardFacility(facility, btnEl) {
+  wizardState.facilityType = facility;
+  document.querySelectorAll('.wizard-fac-btn').forEach(b => {
+    b.className = 'wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2';
+  });
+  if (btnEl) {
+    btnEl.className = 'wizard-fac-btn p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold text-left flex items-center gap-2';
+  }
+}
+
+function finishWizardAndSearchDocs() {
+  searchFilters = {
+    city: wizardState.city,
+    localAddress: wizardState.localAddress,
+    verifiedAddress: wizardState.verifiedAddress,
+    rangeKm: Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5)),
+    facilityType: wizardState.facilityType || 'Clinic or Hospital'
+  };
+  document.getElementById('searchCity').value = searchFilters.city;
+  const bar = document.getElementById('activeFilterSummary');
+  const txt = document.getElementById('activeFilterText');
+  if (bar && txt) {
+    txt.innerText = `${searchFilters.verifiedAddress} • ≤${searchFilters.rangeKm} km • ${searchFilters.facilityType}`;
+    bar.classList.remove('hidden');
+  }
+  toggleModal('findDoctorWizardModal');
+  searchDocs();
+}
+
 async function searchDocs(){
   if(!isUserSignedUp()){ toggleModal('signupGateModal'); return; }
-  const city=document.getElementById('searchCity').value||'Bengaluru', spec=document.getElementById('searchSpecialty').value, res=document.getElementById('doctorResults');
-  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Searching 6 specialists...</div>`;
+  const city = (searchFilters.city || document.getElementById('searchCity').value || '').trim();
+  const localArea = (searchFilters.localAddress || '').trim();
+  const rangeKm = Math.min(5, Math.max(1, Number(searchFilters.rangeKm) || 5));
+  const facilityType = searchFilters.facilityType || 'Clinic or Hospital';
+  const spec = document.getElementById('searchSpecialty').value || 'General Physician';
+  const res = document.getElementById('doctorResults');
+
+  if (!city || !localArea) {
+    startFindDoctorWizard();
+    return;
+  }
+
+  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Finding ${escapeHtml(facilityType)} (${escapeHtml(spec)}) in ${escapeHtml(localArea)}, ${escapeHtml(city)} within ${rangeKm} km...</div>`;
   try{
     const raw=await callAI([
-      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 doctors total). Format: {"top_pick":{"name":"","hospital":"","address":""},"other_doctors":[{"name":"","hospital":"","address":""}]}`},
-      {role:"user",content:`List 6 real ${spec} doctors/clinics in ${city}, India (1 top_pick + 5 in other_doctors). Keep addresses short.`}
+      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""}]}`},
+      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" in local area "${localArea}", ${city}, India strictly within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short and set distance_km up to ${rangeKm}.`}
     ]);
     const js=JSON.parse(raw.replace(/```json|```/g,'').trim());
-    currentDocs=[...(js.top_pick ? [{...js.top_pick, isTop:true, specialty:spec, city}] : []), ...(js.other_doctors||[]).map(d=>({...d, isTop:false, specialty:spec, city}))];
+    currentDocs=[
+      ...(js.top_pick ? [{...js.top_pick, isTop:true, specialty:spec, city, area: js.top_pick.area || localArea, facility_type: js.top_pick.facility_type || facilityType}] : []),
+      ...(js.other_doctors||[]).map(d=>({...d, isTop:false, specialty:spec, city, area: d.area || localArea, facility_type: d.facility_type || facilityType}))
+    ];
     if(!showingSaved) renderDoctorCards(currentDocs, false);
-  }catch(e){ res.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${e.message}</div>`; }
+  }catch(e){ res.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
 }
 </script>
 <footer class="mt-auto py-6 border-t transition dark:bg-slate-950/60 dark:border-slate-900 bg-white/60 border-slate-200">
