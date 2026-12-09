@@ -314,7 +314,7 @@
     <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <label class="text-xs font-bold text-slate-400">Add Medicine &amp; Exact Reminder Time</label>
-        <button id="medNotifPermBtn" type="button" onclick="requestMedNotificationPermission(true)" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable Browser & Desktop Alerts">
+        <button id="medNotifPermBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable Browser & Desktop Alerts">
           <i class="fa-solid fa-bell"></i> <span id="medNotifPermLabel">Enable Alerts</span>
         </button>
       </div>
@@ -372,6 +372,29 @@
   </div>
 </div>
 </main>
+
+<!-- FIRST-VISIT NOTIFICATION PERMISSION BANNER -->
+<div id="notifWelcomeBanner" class="hidden fixed bottom-6 right-6 z-[70] w-96 p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
+  <div class="w-12 h-12 rounded-xl bg-slate-950 border border-emerald-500/40 flex items-center justify-center shrink-0">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" class="w-8 h-8">
+      <rect width="36" height="36" rx="10" fill="#070b14"/>
+      <path d="M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2"/>
+      <path d="M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </div>
+  <div class="flex-1 min-w-0">
+    <p class="text-xs font-extrabold text-white">Allow MyDoctorG Notifications</p>
+    <p class="text-[11px] text-slate-300 leading-snug mt-0.5">Receive medicine &amp; health alerts with the MyDoctorG logo directly in your phone &amp; laptop Notification Center.</p>
+    <div class="flex gap-2 mt-2.5">
+      <button type="button" onclick="allowMyDoctorGNotifications()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
+        Allow Notifications
+      </button>
+      <button type="button" onclick="document.getElementById('notifWelcomeBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] transition">
+        Later
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- MEDICINE TIME NOTIFICATION MODAL ("It's medicine time Sir/Mam!") -->
 <div id="medicineReminderModal" class="modal fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4">
@@ -751,6 +774,16 @@ let wizardState = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5,
 let targetWaterGlasses = 8;
 let activeMedAlert = null;
 let medReminderInterval = null;
+let swRegistration = null;
+
+// MyDoctorG Logo Data URL for Phone Notification Center, Mac & Windows System Notifications
+const MYDOCTORG_LOGO_URL = "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+    <rect width="128" height="128" rx="28" fill="#070b14"/>
+    <path d="M52 22H76V52H106V76H76V106H52V76H22V52H52V22Z" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="6"/>
+    <path d="M28 66H48L57 48L70 82L79 66H100" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>`
+);
 
 const DEFAULT_WELCOME_HTML = `
   <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
@@ -822,8 +855,79 @@ function getActiveMember() {
 }
 
 // ==========================================
-// MEDICINE REMINDER & NOTIFICATION SYSTEM
+// SERVICE WORKER, LOGO NOTIFICATIONS & PERMISSION BANNER
 // ==========================================
+async function initMyDoctorGPushSystem() {
+  if ('serviceWorker' in navigator) {
+    try {
+      swRegistration = await navigator.serviceWorker.register('/sw.js');
+    } catch (e) {
+      console.log('Service worker registration note:', e);
+    }
+  }
+
+  updateNotifPermissionBadge();
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    const banner = document.getElementById('notifWelcomeBanner');
+    if (banner) banner.classList.remove('hidden');
+  }
+}
+
+async function allowMyDoctorGNotifications() {
+  const banner = document.getElementById('notifWelcomeBanner');
+  if (banner) banner.classList.add('hidden');
+
+  if (!('Notification' in window)) {
+    triggerMedicineNotification({ id: 'test', name: 'Sample Vitamin', timing: 'Morning (After Food)', alarmTime: 'Now' }, 'Self');
+    return;
+  }
+
+  try {
+    const perm = await Notification.requestPermission();
+    updateNotifPermissionBadge();
+    if (perm === 'granted') {
+      await sendSystemNotificationWithLogo(
+        'MyDoctorG Notifications Enabled!',
+        'You will now receive medicine & health alerts with the MyDoctorG logo in your Notification Center.'
+      );
+    }
+  } catch (e) {}
+}
+
+async function sendSystemNotificationWithLogo(title, bodyText) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+  const options = {
+    body: bodyText,
+    icon: MYDOCTORG_LOGO_URL,
+    badge: MYDOCTORG_LOGO_URL,
+    tag: 'mydoctorg-med-alert',
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [200, 100, 200]
+  };
+
+  try {
+    if (swRegistration && swRegistration.showNotification) {
+      await swRegistration.showNotification(title, options);
+      return;
+    }
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, options);
+        return;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const n = new Notification(title, options);
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) {}
+}
+
 function formatTime12h(time24) {
   if (!time24 || !time24.includes(':')) return '';
   const [hStr, mStr] = time24.split(':');
@@ -859,11 +963,14 @@ async function requestMedNotificationPermission(showFeedback = false) {
   if (Notification.permission === 'default') {
     try { await Notification.requestPermission(); } catch (e) {}
   }
+  const banner = document.getElementById('notifWelcomeBanner');
+  if (banner && Notification.permission !== 'default') banner.classList.add('hidden');
   updateNotifPermissionBadge();
   if (showFeedback && Notification.permission === 'granted') {
-    new Notification('MyDoctorG Reminders Ready', {
-      body: 'You will be notified when it is medicine time Sir/Mam!'
-    });
+    await sendSystemNotificationWithLogo(
+      'MyDoctorG Reminders Ready',
+      'You will be notified with the MyDoctorG logo when it is medicine time Sir/Mam!'
+    );
   }
 }
 
@@ -891,15 +998,7 @@ function triggerMedicineNotification(med, memberLabel = 'Self', memberId = null)
   const titleText = `It's medicine time Sir/Mam!`;
   const bodyText = `Time to take ${med.name} (${med.timing})${memberLabel !== 'Self' ? ` for ${memberLabel}` : ''}.`;
 
-  if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      const n = new Notification(titleText, {
-        body: bodyText,
-        requireInteraction: true
-      });
-      n.onclick = () => { window.focus(); n.close(); };
-    } catch (e) {}
-  }
+  sendSystemNotificationWithLogo(titleText, bodyText);
 
   playReminderChime();
   if ('speechSynthesis' in window) {
@@ -1458,7 +1557,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   loadFamilyVault();
   renderFamilyDropdown();
   applyActiveMemberToUI();
-  updateNotifPermissionBadge();
+  await initMyDoctorGPushSystem();
   startMedicineReminderWatcher();
 
   const p = getActiveMember().profile || {};
