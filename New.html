@@ -6,6 +6,7 @@
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
@@ -21,45 +22,6 @@
   .marquee-track{display:flex;width:max-content;animation:marqueeScroll 36s linear infinite}
   .marquee-wrap:hover .marquee-track{animation-play-state:paused}
 
-  body.building-active { overflow-x: hidden; }
-  body.building-active .build-stage {
-    opacity: 0;
-    filter: grayscale(1) brightness(0.75);
-    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-  }
-  body.building-active .build-stage.crane-drop { transform: translateY(-45px); }
-  body.building-active .build-stage.carry-left { transform: translate(-40px, 15px) scale(0.97); }
-  body.building-active .build-stage.carry-right { transform: translate(-40px, 15px) scale(0.97); }
-  body.building-active .build-stage.carry-up { transform: translate(-35px, 25px) scale(0.97); }
-
-  body.building-active .build-stage.built { opacity: 1; transform: translate(0, 0) scale(1); }
-  body.building-active .build-stage.painted,
-  body:not(.building-active) .build-stage { opacity: 1; transform: none; filter: grayscale(0) brightness(1); }
-
-  .blueprint-box {
-    position: fixed;
-    border: 1.5px dashed rgba(250, 204, 21, 0.45);
-    background: rgba(250, 204, 21, 0.02);
-    border-radius: 1.25rem;
-    pointer-events: none;
-    z-index: 45;
-    transition: opacity 0.24s ease;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .blueprint-label {
-    position: absolute;
-    top: 8px;
-    left: 12px;
-    font-size: 10px;
-    font-weight: 800;
-    color: rgba(250, 204, 21, 0.75);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  #constructionHud { font-family: 'JetBrains Mono', monospace; transition: transform 0.35s ease, opacity 0.35s ease; }
-  #constructionHud.hud-hide { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-
   @media (max-width: 1023px) { .mobile-module-hidden { display: none !important; } }
 
   @media print {
@@ -69,31 +31,12 @@
   }
 </style>
 </head>
-<body class="min-h-[100dvh] bg-[#070b14] text-slate-100 flex flex-col pb-20 lg:pb-0 building-active">
+<body class="min-h-[100dvh] bg-[#070b14] text-slate-100 flex flex-col pb-20 lg:pb-0">
 
-<div id="constructionHud" class="fixed top-0 left-0 right-0 z-[70] bg-slate-950/95 border-b border-amber-400/30 px-3 sm:px-4 py-1.5 flex items-center justify-between text-[10px] sm:text-[11px] shadow-xl">
-  <div class="flex items-center gap-2 sm:gap-3">
-    <span class="px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-amber-300 font-extrabold flex items-center gap-1.5">
-      <i class="fa-solid fa-train"></i> 500 CREW
-    </span>
-    <span id="buildPhaseText" class="text-slate-300 font-semibold hidden sm:inline">PHASE 1: CONVOY ENTERING FROM LEFT...</span>
-  </div>
-  <div class="flex items-center gap-2 sm:gap-3">
-    <div class="w-24 sm:w-40 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-      <div id="buildProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 w-0 transition-all duration-75"></div>
-    </div>
-    <span id="buildPercent" class="text-amber-300 font-extrabold w-8 sm:w-9 text-right">0%</span>
-    <button onclick="finishConstruction(true)" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[10px] font-bold transition">Skip</button>
-  </div>
-</div>
-
-<canvas id="workerCanvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
-<div id="blueprintLayer" class="fixed inset-0 pointer-events-none z-[45]"></div>
-
-<header id="stageHeader" data-blueprint="ZONE 01 // HEADER" class="build-stage crane-drop sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-3.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+<header id="stageHeader" class="sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-3.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
   <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
     <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-base sm:text-lg shadow-lg shadow-emerald-500/25"><i class="fa-solid fa-heart-pulse"></i></div>
-    <div><h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase">AI Health Hub</p></div>
+    <div><h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[9px] sm:text-[10px] font-bold text-slate-400 tracking-wider uppercase">Smart Clinic Companion</p></div>
   </div>
   <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
     <div class="flex items-center gap-1 px-2 py-1 rounded-xl ibox border-purple-500/35 shrink-0" title="Family Health Vault — Switch Active Member">
@@ -103,8 +46,14 @@
         <i class="fa-solid fa-plus"></i>
       </button>
     </div>
+    <button onclick="openMedicalIdCard()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 2-Hour Live Doctor Visit QR Pass">
+      <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Doctor QR Pass</span>
+    </button>
     <button onclick="generateVisitSummary()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 1-Click Doctor Visit Summary">
-      <i class="fa-solid fa-file-medical"></i> <span class="hidden sm:inline">Visit Summary</span>
+      <i class="fa-solid fa-file-medical"></i> <span class="hidden md:inline">Visit Summary</span>
+    </button>
+    <button onclick="openSosModal()" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-extrabold flex items-center gap-1 transition shrink-0" title="Emergency SOS 112 / 108 & ICE Card">
+      <i class="fa-solid fa-truck-medical"></i> <span>SOS</span>
     </button>
     <span id="userGreetingChip" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold items-center gap-1.5 shrink-0">
       <i class="fa-solid fa-circle-user text-emerald-400"></i> <span id="userGreetingName">Hi, User</span>
@@ -112,33 +61,30 @@
     <a id="headerSignupLink" href="index.html" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-bold items-center gap-1.5 transition shrink-0">
       <i class="fa-solid fa-user-plus"></i> <span>Sign Up</span>
     </a>
-    <button onclick="replayConstruction()" class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl ibox border-amber-400/30 text-amber-300 hover:border-amber-400 font-bold flex items-center gap-1.5 transition shrink-0" title="Watch 500 Tiny Workers Rebuild">
-      <i class="fa-solid fa-helmet-safety"></i> <span class="hidden md:inline">Rebuild (500 Crew)</span>
-    </button>
     <button id="headerLogoutBtn" onclick="openLogoutConfirmModal()" class="hidden text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition shrink-0" title="Log Out">
       <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
     </button>
   </div>
 </header>
 
-<div id="stageTicker" data-blueprint="ZONE 02 // TICKER BELT" class="build-stage crane-drop marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-1.5 sm:py-2 overflow-hidden flex items-center relative">
+<div id="stageTicker" class="marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-1.5 sm:py-2 overflow-hidden flex items-center relative">
   <span class="px-2.5 sm:px-3 py-0.5 ml-3 sm:ml-4 mr-2.5 sm:mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0 z-10 flex items-center gap-1.5">
     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Health Pulse
   </span>
   <div class="overflow-hidden flex-1">
     <div class="marquee-track text-[11px] sm:text-xs text-slate-300 font-medium">
       <div class="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8">
-        <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
-        <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
-        <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
-        <span><i class="fa-solid fa-sun text-orange-400 mr-1.5"></i>15 minutes of morning sunlight before 10 AM boosts natural Vitamin D &amp; sleep quality.</span>
+        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times in Clinic &amp; Meds AI → Schedule to receive automatic Sir/Mam voice &amp; desktop notifications!</span>
+        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Before visiting a clinic, generate your 2-Hour Live Doctor QR Pass so the doctor sees your vitals &amp; AI summary in 3 seconds.</span>
+        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Save up to 70% on monthly medicines—check active salt compositions &amp; Jan Aushadhi generic equivalents in Lab &amp; Meds AI.</span>
+        <span><i class="fa-solid fa-droplet text-sky-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
         <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
       </div>
       <div class="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8" aria-hidden="true">
-        <span><i class="fa-solid fa-droplet text-cyan-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
-        <span><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i>Follow the 20-20-20 rule: every 20 mins on screen, look 20 feet away for 20 seconds.</span>
-        <span><i class="fa-solid fa-person-walking text-amber-400 mr-1.5"></i>A 10-minute post-meal walk helps stabilize blood sugar and improves digestion.</span>
-        <span><i class="fa-solid fa-sun text-orange-400 mr-1.5"></i>15 minutes of morning sunlight before 10 AM boosts natural Vitamin D &amp; sleep quality.</span>
+        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times in Clinic &amp; Meds AI → Schedule to receive automatic Sir/Mam voice &amp; desktop notifications!</span>
+        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Before visiting a clinic, generate your 2-Hour Live Doctor QR Pass so the doctor sees your vitals &amp; AI summary in 3 seconds.</span>
+        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Save up to 70% on monthly medicines—check active salt compositions &amp; Jan Aushadhi generic equivalents in Lab &amp; Meds AI.</span>
+        <span><i class="fa-solid fa-droplet text-sky-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
         <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
       </div>
     </div>
@@ -151,8 +97,8 @@
 </div>
 
 <main class="max-w-7xl mx-auto w-full p-3.5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-<!-- Box 1: AI Assistant -->
-<div id="stageBox1" data-blueprint="MODULE 01 // AI ASSISTANT" class="build-stage carry-left glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[480px] lg:h-[660px]">
+<!-- MODULE 1: AI ASSISTANT + QUICK SYMPTOM CHIPS -->
+<div id="stageBox1" class="glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[480px] lg:h-[670px]">
   <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800 gap-2 flex-wrap">
     <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant <span id="chatMemberTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">Self</span></h3>
     <div class="flex items-center gap-1.5">
@@ -173,22 +119,30 @@
       </button>
     </div>
   </div>
-  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-3.5 sm:p-4 rounded-2xl text-sm space-y-3 my-3 sm:my-4 flex flex-col">
+  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-3.5 sm:p-4 rounded-2xl text-sm space-y-3 my-2.5 sm:my-3 flex flex-col">
     <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
-      <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada.</span>
+      <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada. Your symptom summary auto-syncs to your Doctor Visit QR Pass!</span>
       <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
     </div>
   </div>
+  <!-- Quick Symptom Chips -->
+  <div class="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar">
+    <button type="button" onclick="quickSymptomPrompt('I have mild fever and body ache since yesterday. What should I do?')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-semibold text-slate-300 shrink-0 transition">🌡️ Fever &amp; Ache</button>
+    <button type="button" onclick="quickSymptomPrompt('I am having acidity and stomach bloating after meals.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-semibold text-slate-300 shrink-0 transition">🔥 Acidity</button>
+    <button type="button" onclick="quickSymptomPrompt('I have a throbbing headache and eye strain.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-semibold text-slate-300 shrink-0 transition">🤕 Headache</button>
+    <button type="button" onclick="quickSymptomPrompt('I have dry cough and sore throat.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-semibold text-slate-300 shrink-0 transition">😷 Cough &amp; Throat</button>
+    <button type="button" onclick="quickSymptomPrompt('Itchy red rash on skin since 2 days.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-semibold text-slate-300 shrink-0 transition">🩹 Skin Rash</button>
+  </div>
   <div class="flex gap-2 sm:gap-3">
     <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-3.5 sm:px-4 py-3 rounded-xl text-base sm:text-sm focus:outline-none focus:border-emerald-500">
-    <button id="weldBtn1" onclick="sendChat()" class="weld-target px-5 sm:px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold transition shrink-0">
+    <button onclick="sendChat()" class="px-5 sm:px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold transition shrink-0">
       <i class="fa-solid fa-paper-plane"></i>
     </button>
   </div>
 </div>
 
-<!-- Box 2: Specialist & Nearby Care Finder -->
-<div id="stageBox2" data-blueprint="MODULE 02 // SPECIALIST & CARE FINDER" class="build-stage carry-right mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[520px] lg:h-[660px] relative">
+<!-- MODULE 2: SPECIALIST FINDER -->
+<div id="stageBox2" class="mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[520px] lg:h-[670px] relative">
   <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
     <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span></h3>
     <button id="savedTabBtn" onclick="toggleSavedView()" class="text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition">
@@ -213,8 +167,8 @@
     <button onclick="startFindDoctorWizard()" class="text-[10px] underline text-emerald-300 shrink-0">Change</button>
   </div>
   <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 sm:mb-3">
-    <button onclick="openNearbyCare('24/7 Pharmacy')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-cyan-400 text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
-      <i class="fa-solid fa-pills"></i> 24/7 Pharmacy
+    <button onclick="openNearbyCare('Jan Aushadhi Kendra & 24/7 Pharmacy')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-cyan-400 text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
+      <i class="fa-solid fa-pills"></i> Jan Aushadhi
     </button>
     <button onclick="openNearbyCare('Blood Test Diagnostic Lab')" class="py-2 sm:py-1.5 px-1.5 sm:px-2 rounded-xl ibox hover:border-emerald-400 text-[10px] sm:text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
       <i class="fa-solid fa-vial"></i> Blood Labs
@@ -223,17 +177,17 @@
       <i class="fa-solid fa-truck-medical"></i> Emergency
     </button>
   </div>
-  <button id="weldBtn2" onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="weld-target w-full py-3 sm:py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-2.5 sm:mb-3">Find Doctor</button>
+  <button onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="w-full py-3 sm:py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-2.5 sm:mb-3">Find Doctor</button>
   <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2 pr-1">
     <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
   </div>
   <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:220,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
 </div>
 
-<!-- Box 3: BMI, Water & AI Diet Planner -->
-<div id="stageBox3" data-blueprint="MODULE 03 // VITALS & DIET ENGINE" class="build-stage carry-up mobile-module-hidden glass p-4 sm:p-6 flex flex-col min-h-[540px] lg:h-[580px] justify-between">
-  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
-    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> BMI, Water &amp; AI Diet</h3>
+<!-- MODULE 3: BMI, HYDRATION, BP/SUGAR VITALS LOG & AI DIET -->
+<div id="stageBox3" class="mobile-module-hidden glass p-4 sm:p-6 flex flex-col min-h-[580px] lg:h-[650px] justify-between">
+  <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> Vitals, Hydration &amp; Diet</h3>
     <div class="flex items-center gap-1.5 sm:gap-2">
       <button onclick="openProfileModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Member Profile">
         <i class="fa-solid fa-user-pen mr-1"></i><span id="profileBtnLabel">Profile</span>
@@ -242,36 +196,36 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-2 gap-2.5 sm:gap-3 my-2">
+  <div class="grid grid-cols-2 gap-2.5 my-1.5">
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Height (cm)</label>
-      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
+      <label class="text-[11px] font-bold text-slate-400">Height (cm)</label>
+      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
     </div>
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Weight (kg)</label>
-      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
+      <label class="text-[11px] font-bold text-slate-400">Weight (kg)</label>
+      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
     </div>
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Age &amp; Gender</label>
-      <div class="flex gap-1.5 mt-1">
-        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2.5 rounded-xl text-base sm:text-sm">
-        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2.5 rounded-xl text-base sm:text-sm">
+      <label class="text-[11px] font-bold text-slate-400">Age &amp; Gender</label>
+      <div class="flex gap-1.5 mt-0.5">
+        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2 rounded-xl text-sm">
+        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2 rounded-xl text-sm">
           <option value="Male">M</option>
           <option value="Female">F</option>
         </select>
       </div>
     </div>
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Activity Level</label>
-      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
+      <label class="text-[11px] font-bold text-slate-400">Activity Level</label>
+      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
         <option value="1.2">Sedentary (Desk)</option>
         <option value="1.55" selected>Moderate (Walk/Gym)</option>
         <option value="1.725">Active (Sports/Heavy)</option>
       </select>
     </div>
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Diet Type</label>
-      <select id="dietType" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
+      <label class="text-[11px] font-bold text-slate-400">Diet Type</label>
+      <select id="dietType" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
         <option value="Vegetarian">Vegetarian</option>
         <option value="Non-Vegetarian">Non-Vegetarian</option>
         <option value="Eggetarian">Eggetarian</option>
@@ -279,8 +233,8 @@
       </select>
     </div>
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Health Goal</label>
-      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2.5 rounded-xl text-base sm:text-sm mt-1">
+      <label class="text-[11px] font-bold text-slate-400">Health Goal</label>
+      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
         <option value="Maintain">Maintain Fitness</option>
         <option value="Weight Loss">Weight Loss</option>
         <option value="Muscle Gain">Muscle Gain</option>
@@ -288,62 +242,138 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-3 gap-2 sm:gap-2.5 my-1">
-    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
-      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Water</p>
-      <p id="waterTargetOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- L</p>
-      <p id="waterGlassesOut" class="text-[9px] sm:text-[10px] text-slate-400">Enter weight</p>
+  <!-- Daily BP / Sugar / Pulse Quick Logger -->
+  <div class="ibox p-2.5 rounded-xl border-slate-700/80 space-y-1.5">
+    <div class="flex items-center justify-between">
+      <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1"><i class="fa-solid fa-heart-circle-check"></i> Daily Vitals Log (Syncs to QR Pass)</span>
+      <span id="vitalsStatusPill" class="text-[10px] font-bold text-slate-400">Not logged today</span>
     </div>
-    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
-      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meals</p>
-      <p id="mealFreqOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- Meals</p>
-      <p id="mealGapOut" class="text-[9px] sm:text-[10px] text-slate-400">Select goal</p>
-    </div>
-    <div class="ibox p-2.5 sm:p-3 rounded-xl text-center">
-      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Target</p>
-      <p id="calTargetOut" class="text-sm sm:text-base font-extrabold text-slate-100 mt-0.5">-- kcal</p>
-      <p id="bmiResult" class="text-[9px] sm:text-[10px] text-slate-400">BMI: --</p>
+    <div class="grid grid-cols-4 gap-1.5">
+      <input id="logBpInput" type="text" placeholder="BP 120/80" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-rose-400">
+      <input id="logSugarInput" type="number" placeholder="Sugar mg/dL" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-amber-400">
+      <input id="logPulseInput" type="number" placeholder="Pulse bpm" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-cyan-400">
+      <button type="button" onclick="saveDailyVitals()" class="py-1.5 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-extrabold text-[11px] transition">Save</button>
     </div>
   </div>
 
-  <button id="weldBtn3" onclick="generateDietPlan()" class="weld-target w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2 mt-2">
+  <!-- Interactive Water Counter + Targets -->
+  <div class="grid grid-cols-3 gap-2 my-1">
+    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-between">
+      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Water</p>
+      <p id="waterTargetOut" class="text-sm font-extrabold text-slate-100">-- L</p>
+      <div class="flex items-center justify-center gap-1 mt-0.5">
+        <button type="button" onclick="adjustWaterGlasses(-1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">-</button>
+        <span id="waterGlassProgress" class="text-[10px] font-extrabold text-cyan-300">0/8</span>
+        <button type="button" onclick="adjustWaterGlasses(1)" class="w-5 h-5 rounded bg-cyan-500/25 hover:bg-cyan-500/40 text-xs font-bold text-cyan-300">+</button>
+      </div>
+    </div>
+    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-center">
+      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meals</p>
+      <p id="mealFreqOut" class="text-sm font-extrabold text-slate-100 mt-0.5">-- Meals</p>
+      <p id="mealGapOut" class="text-[9px] text-slate-400">Select goal</p>
+    </div>
+    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-center">
+      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Target</p>
+      <p id="calTargetOut" class="text-sm font-extrabold text-slate-100 mt-0.5">-- kcal</p>
+      <p id="bmiResult" class="text-[9px] text-slate-400">BMI: --</p>
+    </div>
+  </div>
+
+  <button onclick="generateDietPlan()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
     <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Diet &amp; Schedule
   </button>
 </div>
 
-<!-- Box 4: AI Lab Report Explainer & Drug Interaction Checker -->
-<div id="stageBox4" data-blueprint="MODULE 04 // LAB & DRUG AI" class="build-stage carry-up mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[520px] lg:h-[580px] justify-between">
-  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800">
-    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Lab &amp; Meds AI</h3>
+<!-- MODULE 4: CLINIC & MEDS AI + MEDICINE REMINDER NOTIFICATIONS -->
+<div id="stageBox4" class="mobile-module-hidden glass p-4 sm:p-6 flex flex-col h-[calc(100dvh-215px)] min-h-[540px] lg:h-[650px] justify-between">
+  <div class="flex justify-between items-center border-b pb-3 sm:pb-4 border-slate-800 gap-2 flex-wrap">
+    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Clinic &amp; Meds AI</h3>
     <div class="flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-      <button id="tabLabBtn" onclick="switchAnalyzerTab('lab')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition">Lab Report</button>
-      <button id="tabDrugBtn" onclick="switchAnalyzerTab('drug')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Drug Check</button>
+      <button id="tabLabBtn" onclick="switchAnalyzerTab('lab')" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[10px] sm:text-[11px] font-extrabold transition">Lab/Rx</button>
+      <button id="tabRxBtn" onclick="switchAnalyzerTab('rx')" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white text-[10px] sm:text-[11px] font-extrabold transition">Schedule</button>
+      <button id="tabDrugBtn" onclick="switchAnalyzerTab('drug')" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white text-[10px] sm:text-[11px] font-extrabold transition">Interactions</button>
+      <button id="tabGenericBtn" onclick="switchAnalyzerTab('generic')" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white text-[10px] sm:text-[11px] font-extrabold transition">Salt Saver</button>
     </div>
   </div>
 
-  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-2.5 sm:my-3 gap-2.5 sm:gap-3">
+  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-2.5 sm:my-3 gap-2">
     <div>
-      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Paste Blood Test / Prescription Values</label>
-      <textarea id="labInputText" rows="3" placeholder="Example: Hemoglobin 10.8 g/dL, WBC 12,400, Vitamin D 16 ng/mL, HbA1c 6.3%..." class="ibox w-full p-3 rounded-xl text-base sm:text-xs mt-1.5 resize-none focus:outline-none focus:border-cyan-400"></textarea>
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <label class="text-[11px] sm:text-xs font-bold text-slate-400">Paste Report / Prescription or Snap Photo</label>
+        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 hover:bg-cyan-500/25 text-[10px] font-extrabold flex items-center gap-1 transition">
+          <i class="fa-solid fa-camera"></i> Scan Photo
+          <input id="reportPhotoInput" type="file" accept="image/*" capture="environment" onchange="scanReportPhoto(event)" class="hidden">
+        </label>
+      </div>
+      <textarea id="labInputText" rows="2" placeholder="Paste blood test (e.g., Hb 10.8, HbA1c 6.4%) or prescription text..." class="ibox w-full p-2.5 rounded-xl text-base sm:text-xs resize-none focus:outline-none focus:border-cyan-400"></textarea>
     </div>
-    <div id="labResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
-      <p class="text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Paste any lab report values above to get a simple breakdown of normal vs. out-of-range markers and questions to ask your doctor.</p>
+    <div id="labResultBox" class="flex-1 overflow-y-auto ibox p-3 rounded-2xl text-xs text-slate-300 leading-relaxed">
+      <p class="text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Snap a photo or paste any blood test / doctor prescription above to decode abnormal markers, active salts, and exact daily timings in plain English or Hindi.</p>
     </div>
-    <button onclick="analyzeLabReport()" class="w-full py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-file-waveform"></i> Explain Lab Report
+    <button onclick="analyzeLabReport()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-file-waveform"></i> Explain Report / Prescription
     </button>
   </div>
 
-  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-2.5 sm:my-3 gap-2.5 sm:gap-3">
+  <!-- SCHEDULE TAB WITH EXACT ALARM TIME & SIR/MAM NOTIFICATIONS -->
+  <div id="rxTabPanel" class="hidden flex-1 flex-col justify-between my-2.5 sm:my-3 gap-2">
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-[11px] sm:text-xs font-bold text-slate-400">Add Medicine &amp; Exact Reminder Time</label>
+        <button id="medNotifPermBtn" type="button" onclick="requestMedNotificationPermission(true)" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable Browser & Desktop Alerts">
+          <i class="fa-solid fa-bell"></i> <span id="medNotifPermLabel">Enable Alerts</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+        <input id="rxMedNameInput" type="text" placeholder="e.g., Metformin 500mg" class="ibox flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-400">
+        <select id="rxTimingSelect" class="ibox px-2 py-2 rounded-xl text-[11px] font-bold text-emerald-300">
+          <option value="Morning (After Food)">Morning (After Food)</option>
+          <option value="Morning (Empty Stomach)">Morning (Empty Stomach)</option>
+          <option value="Morning + Night (After Food)">1-0-1 (After Food)</option>
+          <option value="Morning + Afternoon + Night">1-1-1 (Thrice Daily)</option>
+          <option value="Night (Before Sleep)">Night (Before Sleep)</option>
+          <option value="SOS (As Needed)">SOS (As Needed)</option>
+        </select>
+        <input id="rxTimeInput" type="time" value="09:00" title="Reminder Alarm Time" class="ibox px-2 py-2 rounded-xl text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+        <button onclick="addActiveMedication()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+    </div>
+    <div id="rxScheduleList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="testMedicineNotification()" class="py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+        <i class="fa-solid fa-bell-concierge"></i> Test Sir/Mam Alert
+      </button>
+      <button onclick="openMedicalIdCard()" class="py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+        <i class="fa-solid fa-qrcode"></i> Doctor QR Pass
+      </button>
+    </div>
+  </div>
+
+  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-2.5 sm:my-3 gap-2.5">
     <div>
       <label class="text-[11px] sm:text-xs font-bold text-slate-400">Enter 2 or More Medicines (comma separated)</label>
-      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-3 rounded-xl text-base sm:text-xs mt-1.5 focus:outline-none focus:border-amber-400">
+      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-2.5 rounded-xl text-base sm:text-xs mt-1 focus:outline-none focus:border-amber-400">
     </div>
     <div id="drugResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
       <p class="text-slate-400"><i class="fa-solid fa-capsules text-amber-400 mr-1.5"></i>Check potential interactions, whether to take before or after meals, and key side-effect warnings.</p>
     </div>
-    <button onclick="checkDrugInteractions()" class="w-full py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+    <button onclick="checkDrugInteractions()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
       <i class="fa-solid fa-shield-virus"></i> Check Interactions &amp; Timing
+    </button>
+  </div>
+
+  <div id="genericTabPanel" class="hidden flex-1 flex-col justify-between my-2.5 sm:my-3 gap-2.5">
+    <div>
+      <label class="text-[11px] sm:text-xs font-bold text-slate-400">Enter Branded Medicine Name (India)</label>
+      <input id="genericInputText" type="text" placeholder="e.g., Augmentin 625, Telma 40, Pan-D, Dolo 650" onkeydown="if(event.key==='Enter')findGenericSalt()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-base sm:text-xs mt-1 focus:outline-none focus:border-emerald-400">
+    </div>
+    <div id="genericResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
+      <p class="text-slate-400"><i class="fa-solid fa-indian-rupee-sign text-emerald-400 mr-1.5"></i>Find the exact active salt composition, Jan Aushadhi generic equivalent, and estimated monthly savings before buying at a pharmacy.</p>
+    </div>
+    <button onclick="findGenericSalt()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+      <i class="fa-solid fa-tags"></i> Find Salt &amp; Generic Savings
     </button>
   </div>
 </div>
@@ -358,21 +388,67 @@
     <i class="fa-solid fa-stethoscope text-base"></i>
     <span class="text-[10px] font-bold mt-0.5">Doctors</span>
   </button>
-  <button onclick="switchMobileModule('stageBox3', 'BMI & AI Diet Planner', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+  <button onclick="switchMobileModule('stageBox3', 'Vitals, Hydration & Diet', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
     <i class="fa-solid fa-utensils text-base"></i>
     <span class="text-[10px] font-bold mt-0.5">Diet/BMI</span>
   </button>
-  <button onclick="switchMobileModule('stageBox4', 'Lab & Medicine Analyzer', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+  <button onclick="switchMobileModule('stageBox4', 'Clinic, Rx & Generic AI', this)" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
     <i class="fa-solid fa-microscope text-base"></i>
-    <span class="text-[10px] font-bold mt-0.5">Lab/Meds</span>
+    <span class="text-[10px] font-bold mt-0.5">Lab/Rx</span>
   </button>
   <button onclick="openMedicalIdCard()" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-cyan-400 hover:text-cyan-300 transition">
     <i class="fa-solid fa-qrcode text-base"></i>
-    <span class="text-[10px] font-bold mt-0.5">SOS ID</span>
+    <span class="text-[10px] font-bold mt-0.5">QR Pass</span>
   </button>
 </nav>
 
-<!-- Step-by-Step Find Doctor Modal (City -> Strict City-Only Local Address Check -> Range <= 5 km -> Facility Type) -->
+<!-- MEDICINE TIME NOTIFICATION MODAL ("It's medicine time Sir/Mam!") -->
+<div id="medicineReminderModal" class="modal fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4">
+  <div class="glass w-full max-w-sm p-6 space-y-4 border-2 border-amber-400/70 shadow-2xl text-center">
+    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-2xl mx-auto animate-bounce">
+      <i class="fa-solid fa-pills"></i>
+    </div>
+    <div class="space-y-1.5">
+      <span id="medAlertMemberBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300">Self</span>
+      <h3 class="font-extrabold text-xl text-white">It's Medicine Time, Sir/Mam!</h3>
+      <p id="medAlertDetailText" class="text-sm font-bold text-emerald-400">Time to take your medicine.</p>
+      <p id="medAlertSubText" class="text-xs text-slate-400">Scheduled dose reminder</p>
+    </div>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="snoozeMedicineAlert()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+        <i class="fa-regular fa-clock mr-1"></i> Snooze 5m
+      </button>
+      <button type="button" onclick="acknowledgeMedicineAlert()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition">
+        <i class="fa-solid fa-check mr-1"></i> Mark Taken
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- OTHER MODALS -->
+<div id="sosEmergencyModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+  <div class="glass w-full max-w-sm p-5 sm:p-6 space-y-4 border border-rose-500/50 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
+      <h3 class="font-extrabold text-base text-rose-400 flex items-center gap-2"><i class="fa-solid fa-truck-medical animate-pulse"></i> Emergency SOS (India)</h3>
+      <button onclick="toggleModal('sosEmergencyModal')" class="text-slate-400 hover:text-white p-1">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">
+      <a href="tel:112" class="py-3.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-center text-sm shadow-lg shadow-rose-600/30 flex flex-col items-center gap-1">
+        <span class="text-lg">112</span>
+        <span class="text-[10px] uppercase tracking-wider">National SOS</span>
+      </a>
+      <a href="tel:108" class="py-3.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-center text-sm shadow-lg shadow-amber-500/30 flex flex-col items-center gap-1">
+        <span class="text-lg">108</span>
+        <span class="text-[10px] uppercase tracking-wider">Ambulance</span>
+      </a>
+    </div>
+    <div id="sosPatientSnapshot" class="ibox p-3.5 rounded-xl text-xs space-y-1.5 border-rose-500/30"></div>
+    <button onclick="toggleModal('sosEmergencyModal');openMedicalIdCard()" class="w-full py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-extrabold text-xs flex items-center justify-center gap-1.5">
+      <i class="fa-solid fa-qrcode"></i> Open Full-Screen Medical ID QR
+    </button>
+  </div>
+</div>
+
 <div id="findDoctorWizardModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
   <div class="glass w-full max-w-md p-5 sm:p-6 space-y-4 border border-emerald-500/40 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -459,7 +535,6 @@
   </div>
 </div>
 
-<!-- Previous Chats History Modal -->
 <div id="chatHistoryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
   <div class="glass w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col border border-cyan-500/40 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
@@ -546,7 +621,7 @@
       <h3 class="font-extrabold text-sm sm:text-base text-purple-300 flex items-center gap-2"><i class="fa-solid fa-people-roof"></i> Add Family Member</h3>
       <button onclick="toggleModal('addMemberModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
-    <p class="text-[11px] text-slate-400">Create a dedicated health profile, chat history, saved doctors list, and offline Emergency Medical ID for a family member.</p>
+    <p class="text-[11px] text-slate-400">Create a dedicated health profile, chat history, medication schedule, saved doctors list, and Doctor Visit QR Pass for a family member.</p>
     <div class="space-y-2.5">
       <div>
         <label class="text-[11px] font-bold text-slate-400">Relation</label>
@@ -628,7 +703,7 @@
     <div class="flex gap-2 pt-1">
       <button onclick="saveProfile()" class="flex-1 py-3 bg-emerald-500 text-slate-950 font-extrabold rounded-xl text-xs">Save &amp; Continue</button>
       <button onclick="openMedicalIdCard()" class="px-4 py-3 ibox border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 font-extrabold rounded-xl text-xs flex items-center gap-1.5">
-        <i class="fa-solid fa-qrcode"></i> Medical ID &amp; QR
+        <i class="fa-solid fa-qrcode"></i> Doctor QR Pass
       </button>
       <button id="deleteMemberBtn" onclick="deleteActiveFamilyMember()" class="hidden px-3 py-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-extrabold text-xs" title="Remove Family Member">
         <i class="fa-solid fa-trash"></i>
@@ -638,15 +713,18 @@
 </div>
 
 <div id="medicalIdModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-md p-5 sm:p-6 space-y-4 border-cyan-500/40">
+  <div class="glass w-full max-w-md p-5 sm:p-6 space-y-3.5 border-cyan-500/40 max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-sm sm:text-base text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Offline Emergency Medical ID</h3>
+      <div>
+        <h3 class="font-extrabold text-sm sm:text-base text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Doctor Visit Pass &amp; Medical ID</h3>
+        <p id="livePassStatusBadge" class="text-[10px] text-emerald-400 font-bold mt-0.5">● Offline Emergency Mode Ready</p>
+      </div>
       <button onclick="toggleModal('medicalIdModal')" class="text-slate-400 hover:text-white p-1">✕</button>
     </div>
-    <div id="printableIdCard" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-4">
+    <div id="printableIdCard" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-3.5">
       <div class="flex justify-between items-start border-b border-slate-800 pb-3">
         <div>
-          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">Emergency Medical ID • <span id="cardRelationTag">Self</span></span>
+          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">MyDoctorG Pass • <span id="cardRelationTag">Self</span></span>
           <h4 id="cardName" class="text-base sm:text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
           <p id="cardMeta" class="text-xs text-slate-400">Age: -- • City: --</p>
         </div>
@@ -656,22 +734,34 @@
         </div>
       </div>
       <div class="flex items-center justify-between gap-4">
-        <div class="space-y-2 text-xs flex-1">
+        <div class="space-y-2 text-xs flex-1 min-w-0">
           <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase block">Allergies / Conditions</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Allergies / Conditions &amp; Vitals</span>
             <p id="cardHistory" class="text-slate-200 font-semibold">None listed</p>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Active Medications</span>
+            <p id="cardMeds" class="text-cyan-300 font-semibold truncate">None listed</p>
           </div>
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Emergency ICE Contact</span>
             <p id="cardEmergency" class="text-emerald-400 font-bold">Not set</p>
           </div>
         </div>
-        <div class="bg-white p-2 rounded-xl shrink-0" id="medicalQrBox" title="Scan for offline emergency info"></div>
+        <div class="bg-white p-2 rounded-xl shrink-0" id="medicalQrBox" title="Doctor scans this QR code"></div>
+      </div>
+      <div class="pt-2 border-t border-slate-800/80">
+        <span class="text-[10px] font-bold text-cyan-400 uppercase block">Latest AI Pre-Visit Summary</span>
+        <p id="cardAiSummary" class="text-[11px] text-slate-300 line-clamp-3 mt-0.5">No recent symptom chat logged.</p>
       </div>
     </div>
-    <div class="flex gap-2">
-      <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs"><i class="fa-solid fa-print mr-1"></i> Print / Save PDF</button>
-      <button onclick="toggleModal('medicalIdModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Close</button>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="genLivePassBtn" onclick="generateLiveSupabaseDoctorPass()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20">
+        <i class="fa-solid fa-bolt"></i> Generate 2-Hr Live Link
+      </button>
+      <button onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-extrabold text-xs flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-print"></i> Print / Save PDF
+      </button>
     </div>
   </div>
 </div>
@@ -687,10 +777,13 @@ let history=[], currentSessionId=null, currentDocs=[], showingSaved=false, autoS
 let familyVault = { activeId: 'self', members: {} };
 let searchFilters = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
 let wizardState = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
+let targetWaterGlasses = 8;
+let activeMedAlert = null;
+let medReminderInterval = null;
 
 const DEFAULT_WELCOME_HTML = `
   <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
-    <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada.</span>
+    <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada. Your symptom summary auto-syncs to your Doctor Visit QR Pass!</span>
     <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
   </div>`;
 
@@ -708,7 +801,12 @@ function loadFamilyVault() {
     const saved = JSON.parse(localStorage.getItem('mydoctorg_family_vault') || 'null');
     if (saved && saved.members && saved.members.self) {
       familyVault = saved;
-      Object.values(familyVault.members).forEach(m => { if (!Array.isArray(m.chatSessions)) m.chatSessions = []; });
+      Object.values(familyVault.members).forEach(m => {
+        if (!Array.isArray(m.chatSessions)) m.chatSessions = [];
+        if (!Array.isArray(m.medications)) m.medications = [];
+        if (!m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
+        if (typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
+      });
       return;
     }
   } catch (e) {}
@@ -724,6 +822,9 @@ function loadFamilyVault() {
         relation: 'Self',
         profile: legacyProfile,
         savedDocs: legacyDocs,
+        medications: [],
+        vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
+        waterGlasses: 0,
         chatSessions: []
       }
     }
@@ -743,7 +844,262 @@ function saveFamilyVault() {
 function getActiveMember() {
   const m = familyVault.members[familyVault.activeId] || familyVault.members.self;
   if (m && !Array.isArray(m.chatSessions)) m.chatSessions = [];
+  if (m && !Array.isArray(m.medications)) m.medications = [];
+  if (m && !m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
+  if (m && typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
   return m;
+}
+
+// ==========================================
+// MEDICINE REMINDER & NOTIFICATION SYSTEM
+// ==========================================
+function formatTime12h(time24) {
+  if (!time24 || !time24.includes(':')) return '';
+  const [hStr, mStr] = time24.split(':');
+  let h = parseInt(hStr, 10);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${mStr} ${ampm}`;
+}
+
+function updateNotifPermissionBadge() {
+  const lbl = document.getElementById('medNotifPermLabel');
+  const btn = document.getElementById('medNotifPermBtn');
+  if (!lbl || !btn) return;
+  if (!('Notification' in window)) {
+    lbl.innerText = 'In-App Alerts On';
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    lbl.innerText = 'Alerts Active';
+    btn.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold flex items-center gap-1 transition';
+  } else if (Notification.permission === 'denied') {
+    lbl.innerText = 'Browser Blocked';
+  } else {
+    lbl.innerText = 'Enable Alerts';
+  }
+}
+
+async function requestMedNotificationPermission(showFeedback = false) {
+  if (!('Notification' in window)) {
+    if (showFeedback) triggerMedicineNotification({ id: 'test', name: 'Sample Vitamin', timing: 'Morning (After Food)', alarmTime: 'Now' }, 'Self');
+    return;
+  }
+  if (Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch (e) {}
+  }
+  updateNotifPermissionBadge();
+  if (showFeedback && Notification.permission === 'granted') {
+    new Notification('MyDoctorG Reminders Ready', {
+      body: 'You will be notified when it is medicine time Sir/Mam!'
+    });
+  }
+}
+
+function playReminderChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+    });
+  } catch (e) {}
+}
+
+function triggerMedicineNotification(med, memberLabel = 'Self', memberId = null) {
+  activeMedAlert = { medId: med.id, memberId: memberId || familyVault.activeId, med };
+  const titleText = `It's medicine time Sir/Mam!`;
+  const bodyText = `Time to take ${med.name} (${med.timing})${memberLabel !== 'Self' ? ` for ${memberLabel}` : ''}.`;
+
+  // 1. Native Desktop / Browser Push Notification
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(titleText, {
+        body: bodyText,
+        requireInteraction: true
+      });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch (e) {}
+  }
+
+  // 2. Chime + Voice Announcement ("It's medicine time sir/mam")
+  playReminderChime();
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`It's medicine time Sir or Mam. Please take ${med.name}.`);
+      utter.lang = 'en-IN';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  // 3. In-App High-Visibility Modal
+  const badgeEl = document.getElementById('medAlertMemberBadge');
+  const detailEl = document.getElementById('medAlertDetailText');
+  const subEl = document.getElementById('medAlertSubText');
+  if (badgeEl) badgeEl.innerText = memberLabel;
+  if (detailEl) detailEl.innerText = `Take ${med.name}`;
+  if (subEl) subEl.innerText = `${med.timing}${med.alarmTime ? ' • Scheduled at ' + formatTime12h(med.alarmTime) : ''}`;
+  document.getElementById('medicineReminderModal').classList.add('show');
+}
+
+function acknowledgeMedicineAlert() {
+  if (activeMedAlert && activeMedAlert.medId !== 'test') {
+    const member = familyVault.members[activeMedAlert.memberId] || getActiveMember();
+    const med = (member.medications || []).find(m => m.id === activeMedAlert.medId);
+    if (med) {
+      med.takenToday = true;
+      saveFamilyVault();
+      renderRxScheduleList();
+    }
+  }
+  activeMedAlert = null;
+  document.getElementById('medicineReminderModal').classList.remove('show');
+}
+
+function snoozeMedicineAlert() {
+  if (activeMedAlert && activeMedAlert.medId !== 'test') {
+    const member = familyVault.members[activeMedAlert.memberId] || getActiveMember();
+    const med = (member.medications || []).find(m => m.id === activeMedAlert.medId);
+    if (med) {
+      const snoozeDate = new Date(Date.now() + 5 * 60000);
+      const hh = String(snoozeDate.getHours()).padStart(2, '0');
+      const mm = String(snoozeDate.getMinutes()).padStart(2, '0');
+      med.alarmTime = `${hh}:${mm}`;
+      med.lastNotifiedDate = '';
+      saveFamilyVault();
+      renderRxScheduleList();
+    }
+  }
+  activeMedAlert = null;
+  document.getElementById('medicineReminderModal').classList.remove('show');
+}
+
+function testMedicineNotification() {
+  requestMedNotificationPermission(false);
+  const member = getActiveMember();
+  const sampleMed = (member.medications || [])[0] || {
+    id: 'test',
+    name: 'Morning Dose',
+    timing: 'After Food',
+    alarmTime: ''
+  };
+  const label = member.id === 'self' ? 'Self' : `${member.relation}${member.profile?.name ? ' (' + member.profile.name + ')' : ''}`;
+  triggerMedicineNotification(sampleMed, label, member.id);
+}
+
+function checkMedicineAlarms() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const currentHHMM = `${hh}:${mm}`;
+  const todayKey = now.toDateString();
+
+  Object.values(familyVault.members || {}).forEach(member => {
+    let changed = false;
+    (member.medications || []).forEach(med => {
+      // Reset daily taken status automatically on a new day
+      if (med.lastResetDate && med.lastResetDate !== todayKey) {
+        med.takenToday = false;
+        med.lastResetDate = todayKey;
+        changed = true;
+      } else if (!med.lastResetDate) {
+        med.lastResetDate = todayKey;
+        changed = true;
+      }
+
+      if (med.alarmTime === currentHHMM && !med.takenToday && med.lastNotifiedDate !== `${todayKey}_${currentHHMM}`) {
+        med.lastNotifiedDate = `${todayKey}_${currentHHMM}`;
+        changed = true;
+        const label = member.id === 'self' ? 'Self' : `${member.relation}${member.profile?.name ? ' (' + member.profile.name + ')' : ''}`;
+        triggerMedicineNotification(med, label, member.id);
+      }
+    });
+    if (changed) saveFamilyVault();
+  });
+}
+
+function startMedicineReminderWatcher() {
+  if (medReminderInterval) clearInterval(medReminderInterval);
+  checkMedicineAlarms();
+  medReminderInterval = setInterval(checkMedicineAlarms, 5000);
+}
+
+// ==========================================
+// DAILY VITALS & WATER COUNTER
+// ==========================================
+function saveDailyVitals() {
+  const member = getActiveMember();
+  const bp = (document.getElementById('logBpInput')?.value || '').trim();
+  const sugar = (document.getElementById('logSugarInput')?.value || '').trim();
+  const pulse = (document.getElementById('logPulseInput')?.value || '').trim();
+  if (!bp && !sugar && !pulse) return;
+  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  member.vitalsLog = { bp, sugar, pulse, updatedAt: timeStr };
+  saveFamilyVault();
+  renderVitalsLogUI();
+}
+
+function renderVitalsLogUI() {
+  const v = getActiveMember().vitalsLog || {};
+  const bpEl = document.getElementById('logBpInput');
+  const sugarEl = document.getElementById('logSugarInput');
+  const pulseEl = document.getElementById('logPulseInput');
+  const pill = document.getElementById('vitalsStatusPill');
+  if (bpEl) bpEl.value = v.bp || '';
+  if (sugarEl) sugarEl.value = v.sugar || '';
+  if (pulseEl) pulseEl.value = v.pulse || '';
+  if (pill) {
+    if (v.bp || v.sugar || v.pulse) {
+      const parts = [v.bp ? `BP ${v.bp}` : '', v.sugar ? `Sugar ${v.sugar}` : '', v.pulse ? `${v.pulse} bpm` : ''].filter(Boolean);
+      pill.innerText = `✓ ${parts.join(' • ')} (${v.updatedAt})`;
+      pill.className = 'text-[10px] font-bold text-emerald-400';
+    } else {
+      pill.innerText = 'Not logged today';
+      pill.className = 'text-[10px] font-bold text-slate-400';
+    }
+  }
+}
+
+function adjustWaterGlasses(delta) {
+  const member = getActiveMember();
+  member.waterGlasses = Math.max(0, Math.min(25, (member.waterGlasses || 0) + delta));
+  saveFamilyVault();
+  updateWaterCounterUI();
+}
+
+function updateWaterCounterUI() {
+  const member = getActiveMember();
+  const el = document.getElementById('waterGlassProgress');
+  if (el) el.innerText = `${member.waterGlasses || 0}/${targetWaterGlasses}`;
+}
+
+function quickSymptomPrompt(text) {
+  const inp = document.getElementById('chatInput');
+  if (!inp) return;
+  inp.value = text;
+  sendChat();
+}
+
+function getLatestClinicalSummaryForMember(member) {
+  const sessions = member.chatSessions || [];
+  if (!sessions.length) return 'Routine checkup / No recent symptom chat logged.';
+  const msgs = sessions[0].messages || [];
+  const lastUser = [...msgs].reverse().find(m => m.role === 'user')?.content || '';
+  const lastAi = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
+  if (!lastUser && !lastAi) return 'Routine checkup.';
+  const combined = `Patient reported: "${lastUser}". AI guidance: ${lastAi}`;
+  return combined.length > 260 ? combined.slice(0, 260) + '...' : combined;
 }
 
 function updateChatHistoryCount() {
@@ -760,12 +1116,7 @@ function saveCurrentChatSession() {
   const nowStr = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   const idx = member.chatSessions.findIndex(s => s.id === currentSessionId);
-  const sessionObj = {
-    id: currentSessionId,
-    title,
-    updatedAt: nowStr,
-    messages: [...history]
-  };
+  const sessionObj = { id: currentSessionId, title, updatedAt: nowStr, messages: [...history] };
   if (idx > -1) member.chatSessions[idx] = sessionObj;
   else member.chatSessions.unshift(sessionObj);
 
@@ -795,8 +1146,7 @@ function startNewChat() {
 }
 
 function openChatHistoryModal() {
-  const member = getActiveMember();
-  const p = member.profile || {};
+  const member = getActiveMember(), p = member.profile || {};
   const badge = document.getElementById('historyModalMemberBadge');
   if (badge) badge.innerText = member.id === 'self' ? 'Self' : `${member.relation}${p.name ? ' • ' + p.name.split(/\s+/)[0] : ''}`;
   const searchEl = document.getElementById('chatHistorySearch');
@@ -900,6 +1250,10 @@ function applyActiveMemberToUI() {
 
   updateSavedCount();
   updateChatHistoryCount();
+  renderRxScheduleList();
+  renderVitalsLogUI();
+  updateWaterCounterUI();
+
   const latestSession = (member.chatSessions || [])[0];
   if (latestSession) {
     currentSessionId = latestSession.id;
@@ -961,6 +1315,9 @@ function createFamilyMember() {
       history: historyVal
     },
     savedDocs: [],
+    medications: [],
+    vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
+    waterGlasses: 0,
     chatSessions: []
   };
   familyVault.activeId = id;
@@ -1102,174 +1459,19 @@ async function syncSavedDoctorsFromCloud() {
   } catch (e) {}
 }
 
-let buildRaf=null, buildStart=0, buildDone=false, audioCtx=null;
-const WORKER_COUNT = 500, BUILD_DURATION = 3500, TRAIN_SPEED = 7.4;
-const wx = new Float32Array(WORKER_COUNT), wy = new Float32Array(WORKER_COUNT);
-const wtx = new Float32Array(WORKER_COUNT), wty = new Float32Array(WORKER_COUNT);
-const wexit = new Float32Array(WORKER_COUNT), wphase = new Float32Array(WORKER_COUNT), wrole = new Uint8Array(WORKER_COUNT);
-let sparks=[], paintStrokes=[], stageZones=[];
-
-function playTone(freq, dur, type='square', vol=0.015){
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
-    osc.type=type; osc.frequency.value=freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
-
-function createBlueprints(){
-  const layer=document.getElementById('blueprintLayer');
-  layer.innerHTML=''; stageZones=[];
-  document.querySelectorAll('.build-stage').forEach(el=>{
-    const r=el.getBoundingClientRect();
-    if(r.width === 0 || r.height === 0) return;
-    const box=document.createElement('div');
-    box.className='blueprint-box';
-    box.style.left=r.left+'px'; box.style.top=r.top+'px';
-    box.style.width=r.width+'px'; box.style.height=r.height+'px';
-    box.innerHTML=`<span class="blueprint-label">${el.dataset.blueprint||'BUILD ZONE'}</span>`;
-    layer.appendChild(box);
-    stageZones.push({ el, box, buildTriggerX: r.left + Math.min(80, r.width * 0.18), paintTriggerX: r.left + r.width * 0.65, built: false, painted: false });
-  });
-}
-
-function initWorkers(){
-  const W=window.innerWidth, H=window.innerHeight;
-  const targets=['stageHeader','stageBox1','stageBox2','stageBox3','stageBox4'].map(id=>document.getElementById(id)).filter(Boolean).map(el=>el.getBoundingClientRect()).filter(r=>r.width > 0 && r.height > 0);
-  sparks=[]; paintStrokes=[];
-  const roleMap=[0, 0, 1, 2, 3];
-  for(let i=0;i<WORKER_COUNT;i++){
-    const rCode=roleMap[i%5], tRect=targets[i % targets.length];
-    const tx=tRect.left + 12 + ((i*47) % Math.max(40, (tRect.width-24)|0));
-    const ty=Math.min(H-20, tRect.top + 12 + ((i*67) % Math.max(30, (tRect.height-24)|0)));
-    wrole[i]=rCode; wx[i] = -18 - (i % 25) * 18; wy[i] = Math.min(H-18, Math.max(32, ty + (Math.random()*100 - 50)));
-    wtx[i] = tx; wty[i] = ty; wexit[i] = W + 40 + (i % 25) * 16; wphase[i] = (i % 20) * 0.31;
-  }
-}
-
-function drawWorkersSinglePass(ctx, t, clockingOut){
-  ctx.fillStyle='#1e293b'; ctx.beginPath();
-  for(let i=0;i<WORKER_COUNT;i++){ const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-2.5, py+3, 2, 4); ctx.rect(px+1, py+3, 2, 4); }
-  ctx.fill();
-  ctx.fillStyle='#facc15'; ctx.beginPath();
-  for(let i=0;i<WORKER_COUNT;i++){ if(wrole[i]===3) continue; const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-3.5, py-2.5, 7, 6); }
-  ctx.fill();
-  ctx.fillStyle='#38bdf8'; ctx.beginPath();
-  for(let i=0;i<WORKER_COUNT;i++){ if(wrole[i]!==3) continue; const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-3.5, py-2.5, 7, 6); }
-  ctx.fill();
-  ctx.fillStyle='#fed7aa'; ctx.beginPath();
-  for(let i=0;i<WORKER_COUNT;i++){ const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-3, py-6.5, 6, 4); }
-  ctx.fill();
-  ctx.fillStyle='#eab308'; ctx.beginPath();
-  for(let i=0;i<WORKER_COUNT;i++){ const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-4, py-9, 8, 2.5); }
-  ctx.fill();
-  if(!clockingOut){
-    ctx.fillStyle='#10b981'; ctx.beginPath();
-    for(let i=0;i<WORKER_COUNT;i++){ if(wrole[i]!==1) continue; const bob=Math.sin(t*0.025 + wphase[i])*1.4, px=(wx[i]+0.5)|0, py=(wy[i]+bob+0.5)|0; ctx.rect(px-5, py-13.5, 10, 3); }
-    ctx.fill();
-  }
-}
-
-function spawnSparks(x, y, count=2){
-  for(let i=0;i<count;i++) sparks.push({ x, y, vx:(Math.random()-0.5)*5, vy:-Math.random()*4 - 1, life:11 + Math.random()*7 });
-}
-
-function startConstruction(){
-  buildDone=false;
-  document.body.classList.add('building-active');
-  document.getElementById('constructionHud').classList.remove('hud-hide');
-  document.querySelectorAll('.build-stage').forEach(el=>el.classList.remove('built','painted'));
-  const canvas=document.getElementById('workerCanvas');
-  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
-  const ctx=canvas.getContext('2d');
-  createBlueprints(); initWorkers();
-  buildStart=performance.now(); let lastSound=0;
-
-  function loop(now){
-    if(buildDone) return;
-    const elapsed=now - buildStart, pct=Math.min(100, Math.floor((elapsed / BUILD_DURATION)*100));
-    document.getElementById('buildProgressBar').style.width=pct+'%';
-    document.getElementById('buildPercent').innerText=pct+'%';
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const clockingOut = pct >= 72;
-    let convoyFrontX = -100;
-    for(let i=0;i<WORKER_COUNT;i++){
-      if(!clockingOut){
-        const dx = wtx[i] - wx[i], dy = wty[i] - wy[i], distSq = dx*dx + dy*dy;
-        if(distSq > 9){ const invDist = 1 / Math.sqrt(distSq); wx[i] += dx * invDist * TRAIN_SPEED; wy[i] += dy * invDist * TRAIN_SPEED; }
-        else if((i & 15) === 0 && pct > 35){
-          if(wrole[i]===3) spawnSparks(wx[i]+4, wy[i]-2, 1);
-          else if(wrole[i]===2) paintStrokes.push({x:wx[i], y:wy[i]-4, r:16, life:14});
-        }
-      } else if(wx[i] < wexit[i]) wx[i] += TRAIN_SPEED * 1.45;
-      if(wx[i] > convoyFrontX) convoyFrontX = wx[i];
-    }
-    let builtCount = 0;
-    for(let z=0; z<stageZones.length; z++){
-      const zone = stageZones[z];
-      if(!zone.built && convoyFrontX >= zone.buildTriggerX){ zone.built = true; zone.el.classList.add('built'); }
-      if(!zone.painted && convoyFrontX >= zone.paintTriggerX){ zone.painted = true; zone.el.classList.add('painted'); zone.box.style.opacity = '0'; }
-      if(zone.built) builtCount++;
-    }
-    if(clockingOut) document.getElementById('buildPhaseText').innerText='PHASE 4: 500 CREW EXITING RIGHT AT 50 KM/H!';
-    else if(builtCount >= stageZones.length) document.getElementById('buildPhaseText').innerText='PHASE 3: WELDING & FINISHING DETAILS...';
-    else if(builtCount > 0) document.getElementById('buildPhaseText').innerText=`PHASE 2: CONVOY BUILDING ZONE ${builtCount}/${stageZones.length}...`;
-
-    if(pct < 28){
-      const hdr=document.getElementById('stageHeader').getBoundingClientRect();
-      const craneX=Math.max(hdr.left + 30, Math.min(hdr.right - 30, convoyFrontX)), hookY=Math.min(hdr.bottom-8, (pct/28)*85);
-      ctx.strokeStyle='#facc15'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(craneX, 26); ctx.lineTo(craneX, hookY); ctx.stroke();
-      ctx.fillStyle='#eab308'; ctx.fillRect(craneX-14, 24, 28, 6);
-      ctx.fillStyle='#f8fafc'; ctx.fillRect(craneX-3, hookY, 6, 8);
-      if(now - lastSound > 160){ playTone(180, 0.05, 'sawtooth', 0.008); lastSound=now; }
-    }
-    drawWorkersSinglePass(ctx, now, clockingOut);
-    for(let idx=paintStrokes.length-1;idx>=0;idx--){
-      const p=paintStrokes[idx]; ctx.fillStyle=`rgba(16, 185, 129, ${p.life/65})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-      if(--p.life<=0) paintStrokes.splice(idx,1);
-    }
-    if(pct < 76){
-      document.querySelectorAll('.build-stage.built .weld-target').forEach(btn=>{
-        if(Math.random() < 0.55){ const r=btn.getBoundingClientRect(); if(r.width > 0) spawnSparks(r.left + Math.random()*r.width, r.top + r.height*0.5, 2); }
-      });
-      if(builtCount > 0 && now - lastSound > 110){ playTone(950 + Math.random()*450, 0.03, 'sawtooth', 0.01); lastSound=now; }
-    }
-    for(let idx=sparks.length-1;idx>=0;idx--){
-      const s=sparks[idx]; ctx.fillStyle = s.life > 6 ? '#fef08a' : '#f97316'; ctx.fillRect(s.x, s.y, 2.5, 2.5);
-      s.x += s.vx; s.y += s.vy; s.vy += 0.3;
-      if(--s.life<=0) sparks.splice(idx,1);
-    }
-    if(elapsed >= BUILD_DURATION) finishConstruction(false);
-    else buildRaf=requestAnimationFrame(loop);
-  }
-  buildRaf=requestAnimationFrame(loop);
-}
-
-function finishConstruction(skipped){
-  buildDone=true;
-  if(buildRaf) cancelAnimationFrame(buildRaf);
-  document.body.classList.remove('building-active');
-  document.querySelectorAll('.build-stage').forEach(el=>el.classList.add('built','painted'));
-  document.getElementById('blueprintLayer').innerHTML='';
-  document.getElementById('constructionHud').classList.add('hud-hide');
-  const canvas=document.getElementById('workerCanvas');
-  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
-  if(!skipped){ playTone(523.25, 0.1, 'triangle', 0.02); setTimeout(()=>playTone(659.25, 0.15, 'triangle', 0.02), 90); }
-}
-
-function replayConstruction(){
-  finishConstruction(true);
-  document.getElementById('blueprintLayer').style.opacity='1';
-  setTimeout(startConstruction, 40);
-}
-
 const toggleModal=id=>document.getElementById(id).classList.toggle('show');
 const openProfileModal=()=>{ applyActiveMemberToUI(); document.getElementById('profileModal').classList.add('show'); };
+
+function openSosModal(){
+  const member = getActiveMember(), p = member.profile || {};
+  document.getElementById('sosPatientSnapshot').innerHTML = `
+    <p class="font-extrabold text-rose-300 text-sm">${escapeHtml(p.name || member.relation)} (${escapeHtml(member.relation)})</p>
+    <p><b class="text-slate-400">Blood Group:</b> <span class="text-rose-400 font-extrabold">${escapeHtml(p.blood || 'O+')}</span> • <b class="text-slate-400">Age:</b> ${escapeHtml(p.age || '--')}</p>
+    <p><b class="text-slate-400">Allergies / Conditions:</b> ${escapeHtml(p.history || 'None listed')}</p>
+    <p><b class="text-slate-400">ICE Contact:</b> <span class="text-emerald-400 font-bold">${escapeHtml(p.emergency || 'Not set')}</span></p>
+  `;
+  document.getElementById('sosEmergencyModal').classList.add('show');
+}
 
 function toggleAutoSpeak(){
   autoSpeak=!autoSpeak;
@@ -1316,10 +1518,11 @@ function openNearbyCare(queryType){
 }
 
 document.addEventListener("DOMContentLoaded", async ()=>{
-  startConstruction();
   loadFamilyVault();
   renderFamilyDropdown();
   applyActiveMemberToUI();
+  updateNotifPermissionBadge();
+  startMedicineReminderWatcher();
 
   const p = getActiveMember().profile || {};
   if(p.city) document.getElementById('searchCity').value=p.city;
@@ -1360,27 +1563,135 @@ document.addEventListener("DOMContentLoaded", async ()=>{
 });
 
 function switchAnalyzerTab(tab){
-  const isLab = tab === 'lab';
-  document.getElementById('labTabPanel').classList.toggle('hidden', !isLab);
-  document.getElementById('labTabPanel').classList.toggle('flex', isLab);
-  document.getElementById('drugTabPanel').classList.toggle('hidden', isLab);
-  document.getElementById('drugTabPanel').classList.toggle('flex', !isLab);
-  document.getElementById('tabLabBtn').className = isLab ? 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition' : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition';
-  document.getElementById('tabDrugBtn').className = !isLab ? 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-extrabold transition' : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition';
+  const panels = { lab: 'labTabPanel', rx: 'rxTabPanel', drug: 'drugTabPanel', generic: 'genericTabPanel' };
+  const btns = {
+    lab: { id: 'tabLabBtn', active: 'px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[10px] sm:text-[11px] font-extrabold transition' },
+    rx: { id: 'tabRxBtn', active: 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] sm:text-[11px] font-extrabold transition' },
+    drug: { id: 'tabDrugBtn', active: 'px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] sm:text-[11px] font-extrabold transition' },
+    generic: { id: 'tabGenericBtn', active: 'px-2 py-1 rounded-lg bg-teal-500/20 text-teal-300 text-[10px] sm:text-[11px] font-extrabold transition' }
+  };
+  const idleClass = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white text-[10px] sm:text-[11px] font-extrabold transition';
+
+  Object.keys(panels).forEach(k => {
+    const pEl = document.getElementById(panels[k]);
+    const bEl = document.getElementById(btns[k].id);
+    const isMatch = k === tab;
+    if (pEl) {
+      pEl.classList.toggle('hidden', !isMatch);
+      pEl.classList.toggle('flex', isMatch);
+    }
+    if (bEl) bEl.className = isMatch ? btns[k].active : idleClass;
+  });
+}
+
+async function scanReportPhoto(event){
+  const file = event.target?.files?.[0];
+  if (!file) return;
+  const out = document.getElementById('labResultBox');
+  const inp = document.getElementById('labInputText');
+  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Scanning photo text (OCR)...</p></div>`;
+  try {
+    const worker = await Tesseract.createWorker('eng');
+    const ret = await worker.recognize(file);
+    await worker.terminate();
+    const extracted = (ret.data?.text || '').trim();
+    if (!extracted) {
+      out.innerHTML = `<p class="text-rose-400">Could not read text clearly from the image. Please try a sharper photo or type the values above.</p>`;
+      return;
+    }
+    inp.value = extracted;
+    await analyzeLabReport();
+  } catch (e) {
+    out.innerHTML = `<p class="text-rose-400">Photo scan error: ${escapeHtml(e.message)}</p>`;
+  } finally {
+    event.target.value = '';
+  }
 }
 
 async function analyzeLabReport(){
   const raw = document.getElementById('labInputText').value.trim(), out = document.getElementById('labResultBox');
   const member = getActiveMember(), p = member.profile || {};
-  if(!raw){ out.innerHTML = `<p class="text-rose-400">Please paste your blood test or lab values first.</p>`; return; }
-  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Analyzing lab markers for ${p.name || member.relation}...</p></div>`;
+  const lang = document.getElementById('aiLangSelect')?.value || 'English';
+  if(!raw){ out.innerHTML = `<p class="text-rose-400">Please paste your blood test / prescription values or tap Scan Photo first.</p>`; return; }
+  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Decoding report &amp; prescription for ${escapeHtml(p.name || member.relation)}...</p></div>`;
   try{
     const reply = await callAI([
-      {role:"system",content:"You are MyDoctorG Lab Explainer AI. Translate medical lab results into simple, reassuring patient-friendly language. Highlight any out-of-range values with <b> tags, explain what each marker means, and list 2 questions to ask a doctor. Use clean HTML (<br>, <b>) without markdown asterisks."},
-      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}) lab values:\n${raw}`}
+      {role:"system",content:`You are MyDoctorG Lab & Prescription Explainer AI. Reply in ${lang}. If input is a lab report, translate markers into simple patient-friendly language, highlight abnormal values with <b> tags, and list 2 questions for the doctor. If input is a prescription, decode each medicine's purpose, active salt, and exact daily timing (Morning/Afternoon/Night, Before/After food). Use clean HTML (<br>, <b>) without markdown asterisks.`},
+      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}) report or prescription:\n${raw}`}
     ]);
     out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`; }
+  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
+}
+
+function addActiveMedication(){
+  const nameInp = document.getElementById('rxMedNameInput');
+  const timingSel = document.getElementById('rxTimingSelect');
+  const timeInp = document.getElementById('rxTimeInput');
+  const name = (nameInp?.value || '').trim();
+  const alarmTime = (timeInp?.value || '').trim();
+  if (!name) return;
+
+  requestMedNotificationPermission(false);
+  const member = getActiveMember();
+  member.medications.push({
+    id: 'med_' + Date.now(),
+    name,
+    timing: timingSel.value,
+    alarmTime,
+    takenToday: false,
+    lastNotifiedDate: '',
+    lastResetDate: new Date().toDateString()
+  });
+  nameInp.value = '';
+  saveFamilyVault();
+  renderRxScheduleList();
+  checkMedicineAlarms();
+}
+
+function toggleMedTaken(medId){
+  const member = getActiveMember();
+  const med = (member.medications || []).find(m => m.id === medId);
+  if (med) {
+    med.takenToday = !med.takenToday;
+    saveFamilyVault();
+    renderRxScheduleList();
+  }
+}
+
+function deleteActiveMedication(medId){
+  const member = getActiveMember();
+  member.medications = (member.medications || []).filter(m => m.id !== medId);
+  saveFamilyVault();
+  renderRxScheduleList();
+}
+
+function renderRxScheduleList(){
+  const listEl = document.getElementById('rxScheduleList');
+  if (!listEl) return;
+  const meds = getActiveMember().medications || [];
+  if (!meds.length) {
+    listEl.innerHTML = `<div class="ibox p-4 rounded-xl text-center text-xs text-slate-400">No active medicines logged for this member yet. Add medicines with an alarm time above to receive Sir/Mam notifications!</div>`;
+    return;
+  }
+  listEl.innerHTML = meds.map(m => `
+    <div class="p-2.5 rounded-xl ibox flex items-center justify-between gap-2 ${m.takenToday ? 'border-emerald-500/40 bg-emerald-500/10' : ''}">
+      <button onclick="toggleMedTaken('${m.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+        <span class="w-5 h-5 rounded-md border ${m.takenToday ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 text-transparent'} flex items-center justify-center text-[10px] font-extrabold shrink-0">
+          <i class="fa-solid fa-check"></i>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <p class="text-xs font-extrabold ${m.takenToday ? 'line-through text-slate-400' : 'text-slate-100'} truncate">${escapeHtml(m.name)}</p>
+            ${m.alarmTime ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[9px] font-extrabold shrink-0"><i class="fa-regular fa-bell mr-0.5"></i>${formatTime12h(m.alarmTime)}</span>` : ''}
+          </div>
+          <p class="text-[10px] text-cyan-400 font-semibold">${escapeHtml(m.timing)}</p>
+        </div>
+      </button>
+      <button onclick="deleteActiveMedication('${m.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-1.5" title="Remove">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </div>
+  `).join('');
 }
 
 async function checkDrugInteractions(){
@@ -1394,50 +1705,141 @@ async function checkDrugInteractions(){
       {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}, Allergies/History: ${p.history || 'None'}) medications: ${meds}`}
     ]);
     out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${e.message}</p>`; }
+  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
+}
+
+async function findGenericSalt(){
+  const brand = document.getElementById('genericInputText').value.trim(), out = document.getElementById('genericResultBox');
+  if(!brand){ out.innerHTML = `<p class="text-rose-400">Please enter an Indian branded medicine name first.</p>`; return; }
+  out.innerHTML = `<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Finding active salt &amp; Jan Aushadhi generic price...</p></div>`;
+  try{
+    const reply = await callAI([
+      {role:"system",content:"You are MyDoctorG Generic Medicine Assistant for India. Given a branded Indian medicine, output: 1) <b>Active Salt Composition</b>, 2) <b>Approx. Branded MRP vs. Jan Aushadhi Generic Price (₹)</b>, 3) <b>Primary Use</b>, and 4) A short reminder to confirm with a pharmacist/doctor before switching. Use clean HTML (<br>, <b>) without markdown asterisks."},
+      {role:"user",content:`Branded medicine in India: ${brand}`}
+    ]);
+    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
 }
 
 async function generateVisitSummary(){
-  const member = getActiveMember(), p = member.profile || {};
+  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
   const recentChat = history.slice(-4).map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n') || 'No recent symptom chat logged.';
+  const medsStr = (member.medications || []).map(m => `${m.name} (${m.timing}${m.alarmTime ? ' @ ' + formatTime12h(m.alarmTime) : ''})`).join(', ') || 'None listed';
+  const vitalsStr = [v.bp ? `BP: ${v.bp}` : '', v.sugar ? `Sugar: ${v.sugar} mg/dL` : '', v.pulse ? `Pulse: ${v.pulse} bpm` : ''].filter(Boolean).join(', ') || 'Not logged';
   const box = document.getElementById('printableSummaryCard');
-  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling Doctor Visit Summary for ${p.name || member.relation}...</p></div>`;
+  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling Doctor Visit Summary for ${escapeHtml(p.name || member.relation)}...</p></div>`;
   toggleModal('visitSummaryModal');
-  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:\n- Patient: ${p.name || 'Patient'} (${member.relation}), Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}\n- Allergies/History: ${p.history || 'None reported'}\n- Recent AI Symptom Discussion: ${recentChat}\n\nFormat cleanly with sections: Patient Overview, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
+  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:\n- Patient: ${p.name || 'Patient'} (${member.relation}), Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}\n- Today's Vitals: ${vitalsStr}\n- Allergies/History: ${p.history || 'None reported'}\n- Active Medications: ${medsStr}\n- Recent AI Symptom Discussion: ${recentChat}\n\nFormat cleanly with sections: Patient Overview, Vitals & Active Medications, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
   try{
     const summary = await callAI([{role:"system",content:"You are MyDoctorG Clinical Scribe AI. Format a crisp, doctor-ready visit summary using clean HTML tags (<b>, <br>) without markdown asterisks."},{role:"user",content:prompt}]);
     box.innerHTML = `<div class="space-y-2">${summary.replace(/\n/g,'<br>')}</div>`;
   }catch(e){
-    box.innerHTML = `<div class="space-y-2"><p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot (${member.relation})</p><p><b>Patient:</b> ${p.name || 'Guest'} (${p.age || '--'} yrs, Blood: ${p.blood || '--'})</p><p><b>Allergies/History:</b> ${p.history || 'None listed'}</p></div>`;
+    box.innerHTML = `<div class="space-y-2"><p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot (${escapeHtml(member.relation)})</p><p><b>Patient:</b> ${escapeHtml(p.name || 'Guest')} (${escapeHtml(p.age || '--')} yrs, Blood: ${escapeHtml(p.blood || '--')})</p><p><b>Vitals:</b> ${escapeHtml(vitalsStr)}</p><p><b>Allergies/History:</b> ${escapeHtml(p.history || 'None listed')}</p><p><b>Active Meds:</b> ${escapeHtml(medsStr)}</p></div>`;
   }
 }
 
 function openMedicalIdCard(){
   saveProfile(false);
-  const member = getActiveMember(), p = member.profile || {};
+  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
+  const medsList = (member.medications || []).map(m => `${m.name} (${m.timing})`);
+  const aiSummary = getLatestClinicalSummaryForMember(member);
+  const vitalsStr = [v.bp ? `BP ${v.bp}` : '', v.sugar ? `Sugar ${v.sugar}` : '', v.pulse ? `${v.pulse} bpm` : ''].filter(Boolean).join(', ');
+  const historyAndVitals = [p.history || 'No known allergies', vitalsStr ? `Vitals: ${vitalsStr}` : ''].filter(Boolean).join(' • ');
+
   document.getElementById('cardRelationTag').innerText = member.relation || 'Self';
-  document.getElementById('cardName').innerText=p.name||'Guest Patient';
-  document.getElementById('cardMeta').innerText=`Age: ${p.age||'--'} • City: ${p.city||'--'} • Ph: ${p.phone||'--'}`;
-  document.getElementById('cardBlood').innerText=p.blood||'O+';
-  document.getElementById('cardHistory').innerText=p.history||'No known allergies';
-  document.getElementById('cardEmergency').innerText=p.emergency||'Not set';
-  const qrBox=document.getElementById('medicalQrBox'); qrBox.innerHTML='';
-  new QRCode(qrBox,{text:`MYDOCTORG EMERGENCY ID (${member.relation})\nName: ${p.name||'N/A'}\nBlood: ${p.blood||'N/A'}\nAge: ${p.age||'N/A'}\nAllergies/History: ${p.history||'None'}\nICE Contact: ${p.emergency||'N/A'}`,width:96,height:96,colorDark:"#070b14",colorLight:"#ffffff"});
+  document.getElementById('cardName').innerText = p.name || 'Guest Patient';
+  document.getElementById('cardMeta').innerText = `Age: ${p.age || '--'} • City: ${p.city || '--'} • Ph: ${p.phone || '--'}`;
+  document.getElementById('cardBlood').innerText = p.blood || 'O+';
+  document.getElementById('cardHistory').innerText = historyAndVitals;
+  document.getElementById('cardMeds').innerText = medsList.length ? medsList.join(', ') : 'None listed';
+  document.getElementById('cardEmergency').innerText = p.emergency || 'Not set';
+  document.getElementById('cardAiSummary').innerText = aiSummary;
+  document.getElementById('livePassStatusBadge').innerText = '● Offline Emergency QR Active (Tap below for 2-Hr Live Clinic Link)';
+  document.getElementById('livePassStatusBadge').className = 'text-[10px] text-cyan-400 font-bold mt-0.5';
+
+  const qrBox = document.getElementById('medicalQrBox');
+  qrBox.innerHTML = '';
+  new QRCode(qrBox, {
+    text: `MYDOCTORG CLINIC PASS (${member.relation})\nName: ${p.name || 'N/A'}\nBlood: ${p.blood || 'N/A'}\nAge: ${p.age || 'N/A'}\n${historyAndVitals}\nMeds: ${medsList.join('; ') || 'None'}\nSummary: ${aiSummary.slice(0, 110)}\nICE: ${p.emergency || 'N/A'}`,
+    width: 104,
+    height: 104,
+    colorDark: "#070b14",
+    colorLight: "#ffffff"
+  });
   document.getElementById('profileModal').classList.remove('show');
-  toggleModal('medicalIdModal');
+  document.getElementById('medicalIdModal').classList.add('show');
+}
+
+async function generateLiveSupabaseDoctorPass(){
+  const btn = document.getElementById('genLivePassBtn');
+  const statusEl = document.getElementById('livePassStatusBadge');
+  if (!isUserSignedUp() || !activeUser?.id) {
+    statusEl.innerText = '● Log in first to generate a cloud-hosted 2-Hr Live Link (Offline QR still works!)';
+    statusEl.className = 'text-[10px] text-amber-400 font-bold mt-0.5';
+    return;
+  }
+
+  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
+  const bmiTxt = document.getElementById('bmiBadge')?.innerText || 'BMI: --';
+  const waterTxt = document.getElementById('waterTargetOut')?.innerText || '-- L';
+  const medsList = (member.medications || []).map(m => `${m.name} (${m.timing})`);
+  const aiSummary = getLatestClinicalSummaryForMember(member);
+  const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+
+  btn.disabled = true;
+  const oldHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Creating Pass...';
+
+  try {
+    const payload = {
+      user_id: activeUser.id,
+      patient_name: `${p.name || member.relation} (${member.relation})`,
+      age_gender: `${p.age || '--'} yrs`,
+      blood_group: p.blood || 'O+',
+      vitals: { bmi: bmiTxt, water_target: waterTxt, bp: v.bp || '', sugar: v.sugar || '', pulse: v.pulse || '', allergies: p.history || 'None' },
+      medications: medsList,
+      ai_summary: aiSummary,
+      expires_at: expiresAt
+    };
+
+    const { data, error } = await sb.from('doctor_passes').insert([payload]).select('id').single();
+    if (error) throw error;
+
+    const passUrl = `${window.location.origin}/visit.html?token=${data.id}`;
+    const qrBox = document.getElementById('medicalQrBox');
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, {
+      text: passUrl,
+      width: 104,
+      height: 104,
+      colorDark: "#070b14",
+      colorLight: "#ffffff"
+    });
+
+    const expTime = new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    statusEl.innerText = `● LIVE 2-Hr Clinic Pass Active • Auto-expires at ${expTime}`;
+    statusEl.className = 'text-[10px] text-emerald-400 font-extrabold mt-0.5';
+  } catch (e) {
+    statusEl.innerText = `● Cloud Pass Note: Create 'doctor_passes' table in Supabase (${e.message})`;
+    statusEl.className = 'text-[10px] text-rose-400 font-bold mt-0.5';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
 }
 
 function calcHealthPlan(){
   const h=parseFloat(document.getElementById('vitalsHeight').value), w=parseFloat(document.getElementById('vitalsWeight').value);
   const age=parseFloat(document.getElementById('dietAge').value)||25, gender=document.getElementById('dietGender').value;
   const act=parseFloat(document.getElementById('dietActivity').value), goal=document.getElementById('dietGoal').value;
-  const badge=document.getElementById('bmiBadge'), bmiOut=document.getElementById('bmiResult'), waterOut=document.getElementById('waterTargetOut'), glassesOut=document.getElementById('waterGlassesOut'), freqOut=document.getElementById('mealFreqOut'), gapOut=document.getElementById('mealGapOut'), calOut=document.getElementById('calTargetOut');
+  const badge=document.getElementById('bmiBadge'), bmiOut=document.getElementById('bmiResult'), waterOut=document.getElementById('waterTargetOut'), freqOut=document.getElementById('mealFreqOut'), gapOut=document.getElementById('mealGapOut'), calOut=document.getElementById('calTargetOut');
 
-  if(!w){ waterOut.innerText='-- L'; glassesOut.innerText='Enter weight'; calOut.innerText='-- kcal'; }
+  if(!w){ waterOut.innerText='-- L'; targetWaterGlasses=8; calOut.innerText='-- kcal'; }
   else {
     const actBonus = act > 1.55 ? 0.6 : (act > 1.2 ? 0.3 : 0);
-    const liters = ((w * 0.035) + actBonus).toFixed(1), glasses = Math.round((liters * 1000) / 250);
-    waterOut.innerText = `${liters} L`; glassesOut.innerText = `~${glasses} glasses/day`;
+    const liters = ((w * 0.035) + actBonus).toFixed(1);
+    targetWaterGlasses = Math.max(4, Math.round((liters * 1000) / 250));
+    waterOut.innerText = `${liters} L`;
     if(goal==='Muscle Gain'){ freqOut.innerText='5–6 Meals'; gapOut.innerText='Every 2.5–3 hrs'; }
     else if(goal==='Weight Loss'){ freqOut.innerText='4 Meals'; gapOut.innerText='Every 3.5–4 hrs'; }
     else { freqOut.innerText='3–4 Meals'; gapOut.innerText='Every 4 hrs'; }
@@ -1449,6 +1851,7 @@ function calcHealthPlan(){
       calOut.innerText = `${tdee} kcal`;
     }
   }
+  updateWaterCounterUI();
   if(!h || !w){ badge.innerText='BMI: --'; bmiOut.innerText='BMI: --'; return; }
   const bmi=(w/((h/100)**2)).toFixed(1), status=bmi<18.5?'Underweight':bmi<25?'Normal':bmi<30?'Overweight':'Obese';
   badge.innerText=`BMI: ${bmi} (${status})`; bmiOut.innerText=`BMI: ${bmi}`;
@@ -1461,13 +1864,13 @@ async function generateDietPlan(){
   const water=document.getElementById('waterTargetOut').innerText, cals=document.getElementById('calTargetOut').innerText;
   const allergies = p.history || 'None';
   const contentEl=document.getElementById('dietPlanContent');
-  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building personalized Indian diet &amp; hydration schedule for ${p.name || member.relation}...</p></div>`;
+  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building personalized Indian diet &amp; hydration schedule for ${escapeHtml(p.name || member.relation)}...</p></div>`;
   toggleModal('dietModal');
   const prompt=`Create a practical, clean Indian daily diet & hydration schedule for ${p.name || 'Patient'} (${member.relation}):\n- Age: ${age}, Gender: ${gender}, Height: ${h}cm, Weight: ${w}kg\n- Activity: ${actText}, Diet Type: ${dietType}, Goal: ${goal}\n- Target Calories: ${cals}, Target Water: ${water}\n- Medical History/Allergies: ${allergies}\n\nFormat clearly with exact timestamps (Morning Hydration, Breakfast, Mid-Morning, Lunch, Evening Snack, Dinner). Keep it concise and easy to follow.`;
   try{
     const plan=await callAI([{role:"system",content:"You are MyDoctorG Nutrition AI. Provide clear, practical Indian diet plans with exact meal timings and water intake reminders. Use clean HTML tags like <b> and <br> without markdown asterisks."},{role:"user",content:prompt}]);
     contentEl.innerHTML=`<div class="space-y-2 text-slate-200">${plan.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ contentEl.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${e.message}</div>`; }
+  }catch(e){ contentEl.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
 }
 
 function saveProfile(closeAfter=true){
@@ -1513,7 +1916,7 @@ async function sendChat(){
     history.push({role:"assistant",content:cleanRep});
     saveCurrentChatSession();
     if(autoSpeak) speakText(cleanRep);
-  }catch(e){ box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${e.message}</div>`; }
+  }catch(e){ box.innerHTML+=`<div class="p-3 sm:p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
   box.scrollTop=box.scrollHeight;
 }
 
@@ -1568,9 +1971,6 @@ function renderDoctorCards(docs, isSavedTab){
   setTimeout(checkScroll,100);
 }
 
-/* =========================
-   FIND DOCTOR WIZARD + STRICT CITY-ONLY GROK & MAP ADDRESS VERIFICATION
-========================= */
 function startFindDoctorWizard() {
   if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
   const currentCity = (document.getElementById('searchCity')?.value || '').trim();
