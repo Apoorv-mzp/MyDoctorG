@@ -158,7 +158,10 @@
   </div>
   <div id="activeFilterSummary" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center justify-between gap-2">
     <span id="activeFilterText" class="truncate"></span>
-    <button onclick="startFindDoctorWizard()" class="text-[10px] underline text-emerald-300 shrink-0">Change</button>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="searchDocs()" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition" title="Quick Search with Saved Locality">Search Now</button>
+      <button onclick="startFindDoctorWizard()" class="text-[10px] underline text-cyan-300">Change</button>
+    </div>
   </div>
   <div class="grid grid-cols-3 gap-2 mb-3">
     <button onclick="openNearbyCare('Jan Aushadhi Kendra & 24/7 Pharmacy')" class="py-1.5 px-2 rounded-xl ibox hover:border-cyan-400 text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
@@ -172,7 +175,7 @@
     </button>
   </div>
   <button onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="w-full py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-3">Find Doctor</button>
-  <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2 pr-1">
+  <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
     <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
   </div>
   <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:220,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
@@ -314,7 +317,7 @@
     <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <label class="text-xs font-bold text-slate-400">Add Medicine &amp; Exact Reminder Time</label>
-        <button id="medNotifPermBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable Browser & Desktop Alerts">
+        <button id="medNotifPermBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable or Refresh Browser Alerts">
           <i class="fa-solid fa-bell"></i> <span id="medNotifPermLabel">Enable Alerts</span>
         </button>
       </div>
@@ -373,7 +376,7 @@
 </div>
 </main>
 
-<!-- FIRST-VISIT NOTIFICATION PERMISSION BANNER -->
+<!-- FIRST-VISIT & BLOCKED NOTIFICATION PERMISSION BANNER -->
 <div id="notifWelcomeBanner" class="hidden fixed bottom-6 right-6 z-[70] w-96 p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
   <div class="w-12 h-12 rounded-xl bg-slate-950 border border-emerald-500/40 flex items-center justify-center shrink-0">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" class="w-8 h-8">
@@ -383,10 +386,10 @@
     </svg>
   </div>
   <div class="flex-1 min-w-0">
-    <p class="text-xs font-extrabold text-white">Allow MyDoctorG Notifications</p>
-    <p class="text-[11px] text-slate-300 leading-snug mt-0.5">Receive medicine &amp; health alerts with the MyDoctorG logo directly in your phone &amp; laptop Notification Center.</p>
+    <p id="notifBannerTitle" class="text-xs font-extrabold text-white">Allow MyDoctorG Notifications</p>
+    <p id="notifBannerDesc" class="text-[11px] text-slate-300 leading-snug mt-0.5">Receive medicine &amp; health alerts with the MyDoctorG logo directly in your phone &amp; laptop Notification Center.</p>
     <div class="flex gap-2 mt-2.5">
-      <button type="button" onclick="allowMyDoctorGNotifications()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
+      <button id="notifBannerPrimaryBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
         Allow Notifications
       </button>
       <button type="button" onclick="document.getElementById('notifWelcomeBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] transition">
@@ -469,21 +472,36 @@
       <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
         City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
       </div>
+
+      <!-- SAVED VERIFIED LOCALITY QUICK-USE BOX -->
+      <div id="savedLocalityQuickBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-bookmark mr-1"></i>Saved Verified Locality</span>
+          <button type="button" onclick="clearSavedMemberLocation()" class="text-[10px] text-rose-400 hover:text-rose-300 font-bold">Clear</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <p id="savedLocalityQuickText" class="text-xs font-bold text-white truncate"></p>
+          <button type="button" onclick="useSavedVerifiedLocation()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition">
+            Use Saved →
+          </button>
+        </div>
+      </div>
+
       <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality strictly inside this city (e.g., Whitefield)</label>
       <input id="wizardLocalAddressInput" type="text" placeholder="Type your locality, e.g., Whitefield" onkeydown="if(event.key==='Enter')verifyAndProceedAddress()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <p class="text-[11px] text-slate-400">Checks strictly inside your selected city—rejects outside areas and random/placeholder text.</p>
+      <p class="text-[11px] text-slate-400">Verified locations auto-save to this family member's profile for instant reuse.</p>
       <p id="wizardStep2Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
       <div class="flex justify-between gap-2 pt-1">
         <button onclick="goToWizardStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
         <button id="wizardVerifyAddrBtn" onclick="verifyAndProceedAddress()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-shield-check"></i> Verify Address with Grok
+          <i class="fa-solid fa-shield-check"></i> Verify &amp; Save Address
         </button>
       </div>
     </div>
 
     <div id="wizardStep3" class="hidden space-y-3">
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200">
-        ✓ Verified: <strong id="wizardVerifiedAddressLabel"></strong>
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200 flex items-center justify-between gap-2">
+        <span>✓ Verified &amp; Saved: <strong id="wizardVerifiedAddressLabel"></strong></span>
       </div>
       <label class="block text-xs font-bold text-slate-300">3. In how much range do you want care? (Max 5 km)</label>
       <div class="grid grid-cols-5 gap-2">
@@ -691,6 +709,13 @@
       </select>
     </div>
     <input id="profileCity" type="text" placeholder="City" class="ibox w-full p-2.5 rounded-xl text-sm">
+    <div id="profileSavedLocationBox" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-400 block">Verified Clinic Search Area</span>
+        <p id="profileSavedLocationText" class="text-xs font-bold text-slate-200 truncate"></p>
+      </div>
+      <button type="button" onclick="clearSavedMemberLocation()" class="text-[10px] px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold shrink-0">Remove</button>
+    </div>
     <input id="profilePhone" type="text" placeholder="Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
     <input id="profileEmergency" type="text" placeholder="Emergency Contact &amp; Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
     <textarea id="profileHistory" placeholder="Medical History / Allergies" class="ibox w-full p-2.5 rounded-xl text-sm resize-none"></textarea>
@@ -776,14 +801,8 @@ let activeMedAlert = null;
 let medReminderInterval = null;
 let swRegistration = null;
 
-// MyDoctorG Logo Data URL for Phone Notification Center, Mac & Windows System Notifications
-const MYDOCTORG_LOGO_URL = "data:image/svg+xml," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-    <rect width="128" height="128" rx="28" fill="#070b14"/>
-    <path d="M52 22H76V52H106V76H76V106H52V76H22V52H52V22Z" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="6"/>
-    <path d="M28 66H48L57 48L70 82L79 66H100" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </svg>`
-);
+// Mobile & Desktop Safe Logo URL (uses relative favicon/icon path instead of SVG data URI)
+const MYDOCTORG_LOGO_URL = "/favicon.ico";
 
 const DEFAULT_WELCOME_HTML = `
   <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
@@ -810,6 +829,7 @@ function loadFamilyVault() {
         if (!Array.isArray(m.medications)) m.medications = [];
         if (!m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
         if (typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
+        if (!m.verifiedLocation) m.verifiedLocation = null;
       });
       return;
     }
@@ -829,6 +849,7 @@ function loadFamilyVault() {
         medications: [],
         vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
         waterGlasses: 0,
+        verifiedLocation: null,
         chatSessions: []
       }
     }
@@ -851,11 +872,98 @@ function getActiveMember() {
   if (m && !Array.isArray(m.medications)) m.medications = [];
   if (m && !m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
   if (m && typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
+  if (m && m.verifiedLocation === undefined) m.verifiedLocation = null;
   return m;
 }
 
 // ==========================================
-// SERVICE WORKER, LOGO NOTIFICATIONS & PERMISSION BANNER
+// PERSISTED VERIFIED LOCATION HELPERS
+// ==========================================
+function saveVerifiedLocationToMember(locData) {
+  const member = getActiveMember();
+  if (!member) return;
+  member.verifiedLocation = {
+    city: locData.city,
+    localAddress: locData.localAddress,
+    verifiedAddress: locData.verifiedAddress,
+    rangeKm: Math.min(5, Math.max(1, Number(locData.rangeKm) || 5)),
+    facilityType: locData.facilityType || 'Clinic or Hospital',
+    savedAt: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })
+  };
+  if (member.profile) {
+    member.profile.city = locData.city;
+  }
+  saveFamilyVault();
+  syncVerifiedLocationToUI();
+}
+
+function clearSavedMemberLocation() {
+  const member = getActiveMember();
+  if (!member) return;
+  member.verifiedLocation = null;
+  searchFilters = { city: document.getElementById('searchCity')?.value || '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
+  saveFamilyVault();
+  syncVerifiedLocationToUI();
+  const quickBox = document.getElementById('savedLocalityQuickBox');
+  if (quickBox) quickBox.classList.add('hidden');
+}
+
+function syncVerifiedLocationToUI() {
+  const member = getActiveMember();
+  const savedLoc = member?.verifiedLocation;
+  const bar = document.getElementById('activeFilterSummary');
+  const txt = document.getElementById('activeFilterText');
+  const profLocBox = document.getElementById('profileSavedLocationBox');
+  const profLocText = document.getElementById('profileSavedLocationText');
+
+  if (savedLoc && savedLoc.verifiedAddress) {
+    searchFilters = {
+      city: savedLoc.city,
+      localAddress: savedLoc.localAddress,
+      verifiedAddress: savedLoc.verifiedAddress,
+      rangeKm: savedLoc.rangeKm || 5,
+      facilityType: savedLoc.facilityType || 'Clinic or Hospital'
+    };
+    const cityInp = document.getElementById('searchCity');
+    if (cityInp && savedLoc.city) cityInp.value = savedLoc.city;
+    if (bar && txt) {
+      txt.innerText = `Saved: ${savedLoc.verifiedAddress} • ≤${savedLoc.rangeKm} km • ${savedLoc.facilityType}`;
+      bar.classList.remove('hidden');
+    }
+    if (profLocBox && profLocText) {
+      profLocText.innerText = `${savedLoc.verifiedAddress} (≤${savedLoc.rangeKm} km)`;
+      profLocBox.classList.remove('hidden');
+    }
+  } else {
+    if (bar) bar.classList.add('hidden');
+    if (profLocBox) profLocBox.classList.add('hidden');
+  }
+}
+
+function useSavedVerifiedLocation() {
+  const savedLoc = getActiveMember()?.verifiedLocation;
+  if (!savedLoc) return;
+  wizardState.city = savedLoc.city;
+  wizardState.localAddress = savedLoc.localAddress;
+  wizardState.verifiedAddress = savedLoc.verifiedAddress;
+  wizardState.rangeKm = savedLoc.rangeKm || 5;
+  wizardState.facilityType = savedLoc.facilityType || 'Clinic or Hospital';
+
+  document.getElementById('searchCity').value = savedLoc.city;
+  document.getElementById('wizardVerifiedAddressLabel').innerText = `${savedLoc.verifiedAddress} (Saved in Vault)`;
+
+  document.querySelectorAll('.wizard-range-btn').forEach(b => {
+    const val = parseInt(b.textContent, 10);
+    const active = val === wizardState.rangeKm;
+    b.className = active
+      ? 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold'
+      : 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
+  });
+  goToWizardStep(3);
+}
+
+// ==========================================
+// SERVICE WORKER, LOGO NOTIFICATIONS & PERMISSION SYNC
 // ==========================================
 async function initMyDoctorGPushSystem() {
   if ('serviceWorker' in navigator) {
@@ -868,18 +976,42 @@ async function initMyDoctorGPushSystem() {
 
   updateNotifPermissionBadge();
 
-  if ('Notification' in window && Notification.permission === 'default') {
-    const banner = document.getElementById('notifWelcomeBanner');
-    if (banner) banner.classList.remove('hidden');
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      updateNotifPermissionBadge();
+    }
+  });
+  window.addEventListener('focus', updateNotifPermissionBadge);
 }
 
 async function allowMyDoctorGNotifications() {
   const banner = document.getElementById('notifWelcomeBanner');
-  if (banner) banner.classList.add('hidden');
 
-  if (!('Notification' in window)) {
+  if (!('Notification' in window) || !window.isSecureContext) {
+    if (banner) banner.classList.add('hidden');
     triggerMedicineNotification({ id: 'test', name: 'Sample Vitamin', timing: 'Morning (After Food)', alarmTime: 'Now' }, 'Self');
+    return;
+  }
+
+  updateNotifPermissionBadge();
+
+  if (Notification.permission === 'granted') {
+    if (banner) banner.classList.add('hidden');
+    await sendSystemNotificationWithLogo(
+      'MyDoctorG Notifications Active!',
+      'Alerts are enabled and working properly on this device.'
+    );
+    return;
+  }
+
+  if (Notification.permission === 'denied') {
+    const titleEl = document.getElementById('notifBannerTitle');
+    const descEl = document.getElementById('notifBannerDesc');
+    const primaryBtn = document.getElementById('notifBannerPrimaryBtn');
+    if (titleEl) titleEl.textContent = 'Chrome Permissions Check';
+    if (descEl) descEl.innerHTML = 'Chrome address bar ke <strong>Lock / Tune icon</strong> &gt; <strong>Permissions</strong> &gt; <strong>Notifications</strong> ko <strong>Allow</strong> karein (aur Phone Settings &gt; Apps &gt; Chrome &gt; Notifications ON rakhein), phir <strong>Check Again</strong> dabayein.';
+    if (primaryBtn) primaryBtn.textContent = 'Check Again';
+    if (banner) banner.classList.remove('hidden');
     return;
   }
 
@@ -887,9 +1019,10 @@ async function allowMyDoctorGNotifications() {
     const perm = await Notification.requestPermission();
     updateNotifPermissionBadge();
     if (perm === 'granted') {
+      if (banner) banner.classList.add('hidden');
       await sendSystemNotificationWithLogo(
         'MyDoctorG Notifications Enabled!',
-        'You will now receive medicine & health alerts with the MyDoctorG logo in your Notification Center.'
+        'You will now receive medicine & health alerts directly in your Notification Center.'
       );
     }
   } catch (e) {}
@@ -940,18 +1073,27 @@ function formatTime12h(time24) {
 function updateNotifPermissionBadge() {
   const lbl = document.getElementById('medNotifPermLabel');
   const btn = document.getElementById('medNotifPermBtn');
+  const banner = document.getElementById('notifWelcomeBanner');
   if (!lbl || !btn) return;
-  if (!('Notification' in window)) {
+
+  if (!('Notification' in window) || !window.isSecureContext) {
     lbl.innerText = 'In-App Alerts On';
+    if (banner) banner.classList.add('hidden');
     return;
   }
-  if (Notification.permission === 'granted') {
+
+  const perm = Notification.permission;
+  if (perm === 'granted') {
     lbl.innerText = 'Alerts Active';
     btn.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold flex items-center gap-1 transition';
-  } else if (Notification.permission === 'denied') {
+    if (banner) banner.classList.add('hidden');
+  } else if (perm === 'denied') {
     lbl.innerText = 'Browser Blocked';
+    btn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
   } else {
     lbl.innerText = 'Enable Alerts';
+    btn.className = 'px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
+    if (banner) banner.classList.remove('hidden');
   }
 }
 
@@ -963,13 +1105,11 @@ async function requestMedNotificationPermission(showFeedback = false) {
   if (Notification.permission === 'default') {
     try { await Notification.requestPermission(); } catch (e) {}
   }
-  const banner = document.getElementById('notifWelcomeBanner');
-  if (banner && Notification.permission !== 'default') banner.classList.add('hidden');
   updateNotifPermissionBadge();
   if (showFeedback && Notification.permission === 'granted') {
     await sendSystemNotificationWithLogo(
       'MyDoctorG Reminders Ready',
-      'You will be notified with the MyDoctorG logo when it is medicine time Sir/Mam!'
+      'You will be notified when it is medicine time Sir/Mam!'
     );
   }
 }
@@ -1319,6 +1459,7 @@ function applyActiveMemberToUI() {
   renderRxScheduleList();
   renderVitalsLogUI();
   updateWaterCounterUI();
+  syncVerifiedLocationToUI();
 
   const latestSession = (member.chatSessions || [])[0];
   if (latestSession) {
@@ -1366,7 +1507,8 @@ function createFamilyMember() {
     return;
   }
 
-  const selfProfile = familyVault.members.self?.profile || {};
+  const selfMember = familyVault.members.self || {};
+  const selfProfile = selfMember.profile || {};
   const id = 'member_' + Date.now();
   familyVault.members[id] = {
     id,
@@ -1384,6 +1526,7 @@ function createFamilyMember() {
     medications: [],
     vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
     waterGlasses: 0,
+    verifiedLocation: selfMember.verifiedLocation ? { ...selfMember.verifiedLocation } : null,
     chatSessions: []
   };
   familyVault.activeId = id;
@@ -1560,8 +1703,11 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   await initMyDoctorGPushSystem();
   startMedicineReminderWatcher();
 
-  const p = getActiveMember().profile || {};
-  if(p.city) document.getElementById('searchCity').value=p.city;
+  const member = getActiveMember();
+  const p = member.profile || {};
+  const savedLoc = member.verifiedLocation;
+  if(savedLoc && savedLoc.city) document.getElementById('searchCity').value = savedLoc.city;
+  else if(p.city) document.getElementById('searchCity').value = p.city;
   else detectCity(false);
 
   const loggedUser = await resolveCurrentUser();
@@ -1989,6 +2135,18 @@ async function toggleBookmark(idx){
   renderDoctorCards(showingSaved ? saved : currentDocs, showingSaved);
 }
 
+function formatDistanceLabel(rawDist) {
+  if (rawDist === undefined || rawDist === null || rawDist === '') return '';
+  const str = String(rawDist).trim();
+  return /km$/i.test(str) ? str : `${str} km`;
+}
+
+function formatFeeLabel(rawFee) {
+  if (rawFee === undefined || rawFee === null || rawFee === '') return '';
+  const str = String(rawFee).trim();
+  return /^₹|rs/i.test(str) ? str : `₹${str}`;
+}
+
 function renderDoctorCards(docs, isSavedTab){
   const res=document.getElementById('doctorResults'), countEl=document.getElementById('docResultCount'), city=document.getElementById('searchCity').value||'', saved=getSavedDocs();
   if(countEl) countEl.innerText = docs && docs.length ? `(${docs.length})` : '';
@@ -2002,20 +2160,52 @@ function renderDoctorCards(docs, isSavedTab){
     const mapUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.hospital} ${areaText} ${d.address} ${d.city||city}`)}`;
     const cardStyle=d.isTop && !isSavedTab ? 'border-blue-500/40 bg-blue-500/10' : 'border-emerald-500/30 bg-emerald-500/5';
     const titleColor=d.isTop && !isSavedTab ? 'text-blue-300' : 'text-emerald-300';
-    return `<div class="p-3 rounded-xl border ${cardStyle} space-y-1"><div class="flex justify-between items-start gap-2"><div class="font-bold text-xs ${titleColor}">Dr. ${docName}${d.isTop && !isSavedTab ? '<span class="ml-1.5 bg-blue-500/20 px-1.5 py-0.5 rounded text-[9px]">Top Pick</span>' : ''}${d.facility_type && !isSavedTab ? `<span class="ml-1.5 bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.facility_type)}</span>` : ''}${d.specialty && isSavedTab ? `<span class="ml-1.5 bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.specialty)}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps"><i class="fa-solid fa-diamond-turn-right"></i> Maps</a><button onclick="toggleBookmark(${i})" class="w-6 h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}"><i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i></button></div></div><p class="text-[11px] text-slate-200 truncate"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${escapeHtml(d.hospital)}</p><p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(d.address)}${d.distance_km ? ` • ~${escapeHtml(d.distance_km)} km` : ''}</p></div>`;
+    const distLabel = formatDistanceLabel(d.distance_km);
+    const feeLabel = formatFeeLabel(d.fee);
+    const timingsLabel = (d.timings || '').trim();
+
+    return `
+      <div class="p-3 rounded-xl border ${cardStyle} space-y-1.5">
+        <div class="flex justify-between items-start gap-2">
+          <div class="font-bold text-xs ${titleColor} flex flex-wrap items-center gap-1.5">
+            <span>Dr. ${escapeHtml(docName)}</span>
+            ${d.isTop && !isSavedTab ? '<span class="bg-blue-500/20 text-blue-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Top Pick</span>' : ''}
+            ${distLabel ? `<span class="bg-purple-500/20 border border-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold"><i class="fa-solid fa-route mr-0.5"></i>${escapeHtml(distLabel)}</span>` : ''}
+            ${d.facility_type && !isSavedTab ? `<span class="bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.facility_type)}</span>` : ''}
+            ${d.specialty && isSavedTab ? `<span class="bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.specialty)}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps">
+              <i class="fa-solid fa-diamond-turn-right"></i> Maps
+            </a>
+            <button onclick="toggleBookmark(${i})" class="w-6 h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}">
+              <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i>
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-200 truncate"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${escapeHtml(d.hospital)}</p>
+        <p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(d.address)}</p>
+        ${(feeLabel || timingsLabel) ? `
+          <div class="flex items-center gap-2 pt-1 border-t border-slate-800/70 text-[10px]">
+            ${feeLabel ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-extrabold shrink-0"><i class="fa-solid fa-indian-rupee-sign mr-0.5"></i>${escapeHtml(feeLabel.replace(/^₹/i, ''))} Fee</span>` : ''}
+            ${timingsLabel ? `<span class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-800 text-slate-300 font-semibold truncate"><i class="fa-regular fa-clock text-amber-400 mr-1"></i>${escapeHtml(timingsLabel)}</span>` : ''}
+          </div>
+        ` : ''}
+      </div>`;
   }).join('');
   setTimeout(checkScroll,100);
 }
 
 function startFindDoctorWizard() {
   if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
-  const currentCity = (document.getElementById('searchCity')?.value || '').trim();
+  const savedLoc = getActiveMember()?.verifiedLocation;
+  const currentCity = (document.getElementById('searchCity')?.value || savedLoc?.city || '').trim();
   wizardState = {
     city: currentCity,
-    localAddress: searchFilters.localAddress || '',
-    verifiedAddress: '',
-    rangeKm: searchFilters.rangeKm || 5,
-    facilityType: searchFilters.facilityType || 'Clinic or Hospital'
+    localAddress: savedLoc?.localAddress || searchFilters.localAddress || '',
+    verifiedAddress: savedLoc?.verifiedAddress || '',
+    rangeKm: savedLoc?.rangeKm || searchFilters.rangeKm || 5,
+    facilityType: savedLoc?.facilityType || searchFilters.facilityType || 'Clinic or Hospital'
   };
   document.getElementById('wizardCityInput').value = wizardState.city;
   document.getElementById('wizardLocalAddressInput').value = wizardState.localAddress;
@@ -2043,6 +2233,18 @@ function goToWizardStep(stepNum) {
     4: 'Step 4 of 4 • Doctor, Clinic, or Hospital?'
   };
   document.getElementById('wizardStepIndicator').innerText = titles[stepNum] || '';
+
+  if (stepNum === 2) {
+    const savedLoc = getActiveMember()?.verifiedLocation;
+    const quickBox = document.getElementById('savedLocalityQuickBox');
+    const quickText = document.getElementById('savedLocalityQuickText');
+    if (savedLoc && savedLoc.verifiedAddress && quickBox && quickText) {
+      quickText.innerText = `${savedLoc.verifiedAddress} (≤${savedLoc.rangeKm || 5} km)`;
+      quickBox.classList.remove('hidden');
+    } else if (quickBox) {
+      quickBox.classList.add('hidden');
+    }
+  }
 }
 
 function confirmWizardCity() {
@@ -2176,6 +2378,7 @@ async function verifyAndProceedAddress() {
 
     wizardState.localAddress = localAddr;
     wizardState.verifiedAddress = check.normalizedAddress;
+    saveVerifiedLocationToMember(wizardState);
     document.getElementById('wizardVerifiedAddressLabel').innerText = `${check.normalizedAddress} (${check.reason})`;
 
     const defaultRange = Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5));
@@ -2242,13 +2445,7 @@ function finishWizardAndSearchDocs() {
     rangeKm: Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5)),
     facilityType: wizardState.facilityType || 'Clinic or Hospital'
   };
-  document.getElementById('searchCity').value = searchFilters.city;
-  const bar = document.getElementById('activeFilterSummary');
-  const txt = document.getElementById('activeFilterText');
-  if (bar && txt) {
-    txt.innerText = `${searchFilters.verifiedAddress} • ≤${searchFilters.rangeKm} km • ${searchFilters.facilityType}`;
-    bar.classList.remove('hidden');
-  }
+  saveVerifiedLocationToMember(searchFilters);
   toggleModal('findDoctorWizardModal');
   searchDocs();
 }
@@ -2270,8 +2467,8 @@ async function searchDocs(){
   res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Finding ${escapeHtml(facilityType)} (${escapeHtml(spec)}) strictly inside ${escapeHtml(localArea)}, ${escapeHtml(city)} within ${rangeKm} km...</div>`;
   try{
     const raw=await callAI([
-      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Every result must be strictly inside the requested city and locality (never outside the city or in neighbouring towns/districts). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":""}]}`},
-      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" strictly inside local area "${localArea}", ${city}, India (strictly inside ${city} city limits, NOT neighbouring areas) within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short and set distance_km up to ${rangeKm}.`}
+      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Every result must be strictly inside the requested city and locality (never outside the city or in neighbouring towns/districts). Include realistic Indian consultation fees in INR (e.g., "₹500") and clinic timings (e.g., "10:00 AM – 8:00 PM"). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":"","fee":"","timings":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":"","fee":"","timings":""}]}`},
+      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" strictly inside local area "${localArea}", ${city}, India (strictly inside ${city} city limits, NOT neighbouring areas) within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short, set distance_km up to ${rangeKm}, and include consultation fee (₹) and clinic timings.`}
     ]);
     const js=JSON.parse(raw.replace(/```json|```/g,'').trim());
     currentDocs=[
