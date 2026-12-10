@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280, initial-scale=0.32, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="/manifest.json">
 <title>MyDoctorG — Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -119,7 +121,6 @@
       <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
     </div>
   </div>
-  <!-- Quick Symptom Chips -->
   <div class="flex gap-1.5 overflow-x-auto pb-2">
     <button type="button" onclick="quickSymptomPrompt('I have mild fever and body ache since yesterday. What should I do?')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🌡️ Fever &amp; Ache</button>
     <button type="button" onclick="quickSymptomPrompt('I am having acidity and stomach bloating after meals.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🔥 Acidity</button>
@@ -239,7 +240,6 @@
     </div>
   </div>
 
-  <!-- Daily BP / Sugar / Pulse Quick Logger -->
   <div class="ibox p-2.5 rounded-xl border-slate-700/80 space-y-1.5">
     <div class="flex items-center justify-between">
       <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1"><i class="fa-solid fa-heart-circle-check"></i> Daily Vitals Log (Syncs to QR Pass)</span>
@@ -253,7 +253,6 @@
     </div>
   </div>
 
-  <!-- Interactive Water Counter + Targets -->
   <div class="grid grid-cols-3 gap-2 my-1">
     <div class="ibox p-2 rounded-xl text-center flex flex-col justify-between">
       <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Water</p>
@@ -312,17 +311,17 @@
     </button>
   </div>
 
-  <!-- SCHEDULE TAB WITH EXACT ALARM TIME & SIR/MAM NOTIFICATIONS -->
+  <!-- SCHEDULE TAB WITH EXACT ALARM TIME & + BUTTON NOTIFICATION GATE -->
   <div id="rxTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-2">
     <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <label class="text-xs font-bold text-slate-400">Add Medicine &amp; Exact Reminder Time</label>
-        <button id="medNotifPermBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Enable or Refresh Browser Alerts">
+        <button id="medNotifPermBtn" type="button" onclick="openMedicineNotifGateModal()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Manage Medicine Reminder Notifications">
           <i class="fa-solid fa-bell"></i> <span id="medNotifPermLabel">Enable Alerts</span>
         </button>
       </div>
       <div class="flex gap-1.5">
-        <input id="rxMedNameInput" type="text" placeholder="e.g., Metformin 500mg" class="ibox flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-400">
+        <input id="rxMedNameInput" type="text" placeholder="e.g., Metformin 500mg" onkeydown="if(event.key==='Enter')handleAddMedicineClick()" class="ibox flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-400">
         <select id="rxTimingSelect" class="ibox px-2 py-2 rounded-xl text-[11px] font-bold text-emerald-300">
           <option value="Morning (After Food)">Morning (After Food)</option>
           <option value="Morning (Empty Stomach)">Morning (Empty Stomach)</option>
@@ -332,7 +331,7 @@
           <option value="SOS (As Needed)">SOS (As Needed)</option>
         </select>
         <input id="rxTimeInput" type="time" value="09:00" title="Reminder Alarm Time" class="ibox px-2 py-2 rounded-xl text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
-        <button onclick="addActiveMedication()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0">
+        <button onclick="handleAddMedicineClick()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0" title="Add Medicine & Set Reminder">
           <i class="fa-solid fa-plus"></i>
         </button>
       </div>
@@ -340,7 +339,7 @@
     <div id="rxScheduleList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
     <div class="grid grid-cols-2 gap-2">
       <button type="button" onclick="testMedicineNotification()" class="py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-        <i class="fa-solid fa-bell-concierge"></i> Test Sir/Mam Alert
+        <i class="fa-solid fa-bell-concierge"></i> Test Notification
       </button>
       <button onclick="openMedicalIdCard()" class="py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
         <i class="fa-solid fa-qrcode"></i> Doctor QR Pass
@@ -376,24 +375,53 @@
 </div>
 </main>
 
-<!-- FIRST-VISIT & BLOCKED NOTIFICATION PERMISSION BANNER -->
-<div id="notifWelcomeBanner" class="hidden fixed bottom-6 right-6 z-[70] w-96 p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
-  <div class="w-12 h-12 rounded-xl bg-slate-950 border border-emerald-500/40 flex items-center justify-center shrink-0">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" class="w-8 h-8">
-      <rect width="36" height="36" rx="10" fill="#070b14"/>
-      <path d="M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2"/>
-      <path d="M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    </svg>
+<!-- 1. INITIAL DASHBOARD OPEN NOTIFICATION PERMISSION PROMPT -->
+<div id="notifWelcomeBanner" class="hidden fixed bottom-6 right-6 z-[70] w-[410px] p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
+  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-xl shadow-lg shadow-emerald-500/25 shrink-0">
+    <i class="fa-solid fa-heart-pulse"></i>
   </div>
   <div class="flex-1 min-w-0">
-    <p id="notifBannerTitle" class="text-xs font-extrabold text-white">Allow MyDoctorG Notifications</p>
-    <p id="notifBannerDesc" class="text-[11px] text-slate-300 leading-snug mt-0.5">Receive medicine &amp; health alerts with the MyDoctorG logo directly in your phone &amp; laptop Notification Center.</p>
+    <p id="notifBannerTitle" class="text-xs font-extrabold text-white">Allow MyDoctorG to send notifications?</p>
+    <p id="notifBannerDesc" class="text-[11px] text-slate-300 leading-snug mt-0.5">Get timely medicine alerts and health updates directly in your phone &amp; desktop Notification Center.</p>
     <div class="flex gap-2 mt-2.5">
       <button id="notifBannerPrimaryBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
         Allow Notifications
       </button>
-      <button type="button" onclick="document.getElementById('notifWelcomeBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] transition">
+      <button type="button" onclick="dismissWelcomeNotifBanner()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] transition">
         Later
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. + ICON MEDICINE NOTIFICATION ENABLE MODAL (WHEN BLOCKED OR NOT YET ALLOWED) -->
+<div id="medNotifEnableModal" class="modal fixed inset-0 z-[75] flex items-center justify-center bg-black/85 p-4">
+  <div class="glass w-full max-w-sm p-6 space-y-4 border border-emerald-500/50 shadow-2xl text-center">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-2xl mx-auto">
+      <i class="fa-solid fa-bell-ring"></i>
+    </div>
+    <div class="space-y-1.5">
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Smart Dose Reminder</span>
+      <h3 class="font-extrabold text-lg text-white">Want to get a notification to take your medicine?</h3>
+      <p id="medGateBodyText" class="text-xs text-slate-300 leading-relaxed">
+        Allow <strong class="text-emerald-400">MyDoctorG</strong> to send notifications so you never forget to take <strong id="medGatePendingName" class="text-cyan-300">your medicine</strong> on time.
+      </p>
+    </div>
+
+    <!-- Instructions shown ONLY if user previously clicked "Block" in browser -->
+    <div id="medGateBlockedSteps" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-left text-[11px] text-amber-200 space-y-1">
+      <p class="font-extrabold text-amber-300"><i class="fa-solid fa-lock-open mr-1"></i>Notifications are currently blocked in your browser:</p>
+      <p>1. Tap the <strong>Lock / Tune icon</strong> next to the website URL at the top.</p>
+      <p>2. Open <strong>Permissions → Notifications</strong> and switch it to <strong>Allow</strong>.</p>
+      <p>3. Tap <strong>Allow &amp; Confirm</strong> below.</p>
+    </div>
+
+    <div class="flex gap-2 pt-1">
+      <button type="button" onclick="skipNotifAndSaveMedicine()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+        Save Without Alert
+      </button>
+      <button id="medGateEnableBtn" type="button" onclick="enableNotificationsFromMedicineGate()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-bell"></i> <span>Enable</span>
       </button>
     </div>
   </div>
@@ -473,7 +501,6 @@
         City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
       </div>
 
-      <!-- SAVED VERIFIED LOCALITY QUICK-USE BOX -->
       <div id="savedLocalityQuickBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-bookmark mr-1"></i>Saved Verified Locality</span>
@@ -800,9 +827,53 @@ let targetWaterGlasses = 8;
 let activeMedAlert = null;
 let medReminderInterval = null;
 let swRegistration = null;
+let pendingMedDraft = null;
+let cachedPngIconUrl = null;
 
-// Mobile & Desktop Safe Logo URL (uses relative favicon/icon path instead of SVG data URI)
-const MYDOCTORG_LOGO_URL = "/favicon.ico";
+// Generates a crisp 192x192 PNG data URL on the fly so mobile browsers never drop notifications due to missing/SVG icons
+function getMyDoctorGPngIcon() {
+  if (cachedPngIconUrl) return cachedPngIconUrl;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 192;
+    c.height = 192;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#070b14';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 192, 192, 42);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(78, 32); ctx.lineTo(114, 32); ctx.lineTo(114, 78);
+    ctx.lineTo(160, 78); ctx.lineTo(160, 114); ctx.lineTo(114, 114);
+    ctx.lineTo(114, 160); ctx.lineTo(78, 160); ctx.lineTo(78, 114);
+    ctx.lineTo(32, 114); ctx.lineTo(32, 78); ctx.lineTo(78, 78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(42, 98);
+    ctx.lineTo(72, 98);
+    ctx.lineTo(86, 70);
+    ctx.lineTo(104, 124);
+    ctx.lineTo(118, 98);
+    ctx.lineTo(150, 98);
+    ctx.stroke();
+
+    cachedPngIconUrl = c.toDataURL('image/png');
+    return cachedPngIconUrl;
+  } catch (e) {
+    return '/favicon.ico';
+  }
+}
 
 const DEFAULT_WELCOME_HTML = `
   <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
@@ -963,18 +1034,23 @@ function useSavedVerifiedLocation() {
 }
 
 // ==========================================
-// SERVICE WORKER, LOGO NOTIFICATIONS & PERMISSION SYNC
+// NOTIFICATION LIFECYCLE: ON LOAD + ON + MEDICINE CLICK
 // ==========================================
 async function initMyDoctorGPushSystem() {
   if ('serviceWorker' in navigator) {
     try {
       swRegistration = await navigator.serviceWorker.register('/sw.js');
-    } catch (e) {
-      console.log('Service worker registration note:', e);
-    }
+    } catch (e) {}
   }
 
   updateNotifPermissionBadge();
+
+  // Ask user on first visit if permission is 'default' and they haven't dismissed it this session
+  if ('Notification' in window && window.isSecureContext && Notification.permission === 'default') {
+    if (!sessionStorage.getItem('mydoctorg_banner_dismissed')) {
+      document.getElementById('notifWelcomeBanner')?.classList.remove('hidden');
+    }
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
@@ -982,6 +1058,11 @@ async function initMyDoctorGPushSystem() {
     }
   });
   window.addEventListener('focus', updateNotifPermissionBadge);
+}
+
+function dismissWelcomeNotifBanner() {
+  sessionStorage.setItem('mydoctorg_banner_dismissed', '1');
+  document.getElementById('notifWelcomeBanner')?.classList.add('hidden');
 }
 
 async function allowMyDoctorGNotifications() {
@@ -998,20 +1079,15 @@ async function allowMyDoctorGNotifications() {
   if (Notification.permission === 'granted') {
     if (banner) banner.classList.add('hidden');
     await sendSystemNotificationWithLogo(
-      'MyDoctorG Notifications Active!',
-      'Alerts are enabled and working properly on this device.'
+      'MyDoctorG • Notifications Ready',
+      'You will now receive crisp medicine & health reminders right here.'
     );
     return;
   }
 
   if (Notification.permission === 'denied') {
-    const titleEl = document.getElementById('notifBannerTitle');
-    const descEl = document.getElementById('notifBannerDesc');
-    const primaryBtn = document.getElementById('notifBannerPrimaryBtn');
-    if (titleEl) titleEl.textContent = 'Chrome Permissions Check';
-    if (descEl) descEl.innerHTML = 'Chrome address bar ke <strong>Lock / Tune icon</strong> &gt; <strong>Permissions</strong> &gt; <strong>Notifications</strong> ko <strong>Allow</strong> karein (aur Phone Settings &gt; Apps &gt; Chrome &gt; Notifications ON rakhein), phir <strong>Check Again</strong> dabayein.';
-    if (primaryBtn) primaryBtn.textContent = 'Check Again';
-    if (banner) banner.classList.remove('hidden');
+    if (banner) banner.classList.add('hidden');
+    openMedicineNotifGateModal('your medicine reminders');
     return;
   }
 
@@ -1021,24 +1097,159 @@ async function allowMyDoctorGNotifications() {
     if (perm === 'granted') {
       if (banner) banner.classList.add('hidden');
       await sendSystemNotificationWithLogo(
-        'MyDoctorG Notifications Enabled!',
-        'You will now receive medicine & health alerts directly in your Notification Center.'
+        'MyDoctorG • Connected',
+        'Smart medicine reminders are now active in your Notification Center.'
       );
+    } else {
+      dismissWelcomeNotifBanner();
     }
   } catch (e) {}
+}
+
+// Called whenever user clicks the + button to add a medicine
+function handleAddMedicineClick() {
+  const nameInp = document.getElementById('rxMedNameInput');
+  const timingSel = document.getElementById('rxTimingSelect');
+  const timeInp = document.getElementById('rxTimeInput');
+  const name = (nameInp?.value || '').trim();
+  const timing = timingSel?.value || 'Morning (After Food)';
+  const alarmTime = (timeInp?.value || '').trim();
+
+  if (!name) {
+    nameInp?.focus();
+    return;
+  }
+
+  // If browser Notification API is unsupported or already granted -> save immediately & show confirmation notification
+  if (!('Notification' in window) || !window.isSecureContext || Notification.permission === 'granted') {
+    commitMedicineToSchedule({ name, timing, alarmTime }, true);
+    return;
+  }
+
+  // Otherwise (user blocked or ignored earlier) -> ask them nicely to enable medicine notifications!
+  pendingMedDraft = { name, timing, alarmTime };
+  openMedicineNotifGateModal(name);
+}
+
+function openMedicineNotifGateModal(medLabel = 'your medicine') {
+  const nameEl = document.getElementById('medGatePendingName');
+  const blockedBox = document.getElementById('medGateBlockedSteps');
+  const enableBtn = document.getElementById('medGateEnableBtn');
+
+  if (nameEl) nameEl.innerText = medLabel;
+
+  const isDenied = ('Notification' in window) && Notification.permission === 'denied';
+  if (blockedBox) blockedBox.classList.toggle('hidden', !isDenied);
+  if (enableBtn) {
+    enableBtn.innerHTML = isDenied
+      ? '<i class="fa-solid fa-rotate-right"></i> <span>Allow &amp; Confirm</span>'
+      : '<i class="fa-solid fa-bell"></i> <span>Enable</span>';
+  }
+
+  document.getElementById('medNotifEnableModal').classList.add('show');
+}
+
+async function enableNotificationsFromMedicineGate() {
+  if (!('Notification' in window) || !window.isSecureContext) {
+    toggleModal('medNotifEnableModal');
+    if (pendingMedDraft) {
+      commitMedicineToSchedule(pendingMedDraft, true);
+      pendingMedDraft = null;
+    }
+    return;
+  }
+
+  // Re-check permission in case user just toggled Allow in browser lock settings
+  if (Notification.permission === 'granted') {
+    updateNotifPermissionBadge();
+    toggleModal('medNotifEnableModal');
+    if (pendingMedDraft) {
+      commitMedicineToSchedule(pendingMedDraft, true);
+      pendingMedDraft = null;
+    } else {
+      await sendSystemNotificationWithLogo(
+        'MyDoctorG • Medicine Reminders On',
+        'Notifications are enabled! You will never miss a scheduled dose.'
+      );
+    }
+    return;
+  }
+
+  if (Notification.permission === 'default') {
+    try {
+      const perm = await Notification.requestPermission();
+      updateNotifPermissionBadge();
+      if (perm === 'granted') {
+        document.getElementById('notifWelcomeBanner')?.classList.add('hidden');
+        toggleModal('medNotifEnableModal');
+        if (pendingMedDraft) {
+          commitMedicineToSchedule(pendingMedDraft, true);
+          pendingMedDraft = null;
+        } else {
+          await sendSystemNotificationWithLogo(
+            'MyDoctorG • Medicine Reminders On',
+            'Notifications are enabled! You will never miss a scheduled dose.'
+          );
+        }
+        return;
+      }
+    } catch (e) {}
+  }
+
+  // Still denied -> keep modal open and highlight the browser Lock icon instruction
+  updateNotifPermissionBadge();
+  const blockedBox = document.getElementById('medGateBlockedSteps');
+  const enableBtn = document.getElementById('medGateEnableBtn');
+  if (blockedBox) blockedBox.classList.remove('hidden');
+  if (enableBtn) enableBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> <span>Check Again</span>';
+}
+
+function skipNotifAndSaveMedicine() {
+  toggleModal('medNotifEnableModal');
+  if (pendingMedDraft) {
+    commitMedicineToSchedule(pendingMedDraft, false);
+    pendingMedDraft = null;
+  }
+}
+
+async function commitMedicineToSchedule(draft, sendConfirmationNotif = true) {
+  const member = getActiveMember();
+  member.medications.push({
+    id: 'med_' + Date.now(),
+    name: draft.name,
+    timing: draft.timing,
+    alarmTime: draft.alarmTime,
+    takenToday: false,
+    lastNotifiedDate: '',
+    lastResetDate: new Date().toDateString()
+  });
+  const nameInp = document.getElementById('rxMedNameInput');
+  if (nameInp) nameInp.value = '';
+  saveFamilyVault();
+  renderRxScheduleList();
+  checkMedicineAlarms();
+
+  if (sendConfirmationNotif && ('Notification' in window) && Notification.permission === 'granted') {
+    const timeLabel = draft.alarmTime ? ` at ${formatTime12h(draft.alarmTime)}` : '';
+    await sendSystemNotificationWithLogo(
+      `Reminder Set • ${draft.name}`,
+      `Scheduled (${draft.timing})${timeLabel}. MyDoctorG will alert you right on time!`
+    );
+  }
 }
 
 async function sendSystemNotificationWithLogo(title, bodyText) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
+  const iconUrl = getMyDoctorGPngIcon();
   const options = {
     body: bodyText,
-    icon: MYDOCTORG_LOGO_URL,
-    badge: MYDOCTORG_LOGO_URL,
-    tag: 'mydoctorg-med-alert',
+    icon: iconUrl,
+    badge: iconUrl,
+    tag: 'mydoctorg-med-alert-' + Date.now(),
     renotify: true,
     requireInteraction: true,
-    vibrate: [200, 100, 200]
+    vibrate: [180, 90, 180]
   };
 
   try {
@@ -1088,29 +1299,11 @@ function updateNotifPermissionBadge() {
     btn.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold flex items-center gap-1 transition';
     if (banner) banner.classList.add('hidden');
   } else if (perm === 'denied') {
-    lbl.innerText = 'Browser Blocked';
+    lbl.innerText = 'Alerts Blocked';
     btn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
   } else {
     lbl.innerText = 'Enable Alerts';
     btn.className = 'px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
-    if (banner) banner.classList.remove('hidden');
-  }
-}
-
-async function requestMedNotificationPermission(showFeedback = false) {
-  if (!('Notification' in window)) {
-    if (showFeedback) triggerMedicineNotification({ id: 'test', name: 'Sample Vitamin', timing: 'Morning (After Food)', alarmTime: 'Now' }, 'Self');
-    return;
-  }
-  if (Notification.permission === 'default') {
-    try { await Notification.requestPermission(); } catch (e) {}
-  }
-  updateNotifPermissionBadge();
-  if (showFeedback && Notification.permission === 'granted') {
-    await sendSystemNotificationWithLogo(
-      'MyDoctorG Reminders Ready',
-      'You will be notified when it is medicine time Sir/Mam!'
-    );
   }
 }
 
@@ -1135,8 +1328,8 @@ function playReminderChime() {
 
 function triggerMedicineNotification(med, memberLabel = 'Self', memberId = null) {
   activeMedAlert = { medId: med.id, memberId: memberId || familyVault.activeId, med };
-  const titleText = `It's medicine time Sir/Mam!`;
-  const bodyText = `Time to take ${med.name} (${med.timing})${memberLabel !== 'Self' ? ` for ${memberLabel}` : ''}.`;
+  const titleText = `💊 Medicine Time • ${med.name}`;
+  const bodyText = `Take ${med.name} (${med.timing})${memberLabel !== 'Self' ? ` for ${memberLabel}` : ''}. Tap to mark taken.`;
 
   sendSystemNotificationWithLogo(titleText, bodyText);
 
@@ -1193,11 +1386,14 @@ function snoozeMedicineAlert() {
 }
 
 function testMedicineNotification() {
-  requestMedNotificationPermission(false);
+  if ('Notification' in window && window.isSecureContext && Notification.permission !== 'granted') {
+    openMedicineNotifGateModal('your test medicine alert');
+    return;
+  }
   const member = getActiveMember();
   const sampleMed = (member.medications || [])[0] || {
     id: 'test',
-    name: 'Morning Dose',
+    name: 'Morning Vitamin',
     timing: 'After Food',
     alarmTime: ''
   };
@@ -1805,31 +2001,6 @@ async function analyzeLabReport(){
   }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
 }
 
-function addActiveMedication(){
-  const nameInp = document.getElementById('rxMedNameInput');
-  const timingSel = document.getElementById('rxTimingSelect');
-  const timeInp = document.getElementById('rxTimeInput');
-  const name = (nameInp?.value || '').trim();
-  const alarmTime = (timeInp?.value || '').trim();
-  if (!name) return;
-
-  requestMedNotificationPermission(false);
-  const member = getActiveMember();
-  member.medications.push({
-    id: 'med_' + Date.now(),
-    name,
-    timing: timingSel.value,
-    alarmTime,
-    takenToday: false,
-    lastNotifiedDate: '',
-    lastResetDate: new Date().toDateString()
-  });
-  nameInp.value = '';
-  saveFamilyVault();
-  renderRxScheduleList();
-  checkMedicineAlarms();
-}
-
 function toggleMedTaken(medId){
   const member = getActiveMember();
   const med = (member.medications || []).find(m => m.id === medId);
@@ -1852,7 +2023,7 @@ function renderRxScheduleList(){
   if (!listEl) return;
   const meds = getActiveMember().medications || [];
   if (!meds.length) {
-    listEl.innerHTML = `<div class="ibox p-4 rounded-xl text-center text-xs text-slate-400">No active medicines logged for this member yet. Add medicines with an alarm time above to receive Sir/Mam notifications!</div>`;
+    listEl.innerHTML = `<div class="ibox p-4 rounded-xl text-center text-xs text-slate-400">No active medicines logged for this member yet. Add a medicine and tap <strong>+</strong> above to enable reminders!</div>`;
     return;
   }
   listEl.innerHTML = meds.map(m => `
