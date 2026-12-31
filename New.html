@@ -60,73 +60,62 @@ a { color: inherit; text-decoration: none; }
 .grid { display: grid; }
 .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .items-center { align-items: center; }
 .items-start { align-items: flex-start; }
 .justify-center { justify-content: center; }
 .justify-between { justify-content: space-between; }
-.justify-end { justify-content: flex-end; }
 .gap-1 { gap: 4px; }
 .gap-1\.5 { gap: 6px; }
 .gap-2 { gap: 8px; }
 .gap-2\.5 { gap: 10px; }
 .gap-3 { gap: 12px; }
 .gap-6 { gap: 24px; }
-.gap-8 { gap: 32px; }
 .mx-auto { margin-left: auto; margin-right: auto; }
-.my-1 { margin-top: 4px; margin-bottom: 4px; }
-.my-1\.5 { margin-top: 6px; margin-bottom: 6px; }
 .my-3 { margin-top: 12px; margin-bottom: 12px; }
-.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
 .mb-3 { margin-bottom: 12px; }
-.mt-0\.5 { margin-top: 2px; }
 .mt-1 { margin-top: 4px; }
 .mt-2 { margin-top: 8px; }
-.p-2 { padding: 8px; }
-.p-2\.5 { padding: 10px; }
-.p-3 { padding: 12px; }
+.mt-2\.5 { margin-top: 10px; }
 .p-3\.5 { padding: 14px; }
 .p-4 { padding: 16px; }
 .p-6 { padding: 24px; }
+.p-8 { padding: 32px; }
 .px-2 { padding-left: 8px; padding-right: 8px; }
+.px-2\.5 { padding-left: 10px; padding-right: 10px; }
 .px-3 { padding-left: 12px; padding-right: 12px; }
 .px-4 { padding-left: 16px; padding-right: 16px; }
 .px-6 { padding-left: 24px; padding-right: 24px; }
+.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
 .py-1 { padding-top: 4px; padding-bottom: 4px; }
+.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
 .py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
 .py-3 { padding-top: 12px; padding-bottom: 12px; }
-.pb-3 { padding-bottom: 12px; }
+.pb-2 { padding-bottom: 8px; }
 .pb-4 { padding-bottom: 16px; }
 .pr-1 { padding-right: 4px; }
 .w-full { width: 100%; }
 .w-[1280px] { width: 1280px; }
 .max-w-7xl { max-width: 80rem; }
 .h-20 { height: 80px; }
-.h-[650px] { height: 650px; }
 .h-[670px] { height: 670px; }
 .overflow-hidden { overflow: hidden; }
 .overflow-y-auto { overflow-y: auto; }
 .overflow-x-auto { overflow-x: auto; }
 .relative { position: relative; }
-.absolute { position: absolute; }
 .fixed { position: fixed; }
 .sticky { position: sticky; }
-.inset-0 { inset: 0; }
 .top-0 { top: 0; }
+.z-10 { z-index: 10; }
 .z-40 { z-index: 40; }
-.z-50 { z-index: 50; }
 .shrink-0 { flex-shrink: 0; }
-.min-w-0 { min-width: 0; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .text-center { text-align: center; }
-.text-left { text-align: left; }
+.space-y-1 > * + * { margin-top: 4px; }
 .space-y-1\.5 > * + * { margin-top: 6px; }
-.space-y-2 > * + * { margin-top: 8px; }
 .space-y-2\.5 > * + * { margin-top: 10px; }
 .space-y-3 > * + * { margin-top: 12px; }
-.space-y-3\.5 > * + * { margin-top: 14px; }
-.space-y-4 > * + * { margin-top: 16px; }
 
 .text-xs { font-size: 12px; }
 .text-sm { font-size: 14px; }
@@ -134,18 +123,15 @@ a { color: inherit; text-decoration: none; }
 .text-lg { font-size: 18px; }
 .text-xl { font-size: 20px; }
 .text-2xl { font-size: 24px; }
-.text-[9px] { font-size: 9px; }
 .text-[10px] { font-size: 10px; }
 .text-[11px] { font-size: 11px; }
-.font-bold { font-weight: 700; }
 .font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
 .font-extrabold { font-weight: 800; }
 .uppercase { text-transform: uppercase; }
 .tracking-wider { letter-spacing: .05em; }
-.leading-relaxed { line-height: 1.6; }
 .leading-tight { line-height: 1.2; }
 .underline { text-decoration: underline; }
-.whitespace-nowrap { white-space: nowrap; }
 
 .bg-clip-text { -webkit-background-clip: text; background-clip: text; }
 .text-transparent { color: transparent; }
@@ -153,71 +139,54 @@ a { color: inherit; text-decoration: none; }
 .bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--from, #059669), var(--to, #22d3ee)); }
 .from-emerald-400 { --from: #34d399; }
 .to-cyan-400 { --to: #22d3ee; }
-.from-emerald-500 { --from: #10b981; }
-.to-cyan-500 { --to: #06b6d4; }
 .from-emerald-600 { --from: #059669; }
-.from-cyan-500 { --from: #06b6d4; }
-.to-blue-500 { --to: #3b82f6; }
-.from-amber-400 { --from: #fbbf24; }
-.to-orange-500 { --to: #f97316; }
-.to-teal-500 { --to: #14b8a6; }
 
 .text-white { color: #fff; }
 .text-slate-100 { color: #f1f5f9; }
 .text-slate-200 { color: #e2e8f0; }
 .text-slate-300 { color: #cbd5e1; }
 .text-slate-400 { color: #94a3b8; }
+.text-slate-500 { color: #64748b; }
 .text-slate-950 { color: #020617; }
 .text-emerald-300 { color: #6ee7b7; }
 .text-emerald-400 { color: #34d399; }
 .text-cyan-300 { color: #67e8f9; }
-.text-cyan-400 { color: #22d3ee; }
 .text-amber-300 { color: #fcd34d; }
 .text-amber-400 { color: #fbbf24; }
 .text-rose-300 { color: #fda4af; }
 .text-rose-400 { color: #fb7185; }
-.text-rose-500 { color: #f43f5e; }
 .text-purple-300 { color: #d8b4fe; }
 .text-purple-400 { color: #c084fc; }
-.text-teal-300 { color: #5eead4; }
-.text-blue-300 { color: #93c5fd; }
-.text-indigo-300 { color: #a5b4fc; }
 .text-sky-400 { color: #38bdf8; }
-.text-orange-300 { color: #fdba74; }
 
-.bg-transparent { background: transparent; }
 .bg-slate-800 { background: #1e293b; }
-.bg-slate-900 { background: #0f172a; }
-.bg-slate-950 { background: #020617; }
-.bg-white { background: #fff; }
+.bg-slate-950\/85 { background: rgba(2,6,23,.85); }
+.bg-slate-950\/90 { background: rgba(2,6,23,.9); }
 .bg-emerald-500 { background: #10b981; }
-.bg-cyan-500 { background: #06b6d4; }
-.bg-rose-500 { background: #f43f5e; }
-.bg-purple-500 { background: #a855f7; }
+.bg-green-500 { background: #22c55e; }
 .bg-emerald-500\/10 { background: rgba(16,185,129,.1); }
 .bg-emerald-500\/15 { background: rgba(16,185,129,.15); }
 .bg-emerald-500\/20 { background: rgba(16,185,129,.2); }
 .bg-cyan-500\/10 { background: rgba(6,182,212,.1); }
 .bg-cyan-500\/15 { background: rgba(6,182,212,.15); }
-.bg-cyan-500\/25 { background: rgba(6,182,212,.25); }
+.bg-cyan-500\/20 { background: rgba(6,182,212,.2); }
 .bg-rose-500\/15 { background: rgba(244,63,94,.15); }
 .bg-rose-500\/20 { background: rgba(244,63,94,.2); }
 .bg-amber-500\/15 { background: rgba(245,158,11,.15); }
 .bg-purple-500\/15 { background: rgba(168,85,247,.15); }
 .bg-purple-500\/20 { background: rgba(168,85,247,.2); }
-.bg-slate-950\/85 { background: rgba(2,6,23,.85); }
-.bg-slate-950\/90 { background: rgba(2,6,23,.9); }
-.bg-black\/85 { background: rgba(0,0,0,.85); }
-.bg-black\/90 { background: rgba(0,0,0,.9); }
 
-.border { border: 1px solid #1e293b; }
 .border-b { border-bottom: 1px solid #1e293b; }
+.border-slate-700\/80 { border-color: rgba(51,65,85,.8); }
 .border-slate-800 { border-color: #1e293b; }
-.border-slate-700 { border-color: #334155; }
-.border-emerald-400 { border-color: #34d399; }
+.border-emerald-500\/20 { border-color: rgba(16,185,129,.2); }
+.border-emerald-500\/25 { border-color: rgba(16,185,129,.25); }
 .border-emerald-500\/30 { border-color: rgba(16,185,129,.3); }
+.border-emerald-500\/35 { border-color: rgba(16,185,129,.35); }
 .border-emerald-500\/40 { border-color: rgba(16,185,129,.4); }
+.border-rose-500\/30 { border-color: rgba(244,63,94,.3); }
 .border-rose-500\/40 { border-color: rgba(244,63,94,.4); }
+.border-cyan-500\/25 { border-color: rgba(6,182,212,.25); }
 .border-cyan-500\/30 { border-color: rgba(6,182,212,.3); }
 .border-amber-500\/35 { border-color: rgba(245,158,11,.35); }
 .border-purple-500\/35 { border-color: rgba(168,85,247,.35); }
@@ -228,24 +197,9 @@ a { color: inherit; text-decoration: none; }
 .rounded-2xl { border-radius: 16px; }
 .rounded-full { border-radius: 9999px; }
 .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,.4); }
-.shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); }
 .backdrop-blur-2xl { backdrop-filter: blur(24px); }
 
-.glass {
-  background: rgba(13,20,38,.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 24px;
-  box-shadow: 0 20px 50px -20px rgba(0,0,0,.6);
-}
-.ibox {
-  background: rgba(4,9,23,.8);
-  border: 1px solid rgba(51,65,85,.6);
-  color: #f8fafc;
-}
-
-input[type="text"], input[type="number"], input[type="time"], select, textarea {
+input[type="text"] {
   background: rgba(4,9,23,.8);
   border: 1px solid rgba(51,65,85,.6);
   border-radius: 12px;
@@ -254,53 +208,15 @@ input[type="text"], input[type="number"], input[type="time"], select, textarea {
   font-size: 14px;
   outline: none;
 }
-input:focus, select:focus, textarea:focus { border-color: #34d399; }
-input::placeholder, textarea::placeholder { color: #64748b; }
+input:focus, select:focus { border-color: #34d399; }
+input::placeholder { color: #64748b; }
 select option { background: #0f172a; color: #e2e8f0; }
-
-.bg-gradient-to-r, .bg-gradient-to-tr { color: #020617; font-weight: 800; }
-.px-3 { padding-left: 12px; padding-right: 12px; }
-.py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
-.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
-.px-2\.5 { padding-left: 10px; padding-right: 10px; }
-.px-3\.5 { padding-left: 14px; padding-right: 14px; }
-.px-6 { padding-left: 24px; padding-right: 24px; }
-.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
-.py-1 { padding-top: 4px; padding-bottom: 4px; }
-.px-1\.5 { padding-left: 6px; padding-right: 6px; }
-
-button.rounded-xl, button.rounded-full, button.rounded-lg, a.rounded-xl {
-  transition: background-color .2s, border-color .2s, color .2s, transform .15s;
-}
-button:active { transform: scale(.97); }
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transition: opacity .3s;
-}
-.modal.show { opacity: 1; pointer-events: auto; visibility: visible; }
-.modal > .glass { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
 
 #stageHeader { position: sticky; top: 0; z-index: 40; height: 80px; padding: 0 24px; background: rgba(2,6,23,.85); border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #stageTicker { background: rgba(2,6,23,.9); border-bottom: 1px solid rgba(30,41,59,.8); padding: 8px 0; overflow: hidden; }
-
 main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
 </style>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
@@ -483,6 +399,14 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
       verified: false
     }
   ];
+
+  function escapeAttr(val) {
+    return String(val || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
 
   // Disable live geolocation detection
   window.detectCity = function () {
@@ -692,11 +616,12 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     const digits = window.normalizeDoctorPhone(doc.phone || doc.whatsapp || doc.contact || "");
     if (!digits) return "";
 
-    const namePart = doc.name ? `Dr. ${doc.name.replace(/^dr\.?\s*/i, "")}` : "Doctor";
+    const cleanName = String(doc.name || "Doctor").replace(/^dr\.?\s*/i, "").trim();
     const specPart = doc.specialty ? ` (${doc.specialty})` : "";
     const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
-    const msg = `Namaste ${namePart}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
-    return `[https://wa.me/$](https://wa.me/$){digits}?text=${encodeURIComponent(msg)}`;
+    const msg = `Namaste Dr. ${cleanName}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
+    const url = `[https://wa.me/$](https://wa.me/$){digits}?text=${encodeURIComponent(msg)}`;
+    return /^https:\/\/wa\.me\/\d+\?text=/.test(url) ? url : "";
   };
 
   window.renderDoctorActionButtons = function (doc) {
@@ -711,7 +636,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
         : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Groq Fallback (Unverified)</span>`
       : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">No Phone</span>`;
 
-    if (!digits) {
+    if (!digits || !waHref) {
       return `
         <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
           <div class="flex items-center justify-between">${badge}</div>
@@ -727,10 +652,10 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
       <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
         <div class="flex items-center justify-between">${badge}</div>
         <div class="flex gap-2">
-          <a href="${telHref}" data-external-link="tel" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-extrabold text-center transition">
+          <a href="${escapeAttr(telHref)}" data-external-link="tel" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-extrabold text-center transition">
             <i class="fa-solid fa-phone mr-1"></i> Call (+${digits})
           </a>
-          <a href="${waHref}" target="_blank" rel="noopener noreferrer" data-external-link="wa" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center transition">
+          <a href="${escapeAttr(waHref)}" target="_blank" rel="noopener noreferrer" data-external-link="wa" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center transition">
             <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Book
           </a>
         </div>
@@ -746,7 +671,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     if (countEl) countEl.textContent = `(${doctors.length})`;
 
     if (!doctors.length) {
-      container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No doctors found for <b>${specialty}</b> in <b>${city}</b>.</div>`;
+      container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No doctors found for <b>${escapeAttr(specialty)}</b> in <b>${escapeAttr(city)}</b>.</div>`;
       return;
     }
 
@@ -755,10 +680,10 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
       return `
         <div data-mydoctorg-enriched="done" class="p-3.5 rounded-2xl ibox border-slate-700/80 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-extrabold text-sm text-slate-100">${doc.name || "Doctor"}</h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${doc.specialty || specialty}</span>
+            <h4 class="font-extrabold text-sm text-slate-100">${escapeAttr(doc.name || "Doctor")}</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${escapeAttr(doc.specialty || specialty)}</span>
           </div>
-          <p class="text-xs text-slate-400">${doc.clinic || "Clinic"} • ${doc.city || city}</p>
+          <p class="text-xs text-slate-400">${escapeAttr(doc.clinic || "Clinic")} • ${escapeAttr(doc.city || city)}</p>
           ${actions}
         </div>
       `;
@@ -788,7 +713,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     const specialty = (document.getElementById("searchSpecialty")?.value || "General Physician").trim();
 
     if (container) {
-      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching ${specialty} in ${city}...</p></div>`;
+      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching ${escapeAttr(specialty)} in ${escapeAttr(city)}...</p></div>`;
     }
 
     let doctors = await fetchFromSupabase(city, specialty);
@@ -878,6 +803,11 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     if (!anchor) return;
     const href = anchor.getAttribute("href");
     if (!href) return;
+
+    if (anchor.dataset.externalLink === "wa" && !/^https:\/\/wa\.me\/\d+\?text=/.test(href)) {
+      e.preventDefault();
+      return;
+    }
 
     const capBrowser = window.Capacitor?.Plugins?.Browser;
     if (anchor.dataset.externalLink === "wa" && capBrowser?.open) {
