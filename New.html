@@ -100,11 +100,11 @@ a { color: inherit; text-decoration: none; }
 .pb-4 { padding-bottom: 16px; }
 .pr-1 { padding-right: 4px; }
 .w-full { width: 100%; }
-.w-\[1280px\] { width: 1280px; }
+.w-[1280px] { width: 1280px; }
 .max-w-7xl { max-width: 80rem; }
 .h-20 { height: 80px; }
-.h-\[650px\] { height: 650px; }
-.h-\[670px\] { height: 670px; }
+.h-[650px] { height: 650px; }
+.h-[670px] { height: 670px; }
 .overflow-hidden { overflow: hidden; }
 .overflow-y-auto { overflow-y: auto; }
 .overflow-x-auto { overflow-x: auto; }
@@ -134,9 +134,9 @@ a { color: inherit; text-decoration: none; }
 .text-lg { font-size: 18px; }
 .text-xl { font-size: 20px; }
 .text-2xl { font-size: 24px; }
-.text-\[9px\] { font-size: 9px; }
-.text-\[10px\] { font-size: 10px; }
-.text-\[11px\] { font-size: 11px; }
+.text-[9px] { font-size: 9px; }
+.text-[10px] { font-size: 10px; }
+.text-[11px] { font-size: 11px; }
 .font-bold { font-weight: 700; }
 .font-semibold { font-weight: 600; }
 .font-extrabold { font-weight: 800; }
@@ -453,14 +453,38 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
 </div>
 </main>
 
-<!-- ===== MYDOCTORG SUPABASE-FIRST + GROQ FALLBACK BOOKING ENGINE ===== -->
+<!-- ===== MYDOCTORG BOOKING ENGINE + GROQ FALLBACK + SUPABASE LOOKUP ===== -->
 <script>
 (function () {
   const DEFAULT_CC = "91";
   const VERIFIED_CACHE = new Map();
+  const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+  const GROQ_MODEL = "openai/gpt-oss-20b";
   let observer = null;
   let enrichTimer = null;
 
+  const FALLBACK_DOCTORS = [
+    {
+      name: "Dr. Ananya Rao",
+      specialty: "General Physician",
+      city: "Bengaluru",
+      clinic: "Indiranagar Care Clinic",
+      phone: "919800000001",
+      source: "fallback",
+      verified: false
+    },
+    {
+      name: "Dr. Vikram Nair",
+      specialty: "General Physician",
+      city: "Bengaluru",
+      clinic: "Koramangala Health Hub",
+      phone: "919800000002",
+      source: "fallback",
+      verified: false
+    }
+  ];
+
+  // Disable live geolocation detection
   window.detectCity = function () {
     const cityInput = document.getElementById("searchCity");
     if (cityInput && !cityInput.value.trim()) {
@@ -511,6 +535,95 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
   function normalizeNameKey(name = "", city = "") {
     return `${String(name).toLowerCase().replace(/\bdr\.?\b/g, "").replace(/[^a-z0-9]/g, "")}|${String(city).toLowerCase().trim()}`;
   }
+
+  function getGroqApiKey() {
+    return (
+      window.GROQ_API_KEY ||
+      localStorage.getItem("mydoctorg_groq_key") ||
+      localStorage.getItem("groq_api_key") ||
+      ""
+    ).trim();
+  }
+
+  function safeParseDoctorsJson(rawContent) {
+    if (!rawContent || typeof rawContent !== "string") return [];
+    const cleaned = rawContent
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/```$/i, "")
+      .trim();
+
+    const parsed = JSON.parse(cleaned);
+    const list = Array.isArray(parsed) ? parsed : parsed.doctors;
+    if (!Array.isArray(list)) return [];
+
+    return list
+      .map((doc) => ({
+        name: String(doc.name || "").trim(),
+        specialty: String(doc.specialty || "").trim(),
+        city: String(doc.city || "").trim(),
+        clinic: String(doc.clinic || "").trim(),
+        phone: String(doc.phone || "").replace(/\D/g, ""),
+        source: "groq_fallback",
+        verified: false
+      }))
+      .filter((doc) => doc.name);
+  }
+
+  window.fetchGroqDoctors = async function (city = "Bengaluru", specialty = "General Physician") {
+    const apiKey = getGroqApiKey();
+    if (!apiKey) {
+      console.warn("[MyDoctorG] Groq API key missing. Set window.GROQ_API_KEY or localStorage.mydoctorg_groq_key.");
+      return [];
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const response = await fetch(GROQ_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a directory helper for MyDoctorG. Return ONLY valid JSON in the shape " +
+                '{"doctors":[{"name":"","specialty":"","city":"","clinic":"","phone":""}]}. ' +
+                "Do not invent real personal phone numbers; leave phone empty if unverified."
+            },
+            {
+              role: "user",
+              content: `List up to 5 ${specialty} specialists or clinics in ${city} for directory fallback.`
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        console.warn(`[MyDoctorG] Groq API error ${response.status}:`, errText);
+        return [];
+      }
+
+      const data = await response.json();
+      const content = data?.choices?.[0]?.message?.content || "";
+      return safeParseDoctorsJson(content);
+    } catch (err) {
+      console.warn("[MyDoctorG] fetchGroqDoctors failed:", err);
+      return [];
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
 
   window.resolveDoctorContact = async function (doc = {}) {
     const name = (doc.name || "").trim();
@@ -583,7 +696,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     const specPart = doc.specialty ? ` (${doc.specialty})` : "";
     const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
     const msg = `Namaste ${namePart}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
-    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    return `[https://wa.me/$](https://wa.me/$){digits}?text=${encodeURIComponent(msg)}`;
   };
 
   window.renderDoctorActionButtons = function (doc) {
@@ -623,6 +736,74 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
         </div>
       </div>
     `;
+  };
+
+  function renderDoctorCards(doctors, city, specialty) {
+    const container = document.getElementById("doctorResults");
+    const countEl = document.getElementById("docResultCount");
+    if (!container) return;
+
+    if (countEl) countEl.textContent = `(${doctors.length})`;
+
+    if (!doctors.length) {
+      container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No doctors found for <b>${specialty}</b> in <b>${city}</b>.</div>`;
+      return;
+    }
+
+    container.innerHTML = doctors.map((doc) => {
+      const actions = window.renderDoctorActionButtons(doc);
+      return `
+        <div data-mydoctorg-enriched="done" class="p-3.5 rounded-2xl ibox border-slate-700/80 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-extrabold text-sm text-slate-100">${doc.name || "Doctor"}</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${doc.specialty || specialty}</span>
+          </div>
+          <p class="text-xs text-slate-400">${doc.clinic || "Clinic"} • ${doc.city || city}</p>
+          ${actions}
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function fetchFromSupabase(city, specialty) {
+    const sb = getSupabaseClient();
+    if (!sb || typeof sb.from !== "function") return [];
+
+    let query = sb.from("doctors").select("name, specialty, city, clinic, phone, verified").limit(10);
+    if (city) query = query.ilike("city", `%${city}%`);
+    if (specialty) query = query.ilike("specialty", `%${specialty}%`);
+
+    const { data, error } = await query;
+    if (error || !Array.isArray(data)) return [];
+    return data.map((row) => ({
+      ...row,
+      source: "supabase",
+      verified: row.verified !== false
+    }));
+  }
+
+  window.searchDocs = async function () {
+    const container = document.getElementById("doctorResults");
+    const city = (document.getElementById("searchCity")?.value || "Bengaluru").trim();
+    const specialty = (document.getElementById("searchSpecialty")?.value || "General Physician").trim();
+
+    if (container) {
+      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching ${specialty} in ${city}...</p></div>`;
+    }
+
+    let doctors = await fetchFromSupabase(city, specialty);
+    if (!doctors.length) {
+      doctors = await window.fetchGroqDoctors(city, specialty);
+    }
+    if (!doctors.length) {
+      doctors = FALLBACK_DOCTORS.filter((d) => d.city.toLowerCase().includes(city.toLowerCase()) || city === "Bengaluru");
+    }
+
+    renderDoctorCards(doctors, city, specialty);
+  };
+
+  window.startFindDoctorWizard = function () {
+    return window.searchDocs();
   };
 
   async function enrichCard(card) {
@@ -680,8 +861,8 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     "openMedicalIdCard", "generateVisitSummary", "openSosModal",
     "openAddFamilyMemberModal", "openLogoutConfirmModal", "openChatHistoryModal",
     "startNewChat", "toggleAutoSpeak", "quickSymptomPrompt", "sendChat",
-    "toggleSavedView", "openNearbyCare", "startFindDoctorWizard",
-    "searchDocs", "openProfileModal", "calcHealthPlan", "switchFamilyMember"
+    "toggleSavedView", "openNearbyCare", "openProfileModal",
+    "calcHealthPlan", "switchFamilyMember", "updateSavedBtn", "checkScroll"
   ];
 
   fallbackHandlers.forEach((fnName) => {
