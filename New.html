@@ -8,19 +8,13 @@
 <title>MyDoctorG — Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
   html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;min-width:1280px}
   body{font-family:'Plus Jakarta Sans',sans-serif;min-width:1280px;overflow-x:auto;margin:0;min-height:100vh;background:#070b14;color:#f1f5f9;display:flex;flex-direction:column}
   .glass{background:rgba(13,20,38,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:1.5rem}
   .ibox{background:rgba(4,9,23,0.8);border:1px solid rgba(51,65,85,0.6);color:#f8fafc}
-  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-  .marquee-track{display:flex;width:max-content;animation:marqueeScroll 36s linear infinite}
-  .marquee-wrap:hover .marquee-track{animation-play-state:paused}
   input[type="text"],select{background:rgba(4,9,23,.8);border:1px solid rgba(51,65,85,.6);border-radius:12px;color:#f8fafc;outline:none}
   input:focus,select:focus{border-color:#34d399}
   select option{background:#0f172a;color:#e2e8f0}
@@ -30,58 +24,29 @@
 </head>
 <body>
 
-<header id="stageHeader" class="sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-6 h-20 flex items-center justify-between gap-4">
+<header class="sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-6 h-20 flex items-center justify-between gap-4">
   <div class="flex items-center gap-3 shrink-0">
-    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-slate-950 text-lg shadow-lg"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-slate-950 text-lg shadow-lg">
+      <i class="fa-solid fa-heart-pulse"></i>
+    </div>
     <div>
       <h1 class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1>
       <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Smart Clinic Companion</p>
     </div>
   </div>
   <div class="flex items-center gap-2.5 shrink-0">
-    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ibox border-purple-500/35">
-      <i class="fa-solid fa-people-roof text-purple-400 text-xs"></i>
-      <select id="familyMemberSelect" class="bg-transparent border-0 text-xs font-extrabold text-purple-300 cursor-pointer max-w-[155px]">
-        <option value="Self">Self</option>
-      </select>
-    </div>
-    <button onclick="openMedicalIdCard()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold flex items-center gap-1.5">
-      <i class="fa-solid fa-qrcode"></i> <span>Doctor QR Pass</span>
-    </button>
-    <button onclick="generateVisitSummary()" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold flex items-center gap-1.5">
-      <i class="fa-solid fa-file-medical"></i> <span>Visit Summary</span>
-    </button>
-    <button onclick="openSosModal()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-extrabold flex items-center gap-1.5">
-      <i class="fa-solid fa-truck-medical"></i> <span>SOS</span>
-    </button>
+    <a href="tel:112" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-extrabold flex items-center gap-1.5">
+      <i class="fa-solid fa-truck-medical"></i> <span>SOS 112</span>
+    </a>
   </div>
 </header>
 
-<div id="stageTicker" class="marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-2 overflow-hidden flex items-center">
-  <span class="px-3 py-0.5 ml-4 mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider shrink-0">Health Pulse</span>
-  <div class="overflow-hidden flex-1">
-    <div class="marquee-track text-xs text-slate-300 font-medium">
-      <div class="flex items-center gap-8 pr-8">
-        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times for automatic reminders.</span>
-        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Generate your 2-Hour Live Doctor QR Pass before visiting a clinic.</span>
-        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Check Jan Aushadhi generic equivalents to save up to 70%.</span>
-      </div>
-      <div class="flex items-center gap-8 pr-8" aria-hidden="true">
-        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times for automatic reminders.</span>
-        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Generate your 2-Hour Live Doctor QR Pass before visiting a clinic.</span>
-        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Check Jan Aushadhi generic equivalents to save up to 70%.</span>
-      </div>
-    </div>
-  </div>
-</div>
-
 <main class="w-[1280px] max-w-7xl mx-auto p-6 grid grid-cols-2 gap-6">
   <!-- MODULE 1: AI ASSISTANT -->
-  <div id="stageBox1" class="glass p-6 flex flex-col h-[670px]">
+  <div class="glass p-6 flex flex-col h-[670px]">
     <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
       <h3 class="font-extrabold text-base flex items-center gap-2">
         <i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant
-        <span id="chatMemberTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">Self</span>
       </h3>
       <div class="flex items-center gap-1.5">
         <button onclick="startNewChat()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-300 hover:text-emerald-400 font-bold">New</button>
@@ -95,13 +60,8 @@
     </div>
     <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-3 flex flex-col">
       <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">
-        Hello! Describe your symptoms in English, Hinglish, Hindi, or Kannada.
+        Hello! Describe your symptoms. AI can suggest specialists, while verified clinic call numbers come from your directory.
       </div>
-    </div>
-    <div class="flex gap-1.5 overflow-x-auto pb-2">
-      <button type="button" onclick="quickSymptomPrompt('I have mild fever and body ache since yesterday. What should I do?')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Fever &amp; Ache</button>
-      <button type="button" onclick="quickSymptomPrompt('I am having acidity and stomach bloating after meals.')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Acidity</button>
-      <button type="button" onclick="quickSymptomPrompt('I have a throbbing headache and eye strain.')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Headache</button>
     </div>
     <div class="flex gap-3">
       <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-4 py-3 rounded-xl text-sm">
@@ -111,16 +71,13 @@
     </div>
   </div>
 
-  <!-- MODULE 2: SPECIALIST FINDER -->
-  <div id="stageBox2" class="glass p-6 flex flex-col h-[670px] relative">
+  <!-- MODULE 2: SPECIALIST FINDER (CALL-FIRST) -->
+  <div class="glass p-6 flex flex-col h-[670px] relative">
     <div class="flex justify-between items-center border-b pb-4 border-slate-800">
       <h3 class="font-extrabold text-base flex items-center gap-2">
-        <i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder
+        <i class="fa-solid fa-phone-volume text-emerald-400"></i> Specialist Finder
         <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span>
       </h3>
-      <span class="text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400">
-        <i class="fa-solid fa-star mr-1"></i> Saved (<span id="savedCount">0</span>)
-      </span>
     </div>
     <div class="grid grid-cols-2 gap-3 my-3">
       <div>
@@ -133,11 +90,11 @@
       </div>
     </div>
     <button onclick="searchDocs()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm mb-3">
-      Find Doctor
+      Find Doctor &amp; Call Number
     </button>
     <div id="doctorResults" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
       <div class="p-8 text-center text-slate-400">
-        <p class="text-xs">Enter city &amp; specialty, then click <b>Find Doctor</b>.</p>
+        <p class="text-xs">Enter city &amp; specialty, then click <b>Find Doctor &amp; Call Number</b>.</p>
       </div>
     </div>
   </div>
@@ -146,13 +103,13 @@
 <script>
 (function () {
   const DEFAULT_CC = "91";
-  const VERIFIED_CACHE = new Map();
   const chatHistory = [];
 
-  const FALLBACK_DOCTORS = [
-    { name: "Dr. Ananya Rao", specialty: "General Physician", city: "Bengaluru", clinic: "Indiranagar Care Clinic", phone: "919800000001", source: "fallback", verified: false },
-    { name: "Dr. Vikram Nair", specialty: "General Physician", city: "Bengaluru", clinic: "Koramangala Health Hub", phone: "919800000002", source: "fallback", verified: false }
-  ];
+  // Optional: set window.SUPABASE_URL and window.SUPABASE_ANON_KEY before this script if using Supabase directly
+  let sbClient = null;
+  if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+    sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  }
 
   function escapeAttr(val) {
     return String(val || "")
@@ -162,26 +119,12 @@
       .replace(/>/g, "&gt;");
   }
 
-  // Live location detection disabled
+  // Disable live geolocation detection
   window.detectCity = function () {
     const el = document.getElementById("searchCity");
     if (el && !el.value.trim()) el.value = "Bengaluru";
     return Promise.resolve(el ? el.value : "Bengaluru");
   };
-
-  if (navigator.geolocation && !navigator.geolocation.__mydoctorgDisabled) {
-    try {
-      Object.defineProperty(navigator, "geolocation", {
-        value: {
-          __mydoctorgDisabled: true,
-          getCurrentPosition(_ok, err) { if (typeof err === "function") err({ code: 1, message: "Live location disabled" }); },
-          watchPosition() { return 0; },
-          clearWatch() {}
-        },
-        configurable: true
-      });
-    } catch (_) {}
-  }
 
   window.normalizeDoctorPhone = function (raw = "", cc = DEFAULT_CC) {
     const digits = String(raw || "").replace(/\D/g, "");
@@ -194,60 +137,77 @@
   window.getDoctorWhatsAppUrl = function (doc) {
     const digits = window.normalizeDoctorPhone(doc?.phone || "");
     if (!digits) return "";
-    const cleanName = String(doc.name || "Doctor").replace(/^dr\.?\s*/i, "").trim();
-    const specPart = doc.specialty ? ` (${doc.specialty})` : "";
-    const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
-    const msg = `Namaste Dr. ${cleanName}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
-    const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
-    return /^https:\/\/wa\.me\/\d+\?text=/.test(url) ? url : "";
+    const msg = `Namaste ${doc.name || "Doctor"}, I found you on MyDoctorG for an appointment.`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   };
 
-  window.renderDoctorActionButtons = function (doc) {
+  // Call-first action renderer: shows phone number + tel: button; WhatsApp is optional
+  window.renderDoctorCallAction = function (doc) {
     const digits = window.normalizeDoctorPhone(doc?.phone || "");
-    const telHref = digits ? `tel:+${digits}` : "";
-    const waHref = window.getDoctorWhatsAppUrl(doc);
-    const isVerified = doc?.source === "supabase" || doc?.verified === true;
+    const isVerified = doc?.verified === true && doc?.source === "supabase";
+    const waHref = doc?.whatsappOptIn && digits ? window.getDoctorWhatsAppUrl(doc) : "";
 
-    const badge = digits
-      ? isVerified
-        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Verified (Supabase)</span>`
-        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Groq Fallback (Unverified)</span>`
-      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">No Phone</span>`;
-
-    if (!digits || !waHref) {
-      return `<div class="mt-2.5 space-y-1.5">${badge}<div class="flex gap-2"><button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold">No Call</button><button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold">No WhatsApp</button></div></div>`;
+    if (!digits || !isVerified) {
+      return `
+        <div class="mt-2.5 space-y-1.5">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+            Verified phone not available
+          </span>
+          <div class="text-xs text-slate-400">
+            AI suggestions cannot invent unverified call numbers. Add verified clinic desk numbers in Supabase.
+          </div>
+        </div>
+      `;
     }
 
     return `
-      <div class="mt-2.5 space-y-1.5">
-        <div>${badge}</div>
+      <div class="mt-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-extrabold text-emerald-300">+${escapeAttr(digits)}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+            Verified Clinic Line
+          </span>
+        </div>
         <div class="flex gap-2">
-          <a href="${escapeAttr(telHref)}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold text-center">
-            <i class="fa-solid fa-phone mr-1"></i> Call (+${digits})
+          <a href="tel:+${escapeAttr(digits)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold text-center transition">
+            <i class="fa-solid fa-phone mr-1"></i> Call Now
           </a>
-          <a href="${escapeAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center">
-            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Book
-          </a>
+          ${
+            waHref
+              ? `<a href="${escapeAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl ibox text-slate-200 text-xs font-bold text-center">WhatsApp</a>`
+              : ""
+          }
         </div>
       </div>
     `;
   };
 
-  function getSupabaseClient() {
-    if (window.supabaseClient) return window.supabaseClient;
-    if (window.sb) return window.sb;
-    return null;
-  }
-
-  async function fetchFromSupabase(city, specialty) {
-    const sb = getSupabaseClient();
+  async function fetchVerifiedDoctorsFromSupabase(city, specialty) {
+    const sb = window.supabaseClient || window.sb || sbClient;
     if (!sb || typeof sb.from !== "function") return [];
-    let query = sb.from("doctors").select("name, specialty, city, clinic, phone, verified").limit(10);
+
+    let query = sb
+      .from("doctors")
+      .select("name, specialty, city, clinic, phone, verified, whatsapp_opt_in")
+      .eq("verified", true)
+      .limit(10);
+
     if (city) query = query.ilike("city", `%${city}%`);
     if (specialty) query = query.ilike("specialty", `%${specialty}%`);
+
     const { data, error } = await query;
     if (error || !Array.isArray(data)) return [];
-    return data.map((r) => ({ ...r, source: "supabase", verified: r.verified !== false }));
+
+    return data.map((row) => ({
+      name: row.name,
+      specialty: row.specialty,
+      city: row.city,
+      clinic: row.clinic,
+      phone: row.phone,
+      verified: true,
+      source: "supabase",
+      whatsappOptIn: Boolean(row.whatsapp_opt_in)
+    }));
   }
 
   function safeParseDoctorsJson(rawContent) {
@@ -256,20 +216,22 @@
     const parsed = JSON.parse(cleaned);
     const list = Array.isArray(parsed) ? parsed : parsed.doctors;
     if (!Array.isArray(list)) return [];
+
     return list
       .map((doc) => ({
         name: String(doc.name || "").trim(),
         specialty: String(doc.specialty || "").trim(),
         city: String(doc.city || "").trim(),
         clinic: String(doc.clinic || "").trim(),
-        phone: String(doc.phone || "").replace(/\D/g, ""),
-        source: "groq_fallback",
-        verified: false
+        phone: "", // Never accept unverified AI-generated phone numbers
+        verified: false,
+        source: "groq_suggestion",
+        whatsappOptIn: false
       }))
       .filter((doc) => doc.name);
   }
 
-  window.fetchGroqDoctors = async function (city = "Bengaluru", specialty = "General Physician") {
+  async function fetchGroqDoctorSuggestions(city, specialty) {
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -279,11 +241,13 @@
           messages: [
             {
               role: "system",
-              content: 'Return ONLY valid JSON: {"doctors":[{"name":"","specialty":"","city":"","clinic":"","phone":""}]}. Leave phone empty if unverified.'
+              content:
+                'Return ONLY valid JSON: {"doctors":[{"name":"","specialty":"","city":"","clinic":""}]}. ' +
+                "Do NOT include or invent phone numbers."
             },
             {
               role: "user",
-              content: `List up to 5 ${specialty} specialists or clinics in ${city} for directory fallback.`
+              content: `Suggest up to 5 ${specialty} specialists or clinics in ${city}.`
             }
           ]
         })
@@ -292,16 +256,22 @@
       const data = await res.json();
       return safeParseDoctorsJson(data?.reply || "");
     } catch (err) {
-      console.warn("[MyDoctorG] fetchGroqDoctors proxy failed:", err);
+      console.warn("[MyDoctorG] Groq suggestion lookup failed:", err);
       return [];
     }
-  };
+  }
 
   function renderDoctorCards(doctors, city, specialty) {
     const container = document.getElementById("doctorResults");
     const countEl = document.getElementById("docResultCount");
     if (!container) return;
+
     if (countEl) countEl.textContent = `(${doctors.length})`;
+
+    if (!doctors.length) {
+      container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No specialists found for <b>${escapeAttr(specialty)}</b> in <b>${escapeAttr(city)}</b>.</div>`;
+      return;
+    }
 
     container.innerHTML = doctors.map((doc) => `
       <div class="p-3.5 rounded-2xl ibox border-slate-700/80 space-y-1">
@@ -310,7 +280,7 @@
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${escapeAttr(doc.specialty || specialty)}</span>
         </div>
         <p class="text-xs text-slate-400">${escapeAttr(doc.clinic || "Clinic")} • ${escapeAttr(doc.city || city)}</p>
-        ${window.renderDoctorActionButtons(doc)}
+        ${window.renderDoctorCallAction(doc)}
       </div>
     `).join("");
   }
@@ -321,17 +291,14 @@
     const specialty = (document.getElementById("searchSpecialty")?.value || "General Physician").trim();
 
     if (container) {
-      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching ${escapeAttr(specialty)} in ${escapeAttr(city)}...</p></div>`;
+      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Checking verified directory &amp; AI suggestions for ${escapeAttr(city)}...</p></div>`;
     }
 
-    const cacheKey = `${city.toLowerCase()}|${specialty.toLowerCase()}`;
-    let doctors = VERIFIED_CACHE.get(cacheKey) || [];
+    let doctors = await fetchVerifiedDoctorsFromSupabase(city, specialty);
+    if (!doctors.length) {
+      doctors = await fetchGroqDoctorSuggestions(city, specialty);
+    }
 
-    if (!doctors.length) doctors = await fetchFromSupabase(city, specialty);
-    if (!doctors.length) doctors = await window.fetchGroqDoctors(city, specialty);
-    if (!doctors.length) doctors = FALLBACK_DOCTORS.map((d) => ({ ...d, city, specialty }));
-
-    VERIFIED_CACHE.set(cacheKey, doctors);
     renderDoctorCards(doctors, city, specialty);
   };
 
@@ -363,7 +330,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [
-            { role: "system", content: `You are MyDoctorG AI Assistant. Reply concisely in ${lang} with safe general guidance and red-flag advice.` },
+            { role: "system", content: `You are MyDoctorG AI Assistant. Reply concisely in ${lang} with safe general guidance.` },
             ...chatHistory.slice(-8)
           ]
         })
@@ -377,12 +344,6 @@
     }
   };
 
-  window.quickSymptomPrompt = function (prompt) {
-    const input = document.getElementById("chatInput");
-    if (input) input.value = prompt;
-    window.sendChat();
-  };
-
   window.startNewChat = function () {
     chatHistory.length = 0;
     const box = document.getElementById("chatBox");
@@ -390,12 +351,6 @@
       box.innerHTML = `<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">New session started. Describe your symptoms.</div>`;
     }
   };
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    });
-  }
 })();
 </script>
 </body>
