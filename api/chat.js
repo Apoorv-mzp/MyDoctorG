@@ -3,8 +3,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  let body = {};
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    if (typeof req.body === 'string') {
+      body = req.body.trim() ? JSON.parse(req.body) : {};
+    } else if (req.body && typeof req.body === 'object') {
+      body = req.body;
+    }
+  } catch {
+    return res.status(400).json({ error: 'Invalid JSON request body' });
+  }
+
+  try {
     const { messages, model, responseFormat } = body;
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -44,6 +54,7 @@ export default async function handler(req, res) {
     const reply = data.choices?.[0]?.message?.content || '';
     return res.status(200).json({ reply });
   } catch (error) {
-    return res.status(500).json({ error: error?.message || 'Internal Server Error' });
+    const status = error?.name === 'TimeoutError' ? 504 : 500;
+    return res.status(status).json({ error: error?.message || 'Internal Server Error' });
   }
 }

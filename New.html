@@ -60,7 +60,7 @@
     </div>
     <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-3 flex flex-col">
       <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">
-        Hello! Describe your symptoms. AI can suggest specialists, while verified clinic call numbers come from your directory.
+        Hello! Describe your symptoms. Real clinic numbers come from Supabase or Google Places, with AI suggestions as fallback.
       </div>
     </div>
     <div class="flex gap-3">
@@ -105,10 +105,11 @@
   const DEFAULT_CC = "91";
   const chatHistory = [];
 
-  // Optional: set window.SUPABASE_URL and window.SUPABASE_ANON_KEY before this script if using Supabase directly
+  // Optional: set window.SUPABASE_URL and window.SUPABASE_ANON_KEY to prioritize verified Supabase rows
   let sbClient = null;
   if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
     sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    window.supabaseClient = sbClient;
   }
 
   function escapeAttr(val) {
@@ -119,7 +120,7 @@
       .replace(/>/g, "&gt;");
   }
 
-  // Disable live geolocation detection
+  // Manual city entry only; live geolocation is disabled
   window.detectCity = function () {
     const el = document.getElementById("searchCity");
     if (el && !el.value.trim()) el.value = "Bengaluru";
@@ -141,31 +142,33 @@
     return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   };
 
-  // Call-first action renderer: shows phone number + tel: button; WhatsApp is optional
   window.renderDoctorCallAction = function (doc) {
     const digits = window.normalizeDoctorPhone(doc?.phone || "");
-    const isVerified = doc?.verified === true && doc?.source === "supabase";
+    const isRealNumber = Boolean(digits) && (doc?.source === "supabase" || doc?.source === "google_places");
     const waHref = doc?.whatsappOptIn && digits ? window.getDoctorWhatsAppUrl(doc) : "";
 
-    if (!digits || !isVerified) {
+    if (!isRealNumber) {
       return `
         <div class="mt-2.5 space-y-1.5">
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
-            Verified phone not available
+            Phone number not available
           </span>
           <div class="text-xs text-slate-400">
-            AI suggestions cannot invent unverified call numbers. Add verified clinic desk numbers in Supabase.
+            AI suggestions cannot invent call numbers. Enable Google Places or add verified rows in Supabase.
           </div>
         </div>
       `;
     }
 
+    const sourceLabel = doc.source === "google_places" ? "Google Listing" : "Verified Clinic Line";
+    const shownNumber = doc.displayPhone || `+${digits}`;
+
     return `
       <div class="mt-2.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-mono font-extrabold text-emerald-300">+${escapeAttr(digits)}</span>
+          <span class="text-xs font-mono font-extrabold text-emerald-300">${escapeAttr(shownNumber)}</span>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
-            Verified Clinic Line
+            ${sourceLabel}
           </span>
         </div>
         <div class="flex gap-2">
@@ -210,6 +213,18 @@
     }));
   }
 
+  async function fetchGooglePlacesDoctors(city, specialty) {
+    try {
+      const params = new URLSearchParams({ city, specialty });
+      const res = await fetch(`/api/doctors?${params.toString()}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data.doctors) ? data.doctors : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   function safeParseDoctorsJson(rawContent) {
     if (!rawContent || typeof rawContent !== "string") return [];
     const cleaned = rawContent.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
@@ -223,7 +238,7 @@
         specialty: String(doc.specialty || "").trim(),
         city: String(doc.city || "").trim(),
         clinic: String(doc.clinic || "").trim(),
-        phone: "", // Never accept unverified AI-generated phone numbers
+        phone: "",
         verified: false,
         source: "groq_suggestion",
         whatsappOptIn: false
@@ -291,13 +306,12 @@
     const specialty = (document.getElementById("searchSpecialty")?.value || "General Physician").trim();
 
     if (container) {
-      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Checking verified directory &amp; AI suggestions for ${escapeAttr(city)}...</p></div>`;
+      container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching verified directory, Google Places &amp; AI for ${escapeAttr(city)}...</p></div>`;
     }
 
     let doctors = await fetchVerifiedDoctorsFromSupabase(city, specialty);
-    if (!doctors.length) {
-      doctors = await fetchGroqDoctorSuggestions(city, specialty);
-    }
+    if (!doctors.length) doctors = await fetchGooglePlacesDoctors(city, specialty);
+    if (!doctors.length) doctors = await fetchGroqDoctorSuggestions(city, specialty);
 
     renderDoctorCards(doctors, city, specialty);
   };
@@ -351,6 +365,12 @@
       box.innerHTML = `<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">New session started. Describe your symptoms.</div>`;
     }
   };
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
 })();
 </script>
 </body>

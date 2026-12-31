@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mydoctorg-v5';
+const CACHE_NAME = 'mydoctorg-v6';
 const ASSETS_TO_CACHE = [
   '/',
   '/New.html',
@@ -24,12 +24,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Fetch: Same-origin network-first; let external APIs (Groq/Supabase/CDNs) bypass SW
+// 3. Fetch: Same-origin network-first; bypass external APIs and /api/* routes
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(event.request)
