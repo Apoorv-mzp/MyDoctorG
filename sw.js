@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mydoctorg-v4';
+const CACHE_NAME = 'mydoctorg-v5';
 const ASSETS_TO_CACHE = [
   '/',
   '/New.html',
@@ -24,11 +24,26 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Fetch: Network-first strategy so latest New.html always loads
+// 3. Fetch: Same-origin network-first; let external APIs (Groq/Supabase/CDNs) bypass SW
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || caches.match('/New.html') || new Response('Offline', { status: 503 });
+      })
   );
 });
 

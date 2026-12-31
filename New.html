@@ -9,395 +9,149 @@
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class'}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23070b14'/%3E%3Cpath d='M15 6H21V15H30V21H21V30H15V21H6V15H15V6Z' fill='%2310b981' fill-opacity='0.25' stroke='%2310b981' stroke-width='2'/%3E%3Cpath d='M8 18.5H13.5L16 13.5L19.5 23L22 18.5H28' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
   html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;min-width:1280px}
-  body{font-family:'Plus Jakarta Sans',sans-serif;min-width:1280px;overflow-x:auto}
+  body{font-family:'Plus Jakarta Sans',sans-serif;min-width:1280px;overflow-x:auto;margin:0;min-height:100vh;background:#070b14;color:#f1f5f9;display:flex;flex-direction:column}
   .glass{background:rgba(13,20,38,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:1.5rem}
   .ibox{background:rgba(4,9,23,0.8);border:1px solid rgba(51,65,85,0.6);color:#f8fafc}
-  .modal{opacity:0;pointer-events:none;visibility:hidden;transition:.3s}
-  .modal.show{opacity:1;pointer-events:auto;visibility:visible}
   @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
   .marquee-track{display:flex;width:max-content;animation:marqueeScroll 36s linear infinite}
   .marquee-wrap:hover .marquee-track{animation-play-state:paused}
-
-  @media print {
-    body * { visibility: hidden; }
-    #printableIdCard, #printableIdCard *, #printableSummaryCard, #printableSummaryCard * { visibility: visible; }
-    #printableIdCard, #printableSummaryCard { position: fixed; left: 0; top: 0; width: 100%; background: #0f172a !important; -webkit-print-color-adjust: exact; }
-  }
-</style>
-<style>
-/* ===== MYDOCTORG FALLBACK STYLES ===== */
-*, *::before, *::after { box-sizing: border-box; }
-html { min-width: 1280px; scroll-behavior: smooth; }
-body {
-  margin: 0;
-  min-width: 1280px;
-  min-height: 100vh;
-  background: #070b14;
-  color: #f1f5f9;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  display: flex;
-  flex-direction: column;
-}
-h1, h2, h3, h4, p { margin: 0; }
-button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-input, select, textarea { font: inherit; color: inherit; }
-a { color: inherit; text-decoration: none; }
-.hidden { display: none !important; }
-
-.flex { display: flex; }
-.inline-flex { display: inline-flex; }
-.flex-col { flex-direction: column; }
-.flex-1 { flex: 1 1 0%; }
-.flex-wrap { flex-wrap: wrap; }
-.grid { display: grid; }
-.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.items-center { align-items: center; }
-.items-start { align-items: flex-start; }
-.justify-center { justify-content: center; }
-.justify-between { justify-content: space-between; }
-.gap-1 { gap: 4px; }
-.gap-1\.5 { gap: 6px; }
-.gap-2 { gap: 8px; }
-.gap-2\.5 { gap: 10px; }
-.gap-3 { gap: 12px; }
-.gap-6 { gap: 24px; }
-.mx-auto { margin-left: auto; margin-right: auto; }
-.my-3 { margin-top: 12px; margin-bottom: 12px; }
-.mb-2 { margin-bottom: 8px; }
-.mb-3 { margin-bottom: 12px; }
-.mt-1 { margin-top: 4px; }
-.mt-2 { margin-top: 8px; }
-.mt-2\.5 { margin-top: 10px; }
-.p-3\.5 { padding: 14px; }
-.p-4 { padding: 16px; }
-.p-6 { padding: 24px; }
-.p-8 { padding: 32px; }
-.px-2 { padding-left: 8px; padding-right: 8px; }
-.px-2\.5 { padding-left: 10px; padding-right: 10px; }
-.px-3 { padding-left: 12px; padding-right: 12px; }
-.px-4 { padding-left: 16px; padding-right: 16px; }
-.px-6 { padding-left: 24px; padding-right: 24px; }
-.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
-.py-1 { padding-top: 4px; padding-bottom: 4px; }
-.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
-.py-2 { padding-top: 8px; padding-bottom: 8px; }
-.py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
-.py-3 { padding-top: 12px; padding-bottom: 12px; }
-.pb-2 { padding-bottom: 8px; }
-.pb-4 { padding-bottom: 16px; }
-.pr-1 { padding-right: 4px; }
-.w-full { width: 100%; }
-.w-[1280px] { width: 1280px; }
-.max-w-7xl { max-width: 80rem; }
-.h-20 { height: 80px; }
-.h-[670px] { height: 670px; }
-.overflow-hidden { overflow: hidden; }
-.overflow-y-auto { overflow-y: auto; }
-.overflow-x-auto { overflow-x: auto; }
-.relative { position: relative; }
-.fixed { position: fixed; }
-.sticky { position: sticky; }
-.top-0 { top: 0; }
-.z-10 { z-index: 10; }
-.z-40 { z-index: 40; }
-.shrink-0 { flex-shrink: 0; }
-.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.text-center { text-align: center; }
-.space-y-1 > * + * { margin-top: 4px; }
-.space-y-1\.5 > * + * { margin-top: 6px; }
-.space-y-2\.5 > * + * { margin-top: 10px; }
-.space-y-3 > * + * { margin-top: 12px; }
-
-.text-xs { font-size: 12px; }
-.text-sm { font-size: 14px; }
-.text-base { font-size: 16px; }
-.text-lg { font-size: 18px; }
-.text-xl { font-size: 20px; }
-.text-2xl { font-size: 24px; }
-.text-[10px] { font-size: 10px; }
-.text-[11px] { font-size: 11px; }
-.font-semibold { font-weight: 600; }
-.font-bold { font-weight: 700; }
-.font-extrabold { font-weight: 800; }
-.uppercase { text-transform: uppercase; }
-.tracking-wider { letter-spacing: .05em; }
-.leading-tight { line-height: 1.2; }
-.underline { text-decoration: underline; }
-
-.bg-clip-text { -webkit-background-clip: text; background-clip: text; }
-.text-transparent { color: transparent; }
-.bg-gradient-to-r { background-image: linear-gradient(to right, var(--from, #10b981), var(--to, #22d3ee)); }
-.bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--from, #059669), var(--to, #22d3ee)); }
-.from-emerald-400 { --from: #34d399; }
-.to-cyan-400 { --to: #22d3ee; }
-.from-emerald-600 { --from: #059669; }
-
-.text-white { color: #fff; }
-.text-slate-100 { color: #f1f5f9; }
-.text-slate-200 { color: #e2e8f0; }
-.text-slate-300 { color: #cbd5e1; }
-.text-slate-400 { color: #94a3b8; }
-.text-slate-500 { color: #64748b; }
-.text-slate-950 { color: #020617; }
-.text-emerald-300 { color: #6ee7b7; }
-.text-emerald-400 { color: #34d399; }
-.text-cyan-300 { color: #67e8f9; }
-.text-amber-300 { color: #fcd34d; }
-.text-amber-400 { color: #fbbf24; }
-.text-rose-300 { color: #fda4af; }
-.text-rose-400 { color: #fb7185; }
-.text-purple-300 { color: #d8b4fe; }
-.text-purple-400 { color: #c084fc; }
-.text-sky-400 { color: #38bdf8; }
-
-.bg-slate-800 { background: #1e293b; }
-.bg-slate-950\/85 { background: rgba(2,6,23,.85); }
-.bg-slate-950\/90 { background: rgba(2,6,23,.9); }
-.bg-emerald-500 { background: #10b981; }
-.bg-green-500 { background: #22c55e; }
-.bg-emerald-500\/10 { background: rgba(16,185,129,.1); }
-.bg-emerald-500\/15 { background: rgba(16,185,129,.15); }
-.bg-emerald-500\/20 { background: rgba(16,185,129,.2); }
-.bg-cyan-500\/10 { background: rgba(6,182,212,.1); }
-.bg-cyan-500\/15 { background: rgba(6,182,212,.15); }
-.bg-cyan-500\/20 { background: rgba(6,182,212,.2); }
-.bg-rose-500\/15 { background: rgba(244,63,94,.15); }
-.bg-rose-500\/20 { background: rgba(244,63,94,.2); }
-.bg-amber-500\/15 { background: rgba(245,158,11,.15); }
-.bg-purple-500\/15 { background: rgba(168,85,247,.15); }
-.bg-purple-500\/20 { background: rgba(168,85,247,.2); }
-
-.border-b { border-bottom: 1px solid #1e293b; }
-.border-slate-700\/80 { border-color: rgba(51,65,85,.8); }
-.border-slate-800 { border-color: #1e293b; }
-.border-emerald-500\/20 { border-color: rgba(16,185,129,.2); }
-.border-emerald-500\/25 { border-color: rgba(16,185,129,.25); }
-.border-emerald-500\/30 { border-color: rgba(16,185,129,.3); }
-.border-emerald-500\/35 { border-color: rgba(16,185,129,.35); }
-.border-emerald-500\/40 { border-color: rgba(16,185,129,.4); }
-.border-rose-500\/30 { border-color: rgba(244,63,94,.3); }
-.border-rose-500\/40 { border-color: rgba(244,63,94,.4); }
-.border-cyan-500\/25 { border-color: rgba(6,182,212,.25); }
-.border-cyan-500\/30 { border-color: rgba(6,182,212,.3); }
-.border-amber-500\/35 { border-color: rgba(245,158,11,.35); }
-.border-purple-500\/35 { border-color: rgba(168,85,247,.35); }
-
-.rounded-md { border-radius: 6px; }
-.rounded-lg { border-radius: 8px; }
-.rounded-xl { border-radius: 12px; }
-.rounded-2xl { border-radius: 16px; }
-.rounded-full { border-radius: 9999px; }
-.shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,.4); }
-.backdrop-blur-2xl { backdrop-filter: blur(24px); }
-
-input[type="text"] {
-  background: rgba(4,9,23,.8);
-  border: 1px solid rgba(51,65,85,.6);
-  border-radius: 12px;
-  color: #f8fafc;
-  padding: 8px 12px;
-  font-size: 14px;
-  outline: none;
-}
-input:focus, select:focus { border-color: #34d399; }
-input::placeholder { color: #64748b; }
-select option { background: #0f172a; color: #e2e8f0; }
-
-#stageHeader { position: sticky; top: 0; z-index: 40; height: 80px; padding: 0 24px; background: rgba(2,6,23,.85); border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-#stageTicker { background: rgba(2,6,23,.9); border-bottom: 1px solid rgba(30,41,59,.8); padding: 8px 0; overflow: hidden; }
-main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  input[type="text"],select{background:rgba(4,9,23,.8);border:1px solid rgba(51,65,85,.6);border-radius:12px;color:#f8fafc;outline:none}
+  input:focus,select:focus{border-color:#34d399}
+  select option{background:#0f172a;color:#e2e8f0}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
 </style>
 </head>
-<body class="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
+<body>
 
 <header id="stageHeader" class="sticky top-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-b border-slate-800 px-6 h-20 flex items-center justify-between gap-4">
   <div class="flex items-center gap-3 shrink-0">
-    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-lg shadow-lg shadow-emerald-500/25"><i class="fa-solid fa-heart-pulse"></i></div>
-    <div><h1 class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1><p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Smart Clinic Companion</p></div>
+    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-slate-950 text-lg shadow-lg"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div>
+      <h1 class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent leading-tight">MyDoctorG</h1>
+      <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Smart Clinic Companion</p>
+    </div>
   </div>
   <div class="flex items-center gap-2.5 shrink-0">
-    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ibox border-purple-500/35 shrink-0" title="Family Health Vault — Switch Active Member">
+    <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ibox border-purple-500/35">
       <i class="fa-solid fa-people-roof text-purple-400 text-xs"></i>
-      <select id="familyMemberSelect" onchange="switchFamilyMember(this.value)" class="bg-transparent text-xs font-extrabold text-purple-300 focus:outline-none cursor-pointer max-w-[155px]"></select>
-      <button onclick="openAddFamilyMemberModal()" class="w-5 h-5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-300 flex items-center justify-center text-[10px] transition" title="Add Family Member">
-        <i class="fa-solid fa-plus"></i>
-      </button>
+      <select id="familyMemberSelect" class="bg-transparent border-0 text-xs font-extrabold text-purple-300 cursor-pointer max-w-[155px]">
+        <option value="Self">Self</option>
+      </select>
     </div>
-    <button onclick="openMedicalIdCard()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 2-Hour Live Doctor Visit QR Pass">
+    <button onclick="openMedicalIdCard()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold flex items-center gap-1.5">
       <i class="fa-solid fa-qrcode"></i> <span>Doctor QR Pass</span>
     </button>
-    <button onclick="generateVisitSummary()" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 font-bold flex items-center gap-1.5 transition shrink-0" title="Generate 1-Click Doctor Visit Summary">
+    <button onclick="generateVisitSummary()" class="text-xs px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold flex items-center gap-1.5">
       <i class="fa-solid fa-file-medical"></i> <span>Visit Summary</span>
     </button>
-    <button onclick="openSosModal()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-extrabold flex items-center gap-1.5 transition shrink-0" title="Emergency SOS 112 / 108 & ICE Card">
+    <button onclick="openSosModal()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-extrabold flex items-center gap-1.5">
       <i class="fa-solid fa-truck-medical"></i> <span>SOS</span>
-    </button>
-    <span id="userGreetingChip" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold items-center gap-1.5 shrink-0">
-      <i class="fa-solid fa-circle-user text-emerald-400"></i> <span id="userGreetingName">Hi, User</span>
-    </span>
-    <a id="headerSignupLink" href="index.html" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 font-bold items-center gap-1.5 transition shrink-0">
-      <i class="fa-solid fa-user-plus"></i> <span>Sign Up</span>
-    </a>
-    <button id="headerLogoutBtn" onclick="openLogoutConfirmModal()" class="hidden text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-bold items-center gap-1.5 transition shrink-0" title="Log Out">
-      <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
     </button>
   </div>
 </header>
 
-<div id="stageTicker" class="marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-2 overflow-hidden flex items-center relative">
-  <span class="px-3 py-0.5 ml-4 mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider shrink-0 z-10 flex items-center gap-1.5">
-    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Health Pulse
-  </span>
+<div id="stageTicker" class="marquee-wrap bg-slate-950/90 border-b border-slate-800/80 py-2 overflow-hidden flex items-center">
+  <span class="px-3 py-0.5 ml-4 mr-3 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider shrink-0">Health Pulse</span>
   <div class="overflow-hidden flex-1">
     <div class="marquee-track text-xs text-slate-300 font-medium">
       <div class="flex items-center gap-8 pr-8">
-        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times in Clinic &amp; Meds AI → Schedule to receive automatic Sir/Mam voice &amp; desktop notifications!</span>
-        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Before visiting a clinic, generate your 2-Hour Live Doctor QR Pass so the doctor sees your vitals &amp; AI summary in 3 seconds.</span>
-        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Save up to 70% on monthly medicines—check active salt compositions &amp; Jan Aushadhi generic equivalents in Lab &amp; Meds AI.</span>
-        <span><i class="fa-solid fa-droplet text-sky-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
-        <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
+        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times for automatic reminders.</span>
+        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Generate your 2-Hour Live Doctor QR Pass before visiting a clinic.</span>
+        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Check Jan Aushadhi generic equivalents to save up to 70%.</span>
       </div>
       <div class="flex items-center gap-8 pr-8" aria-hidden="true">
-        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times in Clinic &amp; Meds AI → Schedule to receive automatic Sir/Mam voice &amp; desktop notifications!</span>
-        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Before visiting a clinic, generate your 2-Hour Live Doctor QR Pass so the doctor sees your vitals &amp; AI summary in 3 seconds.</span>
-        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Save up to 70% on monthly medicines—check active salt compositions &amp; Jan Aushadhi generic equivalents in Lab &amp; Meds AI.</span>
-        <span><i class="fa-solid fa-droplet text-sky-400 mr-1.5"></i>Start your morning with 1–2 glasses of lukewarm water before tea or coffee.</span>
-        <span><i class="fa-solid fa-shield-heart text-rose-400 mr-1.5"></i>Keep your Emergency Medical ID &amp; blood group updated for instant offline access.</span>
+        <span><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i>Set exact medicine times for automatic reminders.</span>
+        <span><i class="fa-solid fa-qrcode text-emerald-400 mr-1.5"></i>Generate your 2-Hour Live Doctor QR Pass before visiting a clinic.</span>
+        <span><i class="fa-solid fa-pills text-cyan-400 mr-1.5"></i>Check Jan Aushadhi generic equivalents to save up to 70%.</span>
       </div>
     </div>
   </div>
 </div>
 
 <main class="w-[1280px] max-w-7xl mx-auto p-6 grid grid-cols-2 gap-6">
-<!-- MODULE 1: AI ASSISTANT + QUICK SYMPTOM CHIPS -->
-<div id="stageBox1" class="glass p-6 flex flex-col h-[670px]">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
-    <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant <span id="chatMemberTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">Self</span></h3>
-    <div class="flex items-center gap-1.5">
-      <button onclick="openChatHistoryModal()" class="text-xs px-2.5 py-1 rounded-full ibox border-cyan-500/30 text-cyan-300 hover:border-cyan-400 font-bold flex items-center gap-1.5 transition" title="View Previous Chats">
-        <i class="fa-solid fa-clock-rotate-left"></i> <span>Chats (<span id="chatHistoryCount">0</span>)</span>
-      </button>
-      <button onclick="startNewChat()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-300 hover:text-emerald-400 hover:border-emerald-400 font-bold flex items-center gap-1 transition" title="Start Fresh Chat">
-        <i class="fa-solid fa-plus"></i> <span>New</span>
-      </button>
-      <select id="aiLangSelect" class="text-[11px] px-2 py-1 rounded-full ibox text-cyan-300 font-bold focus:outline-none" title="AI Response Language">
-        <option value="English">EN</option>
-        <option value="Hinglish">Hinglish</option>
-        <option value="Hindi">हिंदी</option>
-        <option value="Kannada">ಕನ್ನಡ</option>
-      </select>
-      <button id="ttsToggleBtn" onclick="toggleAutoSpeak()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition" title="Toggle Auto Read-Aloud">
-        <i id="ttsIcon" class="fa-solid fa-volume-xmark"></i> <span id="ttsLabel">Voice Off</span>
+  <!-- MODULE 1: AI ASSISTANT -->
+  <div id="stageBox1" class="glass p-6 flex flex-col h-[670px]">
+    <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
+      <h3 class="font-extrabold text-base flex items-center gap-2">
+        <i class="fa-solid fa-robot text-emerald-400"></i> AI Assistant
+        <span id="chatMemberTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">Self</span>
+      </h3>
+      <div class="flex items-center gap-1.5">
+        <button onclick="startNewChat()" class="text-xs px-2.5 py-1 rounded-full ibox text-slate-300 hover:text-emerald-400 font-bold">New</button>
+        <select id="aiLangSelect" class="text-[11px] px-2 py-1 rounded-full ibox text-cyan-300 font-bold">
+          <option value="English">EN</option>
+          <option value="Hinglish">Hinglish</option>
+          <option value="Hindi">हिंदी</option>
+          <option value="Kannada">ಕನ್ನಡ</option>
+        </select>
+      </div>
+    </div>
+    <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-3 flex flex-col">
+      <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">
+        Hello! Describe your symptoms in English, Hinglish, Hindi, or Kannada.
+      </div>
+    </div>
+    <div class="flex gap-1.5 overflow-x-auto pb-2">
+      <button type="button" onclick="quickSymptomPrompt('I have mild fever and body ache since yesterday. What should I do?')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Fever &amp; Ache</button>
+      <button type="button" onclick="quickSymptomPrompt('I am having acidity and stomach bloating after meals.')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Acidity</button>
+      <button type="button" onclick="quickSymptomPrompt('I have a throbbing headache and eye strain.')" class="px-2.5 py-1 rounded-full ibox text-[11px] font-semibold text-slate-300 shrink-0">Headache</button>
+    </div>
+    <div class="flex gap-3">
+      <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-4 py-3 rounded-xl text-sm">
+      <button onclick="sendChat()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shrink-0">
+        <i class="fa-solid fa-paper-plane"></i>
       </button>
     </div>
   </div>
-  <div id="chatBox" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-sm space-y-3 my-3 flex flex-col">
-    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
-      <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada. Your symptom summary auto-syncs to your Doctor Visit QR Pass!</span>
-      <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
-    </div>
-  </div>
-  <div class="flex gap-1.5 overflow-x-auto pb-2">
-    <button type="button" onclick="quickSymptomPrompt('I have mild fever and body ache since yesterday. What should I do?')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🌡️ Fever &amp; Ache</button>
-    <button type="button" onclick="quickSymptomPrompt('I am having acidity and stomach bloating after meals.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🔥 Acidity</button>
-    <button type="button" onclick="quickSymptomPrompt('I have a throbbing headache and eye strain.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🤕 Headache</button>
-    <button type="button" onclick="quickSymptomPrompt('I have dry cough and sore throat.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">😷 Cough &amp; Throat</button>
-    <button type="button" onclick="quickSymptomPrompt('Itchy red rash on skin since 2 days.')" class="px-2.5 py-1 rounded-full ibox hover:border-emerald-400 text-[11px] font-semibold text-slate-300 shrink-0 transition">🩹 Skin Rash</button>
-  </div>
-  <div class="flex gap-3">
-    <input id="chatInput" type="text" placeholder="Describe symptoms..." onkeydown="if(event.key==='Enter')sendChat()" class="ibox flex-1 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-    <button onclick="sendChat()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold transition shrink-0">
-      <i class="fa-solid fa-paper-plane"></i>
-    </button>
-  </div>
-</div>
 
-<!-- MODULE 2: SPECIALIST FINDER -->
-<div id="stageBox2" class="glass p-6 flex flex-col h-[670px] relative">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800">
-    <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span></h3>
-    <button id="savedTabBtn" onclick="toggleSavedView()" class="text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition">
-      <i class="fa-solid fa-star mr-1"></i> Saved (<span id="savedCount">0</span>)
-    </button>
-  </div>
-  <div class="grid grid-cols-2 gap-3 my-3">
-    <div>
-      <label class="text-xs font-bold text-slate-400">City</label>
-      <input id="searchCity" type="text" value="Bengaluru" placeholder="e.g., Bengaluru" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+  <!-- MODULE 2: SPECIALIST FINDER -->
+  <div id="stageBox2" class="glass p-6 flex flex-col h-[670px] relative">
+    <div class="flex justify-between items-center border-b pb-4 border-slate-800">
+      <h3 class="font-extrabold text-base flex items-center gap-2">
+        <i class="fa-solid fa-stethoscope text-emerald-400"></i> Specialist Finder
+        <span id="docResultCount" class="text-[11px] font-bold text-slate-400"></span>
+      </h3>
+      <span class="text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400">
+        <i class="fa-solid fa-star mr-1"></i> Saved (<span id="savedCount">0</span>)
+      </span>
     </div>
-    <div>
-      <label class="text-xs font-bold text-slate-400">Specialty</label>
-      <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+    <div class="grid grid-cols-2 gap-3 my-3">
+      <div>
+        <label class="text-xs font-bold text-slate-400">City</label>
+        <input id="searchCity" type="text" value="Bengaluru" placeholder="e.g., Bengaluru" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-400">Specialty</label>
+        <input id="searchSpecialty" type="text" value="General Physician" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
+      </div>
     </div>
-  </div>
-  <div id="activeFilterSummary" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-300 font-semibold flex items-center justify-between gap-2">
-    <span id="activeFilterText" class="truncate"></span>
-    <div class="flex items-center gap-2 shrink-0">
-      <button onclick="searchDocs()" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition" title="Quick Search with Saved Locality">Search Now</button>
-      <button onclick="startFindDoctorWizard()" class="text-[10px] underline text-cyan-300">Change</button>
-    </div>
-  </div>
-  <div class="grid grid-cols-3 gap-2 mb-3">
-    <button onclick="openNearbyCare('Jan Aushadhi Kendra & 24/7 Pharmacy')" class="py-1.5 px-2 rounded-xl ibox hover:border-cyan-400 text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1 transition">
-      <i class="fa-solid fa-pills"></i> Jan Aushadhi
+    <button onclick="searchDocs()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm mb-3">
+      Find Doctor
     </button>
-    <button onclick="openNearbyCare('Blood Test Diagnostic Lab')" class="py-1.5 px-2 rounded-xl ibox hover:border-emerald-400 text-[11px] font-bold text-emerald-300 flex items-center justify-center gap-1 transition">
-      <i class="fa-solid fa-vial"></i> Blood Labs
-    </button>
-    <button onclick="openNearbyCare('24 Hour Emergency Hospital')" class="py-1.5 px-2 rounded-xl ibox hover:border-rose-400 text-[11px] font-bold text-rose-300 flex items-center justify-center gap-1 transition">
-      <i class="fa-solid fa-truck-medical"></i> Emergency
-    </button>
-  </div>
-  <button onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="w-full py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-3">Find Doctor</button>
-  <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-    <div class="p-8 text-center text-slate-400">
-      <p class="text-xs">Enter city &amp; specialty, then click <b>Find Doctor</b>.</p>
+    <div id="doctorResults" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+      <div class="p-8 text-center text-slate-400">
+        <p class="text-xs">Enter city &amp; specialty, then click <b>Find Doctor</b>.</p>
+      </div>
     </div>
   </div>
-  <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:220,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
-</div>
 </main>
 
-<!-- ===== MYDOCTORG BOOKING ENGINE + GROQ FALLBACK + SUPABASE LOOKUP ===== -->
 <script>
 (function () {
   const DEFAULT_CC = "91";
   const VERIFIED_CACHE = new Map();
-  const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-  const GROQ_MODEL = "openai/gpt-oss-20b";
-  let observer = null;
-  let enrichTimer = null;
+  const chatHistory = [];
 
   const FALLBACK_DOCTORS = [
-    {
-      name: "Dr. Ananya Rao",
-      specialty: "General Physician",
-      city: "Bengaluru",
-      clinic: "Indiranagar Care Clinic",
-      phone: "919800000001",
-      source: "fallback",
-      verified: false
-    },
-    {
-      name: "Dr. Vikram Nair",
-      specialty: "General Physician",
-      city: "Bengaluru",
-      clinic: "Koramangala Health Hub",
-      phone: "919800000002",
-      source: "fallback",
-      verified: false
-    }
+    { name: "Dr. Ananya Rao", specialty: "General Physician", city: "Bengaluru", clinic: "Indiranagar Care Clinic", phone: "919800000001", source: "fallback", verified: false },
+    { name: "Dr. Vikram Nair", specialty: "General Physician", city: "Bengaluru", clinic: "Koramangala Health Hub", phone: "919800000002", source: "fallback", verified: false }
   ];
 
   function escapeAttr(val) {
@@ -408,29 +162,22 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
       .replace(/>/g, "&gt;");
   }
 
-  // Disable live geolocation detection
+  // Live location detection disabled
   window.detectCity = function () {
-    const cityInput = document.getElementById("searchCity");
-    if (cityInput && !cityInput.value.trim()) {
-      cityInput.value = "Bengaluru";
-    }
-    return Promise.resolve(cityInput ? cityInput.value : "Bengaluru");
+    const el = document.getElementById("searchCity");
+    if (el && !el.value.trim()) el.value = "Bengaluru";
+    return Promise.resolve(el ? el.value : "Bengaluru");
   };
 
   if (navigator.geolocation && !navigator.geolocation.__mydoctorgDisabled) {
-    const disabledGeo = {
-      __mydoctorgDisabled: true,
-      getCurrentPosition(_ok, err) {
-        if (typeof err === "function") err({ code: 1, message: "Live location disabled" });
-      },
-      watchPosition() {
-        return 0;
-      },
-      clearWatch() {}
-    };
     try {
       Object.defineProperty(navigator, "geolocation", {
-        value: disabledGeo,
+        value: {
+          __mydoctorgDisabled: true,
+          getCurrentPosition(_ok, err) { if (typeof err === "function") err({ code: 1, message: "Live location disabled" }); },
+          watchPosition() { return 0; },
+          clearWatch() {}
+        },
         configurable: true
       });
     } catch (_) {}
@@ -444,43 +191,71 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     return digits;
   };
 
-  window.extractPhoneFromText = function (text = "") {
-    const match = String(text || "").match(/(?:\+?\d[\d\s\-()]{8,15}\d)/);
-    return match ? window.normalizeDoctorPhone(match[0]) : "";
+  window.getDoctorWhatsAppUrl = function (doc) {
+    const digits = window.normalizeDoctorPhone(doc?.phone || "");
+    if (!digits) return "";
+    const cleanName = String(doc.name || "Doctor").replace(/^dr\.?\s*/i, "").trim();
+    const specPart = doc.specialty ? ` (${doc.specialty})` : "";
+    const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
+    const msg = `Namaste Dr. ${cleanName}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
+    const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    return /^https:\/\/wa\.me\/\d+\?text=/.test(url) ? url : "";
+  };
+
+  window.renderDoctorActionButtons = function (doc) {
+    const digits = window.normalizeDoctorPhone(doc?.phone || "");
+    const telHref = digits ? `tel:+${digits}` : "";
+    const waHref = window.getDoctorWhatsAppUrl(doc);
+    const isVerified = doc?.source === "supabase" || doc?.verified === true;
+
+    const badge = digits
+      ? isVerified
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Verified (Supabase)</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Groq Fallback (Unverified)</span>`
+      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">No Phone</span>`;
+
+    if (!digits || !waHref) {
+      return `<div class="mt-2.5 space-y-1.5">${badge}<div class="flex gap-2"><button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold">No Call</button><button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold">No WhatsApp</button></div></div>`;
+    }
+
+    return `
+      <div class="mt-2.5 space-y-1.5">
+        <div>${badge}</div>
+        <div class="flex gap-2">
+          <a href="${escapeAttr(telHref)}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold text-center">
+            <i class="fa-solid fa-phone mr-1"></i> Call (+${digits})
+          </a>
+          <a href="${escapeAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center">
+            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Book
+          </a>
+        </div>
+      </div>
+    `;
   };
 
   function getSupabaseClient() {
     if (window.supabaseClient) return window.supabaseClient;
     if (window.sb) return window.sb;
-    if (window.supabase && typeof window.supabase.from === "function") return window.supabase;
     return null;
   }
 
-  function normalizeNameKey(name = "", city = "") {
-    return `${String(name).toLowerCase().replace(/\bdr\.?\b/g, "").replace(/[^a-z0-9]/g, "")}|${String(city).toLowerCase().trim()}`;
-  }
-
-  function getGroqApiKey() {
-    return (
-      window.GROQ_API_KEY ||
-      localStorage.getItem("mydoctorg_groq_key") ||
-      localStorage.getItem("groq_api_key") ||
-      ""
-    ).trim();
+  async function fetchFromSupabase(city, specialty) {
+    const sb = getSupabaseClient();
+    if (!sb || typeof sb.from !== "function") return [];
+    let query = sb.from("doctors").select("name, specialty, city, clinic, phone, verified").limit(10);
+    if (city) query = query.ilike("city", `%${city}%`);
+    if (specialty) query = query.ilike("specialty", `%${specialty}%`);
+    const { data, error } = await query;
+    if (error || !Array.isArray(data)) return [];
+    return data.map((r) => ({ ...r, source: "supabase", verified: r.verified !== false }));
   }
 
   function safeParseDoctorsJson(rawContent) {
     if (!rawContent || typeof rawContent !== "string") return [];
-    const cleaned = rawContent
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-
+    const cleaned = rawContent.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleaned);
     const list = Array.isArray(parsed) ? parsed : parsed.doctors;
     if (!Array.isArray(list)) return [];
-
     return list
       .map((doc) => ({
         name: String(doc.name || "").trim(),
@@ -495,34 +270,16 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
   }
 
   window.fetchGroqDoctors = async function (city = "Bengaluru", specialty = "General Physician") {
-    const apiKey = getGroqApiKey();
-    if (!apiKey) {
-      console.warn("[MyDoctorG] Groq API key missing. Set window.GROQ_API_KEY or localStorage.mydoctorg_groq_key.");
-      return [];
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
-
     try {
-      const response = await fetch(GROQ_ENDPOINT, {
+      const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`
-        },
-        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: GROQ_MODEL,
-          temperature: 0.2,
-          response_format: { type: "json_object" },
+          responseFormat: "json_object",
           messages: [
             {
               role: "system",
-              content:
-                "You are a directory helper for MyDoctorG. Return ONLY valid JSON in the shape " +
-                '{"doctors":[{"name":"","specialty":"","city":"","clinic":"","phone":""}]}. ' +
-                "Do not invent real personal phone numbers; leave phone empty if unverified."
+              content: 'Return ONLY valid JSON: {"doctors":[{"name":"","specialty":"","city":"","clinic":"","phone":""}]}. Leave phone empty if unverified.'
             },
             {
               role: "user",
@@ -531,180 +288,31 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
           ]
         })
       });
-
-      if (!response.ok) {
-        const errText = await response.text().catch(() => "");
-        console.warn(`[MyDoctorG] Groq API error ${response.status}:`, errText);
-        return [];
-      }
-
-      const data = await response.json();
-      const content = data?.choices?.[0]?.message?.content || "";
-      return safeParseDoctorsJson(content);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return safeParseDoctorsJson(data?.reply || "");
     } catch (err) {
-      console.warn("[MyDoctorG] fetchGroqDoctors failed:", err);
+      console.warn("[MyDoctorG] fetchGroqDoctors proxy failed:", err);
       return [];
-    } finally {
-      clearTimeout(timeoutId);
     }
-  };
-
-  window.resolveDoctorContact = async function (doc = {}) {
-    const name = (doc.name || "").trim();
-    const city = (doc.city || document.getElementById("searchCity")?.value || "").trim();
-    const cacheKey = normalizeNameKey(name, city);
-
-    if (cacheKey && VERIFIED_CACHE.has(cacheKey)) {
-      return VERIFIED_CACHE.get(cacheKey);
-    }
-
-    const sb = getSupabaseClient();
-    const cleanName = name.replace(/^dr\.?\s*/i, "").trim();
-
-    if (sb && cleanName) {
-      try {
-        let query = sb
-          .from("doctors")
-          .select("name, phone, clinic, specialty, city, verified")
-          .ilike("name", `%${cleanName}%`)
-          .limit(3);
-
-        if (city) {
-          query = query.ilike("city", `%${city}%`);
-        }
-
-        const { data, error } = await query;
-        if (!error && Array.isArray(data) && data.length > 0) {
-          const verifiedRow = data.find((r) => r.verified !== false && r.phone) || data[0];
-          const digits = window.normalizeDoctorPhone(verifiedRow?.phone || "");
-          if (digits) {
-            const resolved = {
-              phone: digits,
-              source: "supabase",
-              verified: true,
-              clinic: verifiedRow.clinic || doc.clinic || ""
-            };
-            if (cacheKey) VERIFIED_CACHE.set(cacheKey, resolved);
-            return resolved;
-          }
-        }
-      } catch (err) {
-        console.warn("MyDoctorG Supabase lookup skipped:", err);
-      }
-    }
-
-    const fallbackDigits = window.normalizeDoctorPhone(
-      doc.phone || doc.whatsapp || doc.contact || window.extractPhoneFromText(doc.rawText || "")
-    );
-
-    const fallback = {
-      phone: fallbackDigits,
-      source: fallbackDigits ? "groq_fallback" : "none",
-      verified: false,
-      clinic: doc.clinic || ""
-    };
-
-    if (cacheKey) VERIFIED_CACHE.set(cacheKey, fallback);
-    return fallback;
-  };
-
-  window.getDoctorWhatsAppUrl = function (docOrPhone, doctorName = "", specialty = "", clinic = "") {
-    const doc = typeof docOrPhone === "object" && docOrPhone !== null
-      ? docOrPhone
-      : { phone: docOrPhone, name: doctorName, specialty, clinic };
-
-    const digits = window.normalizeDoctorPhone(doc.phone || doc.whatsapp || doc.contact || "");
-    if (!digits) return "";
-
-    const cleanName = String(doc.name || "Doctor").replace(/^dr\.?\s*/i, "").trim();
-    const specPart = doc.specialty ? ` (${doc.specialty})` : "";
-    const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
-    const msg = `Namaste Dr. ${cleanName}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
-    const url = `[https://wa.me/$](https://wa.me/$){digits}?text=${encodeURIComponent(msg)}`;
-    return /^https:\/\/wa\.me\/\d+\?text=/.test(url) ? url : "";
-  };
-
-  window.renderDoctorActionButtons = function (doc) {
-    const digits = window.normalizeDoctorPhone(doc.phone || doc.whatsapp || doc.contact || "");
-    const telHref = digits ? `tel:+${digits}` : "";
-    const waHref = window.getDoctorWhatsAppUrl(doc);
-    const isVerified = doc.source === "supabase" || doc.verified === true;
-
-    const badge = digits
-      ? isVerified
-        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Verified (Supabase)</span>`
-        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Groq Fallback (Unverified)</span>`
-      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">No Phone</span>`;
-
-    if (!digits || !waHref) {
-      return `
-        <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
-          <div class="flex items-center justify-between">${badge}</div>
-          <div class="flex gap-2">
-            <button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold cursor-not-allowed">No Call</button>
-            <button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold cursor-not-allowed">No WhatsApp</button>
-          </div>
-        </div>
-      `;
-    }
-
-    return `
-      <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
-        <div class="flex items-center justify-between">${badge}</div>
-        <div class="flex gap-2">
-          <a href="${escapeAttr(telHref)}" data-external-link="tel" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-extrabold text-center transition">
-            <i class="fa-solid fa-phone mr-1"></i> Call (+${digits})
-          </a>
-          <a href="${escapeAttr(waHref)}" target="_blank" rel="noopener noreferrer" data-external-link="wa" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center transition">
-            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Book
-          </a>
-        </div>
-      </div>
-    `;
   };
 
   function renderDoctorCards(doctors, city, specialty) {
     const container = document.getElementById("doctorResults");
     const countEl = document.getElementById("docResultCount");
     if (!container) return;
-
     if (countEl) countEl.textContent = `(${doctors.length})`;
 
-    if (!doctors.length) {
-      container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No doctors found for <b>${escapeAttr(specialty)}</b> in <b>${escapeAttr(city)}</b>.</div>`;
-      return;
-    }
-
-    container.innerHTML = doctors.map((doc) => {
-      const actions = window.renderDoctorActionButtons(doc);
-      return `
-        <div data-mydoctorg-enriched="done" class="p-3.5 rounded-2xl ibox border-slate-700/80 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-extrabold text-sm text-slate-100">${escapeAttr(doc.name || "Doctor")}</h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${escapeAttr(doc.specialty || specialty)}</span>
-          </div>
-          <p class="text-xs text-slate-400">${escapeAttr(doc.clinic || "Clinic")} • ${escapeAttr(doc.city || city)}</p>
-          ${actions}
+    container.innerHTML = doctors.map((doc) => `
+      <div class="p-3.5 rounded-2xl ibox border-slate-700/80 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-extrabold text-sm text-slate-100">${escapeAttr(doc.name || "Doctor")}</h4>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${escapeAttr(doc.specialty || specialty)}</span>
         </div>
-      `;
-    }).join("");
-  }
-
-  async function fetchFromSupabase(city, specialty) {
-    const sb = getSupabaseClient();
-    if (!sb || typeof sb.from !== "function") return [];
-
-    let query = sb.from("doctors").select("name, specialty, city, clinic, phone, verified").limit(10);
-    if (city) query = query.ilike("city", `%${city}%`);
-    if (specialty) query = query.ilike("specialty", `%${specialty}%`);
-
-    const { data, error } = await query;
-    if (error || !Array.isArray(data)) return [];
-    return data.map((row) => ({
-      ...row,
-      source: "supabase",
-      verified: row.verified !== false
-    }));
+        <p class="text-xs text-slate-400">${escapeAttr(doc.clinic || "Clinic")} • ${escapeAttr(doc.city || city)}</p>
+        ${window.renderDoctorActionButtons(doc)}
+      </div>
+    `).join("");
   }
 
   window.searchDocs = async function () {
@@ -716,110 +324,78 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
       container.innerHTML = `<div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Searching ${escapeAttr(specialty)} in ${escapeAttr(city)}...</p></div>`;
     }
 
-    let doctors = await fetchFromSupabase(city, specialty);
-    if (!doctors.length) {
-      doctors = await window.fetchGroqDoctors(city, specialty);
-    }
-    if (!doctors.length) {
-      doctors = FALLBACK_DOCTORS.filter((d) => d.city.toLowerCase().includes(city.toLowerCase()) || city === "Bengaluru");
-    }
+    const cacheKey = `${city.toLowerCase()}|${specialty.toLowerCase()}`;
+    let doctors = VERIFIED_CACHE.get(cacheKey) || [];
 
+    if (!doctors.length) doctors = await fetchFromSupabase(city, specialty);
+    if (!doctors.length) doctors = await window.fetchGroqDoctors(city, specialty);
+    if (!doctors.length) doctors = FALLBACK_DOCTORS.map((d) => ({ ...d, city, specialty }));
+
+    VERIFIED_CACHE.set(cacheKey, doctors);
     renderDoctorCards(doctors, city, specialty);
   };
 
-  window.startFindDoctorWizard = function () {
-    return window.searchDocs();
+  function appendChatBubble(role, text) {
+    const box = document.getElementById("chatBox");
+    if (!box) return;
+    const div = document.createElement("div");
+    div.className = role === "user"
+      ? "p-3 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-slate-100 self-end max-w-[85%]"
+      : "p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200";
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.sendChat = async function () {
+    const input = document.getElementById("chatInput");
+    const text = (input?.value || "").trim();
+    if (!text) return;
+    input.value = "";
+
+    const lang = document.getElementById("aiLangSelect")?.value || "English";
+    appendChatBubble("user", text);
+    chatHistory.push({ role: "user", content: text });
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: `You are MyDoctorG AI Assistant. Reply concisely in ${lang} with safe general guidance and red-flag advice.` },
+            ...chatHistory.slice(-8)
+          ]
+        })
+      });
+      const data = await res.json();
+      const reply = res.ok ? (data.reply || "No response.") : `Error: ${data.error || "Request failed"}`;
+      chatHistory.push({ role: "assistant", content: reply });
+      appendChatBubble("assistant", reply);
+    } catch (err) {
+      appendChatBubble("assistant", `Network error: ${err.message}`);
+    }
   };
 
-  async function enrichCard(card) {
-    if (!(card instanceof HTMLElement)) return;
-    if (card.dataset.mydoctorgEnriched === "done" || card.dataset.mydoctorgEnriched === "pending") return;
-    card.dataset.mydoctorgEnriched = "pending";
+  window.quickSymptomPrompt = function (prompt) {
+    const input = document.getElementById("chatInput");
+    if (input) input.value = prompt;
+    window.sendChat();
+  };
 
-    const rawText = card.innerText || "";
-    const heading = card.querySelector("h3, h4, .font-bold, .font-extrabold");
-    const name = heading ? heading.textContent.trim() : "Doctor";
-    const city = document.getElementById("searchCity")?.value?.trim() || "";
+  window.startNewChat = function () {
+    chatHistory.length = 0;
+    const box = document.getElementById("chatBox");
+    if (box) {
+      box.innerHTML = `<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200">New session started. Describe your symptoms.</div>`;
+    }
+  };
 
-    const resolved = await window.resolveDoctorContact({ name, city, rawText });
-    const existing = card.querySelector(".mydoctorg-booking-actions");
-    if (existing) existing.remove();
-
-    const wrapper = document.createElement("div");
-    wrapper.innerHTML = window.renderDoctorActionButtons({
-      name,
-      clinic: resolved.clinic,
-      phone: resolved.phone,
-      source: resolved.source,
-      verified: resolved.verified
-    });
-
-    if (observer) observer.disconnect();
-    card.appendChild(wrapper.firstElementChild);
-    card.dataset.mydoctorgEnriched = "done";
-    attachObserver();
-  }
-
-  function injectBookingButtonsIntoCards() {
-    const container = document.getElementById("doctorResults");
-    if (!container) return;
-    Array.from(container.children).forEach((card) => {
-      if (card instanceof HTMLElement && !card.dataset.mydoctorgEnriched) {
-        enrichCard(card);
-      }
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     });
   }
-
-  function attachObserver() {
-    const container = document.getElementById("doctorResults");
-    if (!container) return;
-    if (!observer) {
-      observer = new MutationObserver(() => {
-        clearTimeout(enrichTimer);
-        enrichTimer = setTimeout(injectBookingButtonsIntoCards, 120);
-      });
-    }
-    observer.observe(container, { childList: true });
-  }
-
-  const fallbackHandlers = [
-    "openMedicalIdCard", "generateVisitSummary", "openSosModal",
-    "openAddFamilyMemberModal", "openLogoutConfirmModal", "openChatHistoryModal",
-    "startNewChat", "toggleAutoSpeak", "quickSymptomPrompt", "sendChat",
-    "toggleSavedView", "openNearbyCare", "openProfileModal",
-    "calcHealthPlan", "switchFamilyMember", "updateSavedBtn", "checkScroll"
-  ];
-
-  fallbackHandlers.forEach((fnName) => {
-    if (typeof window[fnName] !== "function") {
-      window[fnName] = function () {
-        console.warn(`[MyDoctorG] ${fnName}() is not defined in Part 4 yet.`);
-      };
-    }
-  });
-
-  document.addEventListener("click", (e) => {
-    const anchor = e.target.closest("a[data-external-link]");
-    if (!anchor) return;
-    const href = anchor.getAttribute("href");
-    if (!href) return;
-
-    if (anchor.dataset.externalLink === "wa" && !/^https:\/\/wa\.me\/\d+\?text=/.test(href)) {
-      e.preventDefault();
-      return;
-    }
-
-    const capBrowser = window.Capacitor?.Plugins?.Browser;
-    if (anchor.dataset.externalLink === "wa" && capBrowser?.open) {
-      e.preventDefault();
-      capBrowser.open({ url: href });
-    }
-  });
-
-  window.addEventListener("DOMContentLoaded", () => {
-    attachObserver();
-    injectBookingButtonsIntoCards();
-  });
 })();
 </script>
 </body>
