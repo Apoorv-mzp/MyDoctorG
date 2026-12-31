@@ -30,6 +30,278 @@
     #printableIdCard, #printableSummaryCard { position: fixed; left: 0; top: 0; width: 100%; background: #0f172a !important; -webkit-print-color-adjust: exact; }
   }
 </style>
+<style>
+/* ===== MYDOCTORG FALLBACK STYLES ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 1280px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 1280px;
+  min-height: 100vh;
+  background: #070b14;
+  color: #f1f5f9;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+.hidden { display: none !important; }
+
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.flex-col { flex-direction: column; }
+.flex-1 { flex: 1 1 0%; }
+.flex-wrap { flex-wrap: wrap; }
+.grid { display: grid; }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.gap-1 { gap: 4px; }
+.gap-1\.5 { gap: 6px; }
+.gap-2 { gap: 8px; }
+.gap-2\.5 { gap: 10px; }
+.gap-3 { gap: 12px; }
+.gap-6 { gap: 24px; }
+.gap-8 { gap: 32px; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.my-1 { margin-top: 4px; margin-bottom: 4px; }
+.my-1\.5 { margin-top: 6px; margin-bottom: 6px; }
+.my-3 { margin-top: 12px; margin-bottom: 12px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-3 { margin-bottom: 12px; }
+.mt-0\.5 { margin-top: 2px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.p-2 { padding: 8px; }
+.p-2\.5 { padding: 10px; }
+.p-3 { padding: 12px; }
+.p-3\.5 { padding: 14px; }
+.p-4 { padding: 16px; }
+.p-6 { padding: 24px; }
+.px-2 { padding-left: 8px; padding-right: 8px; }
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+.px-6 { padding-left: 24px; padding-right: 24px; }
+.py-1 { padding-top: 4px; padding-bottom: 4px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-3 { padding-top: 12px; padding-bottom: 12px; }
+.pb-3 { padding-bottom: 12px; }
+.pb-4 { padding-bottom: 16px; }
+.pr-1 { padding-right: 4px; }
+.w-full { width: 100%; }
+.w-\[1280px\] { width: 1280px; }
+.max-w-7xl { max-width: 80rem; }
+.h-20 { height: 80px; }
+.h-\[650px\] { height: 650px; }
+.h-\[670px\] { height: 670px; }
+.overflow-hidden { overflow: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.overflow-x-auto { overflow-x: auto; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.sticky { position: sticky; }
+.inset-0 { inset: 0; }
+.top-0 { top: 0; }
+.z-40 { z-index: 40; }
+.z-50 { z-index: 50; }
+.shrink-0 { flex-shrink: 0; }
+.min-w-0 { min-width: 0; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.space-y-1\.5 > * + * { margin-top: 6px; }
+.space-y-2 > * + * { margin-top: 8px; }
+.space-y-2\.5 > * + * { margin-top: 10px; }
+.space-y-3 > * + * { margin-top: 12px; }
+.space-y-3\.5 > * + * { margin-top: 14px; }
+.space-y-4 > * + * { margin-top: 16px; }
+
+.text-xs { font-size: 12px; }
+.text-sm { font-size: 14px; }
+.text-base { font-size: 16px; }
+.text-lg { font-size: 18px; }
+.text-xl { font-size: 20px; }
+.text-2xl { font-size: 24px; }
+.text-\[9px\] { font-size: 9px; }
+.text-\[10px\] { font-size: 10px; }
+.text-\[11px\] { font-size: 11px; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-extrabold { font-weight: 800; }
+.uppercase { text-transform: uppercase; }
+.tracking-wider { letter-spacing: .05em; }
+.leading-relaxed { line-height: 1.6; }
+.leading-tight { line-height: 1.2; }
+.underline { text-decoration: underline; }
+.whitespace-nowrap { white-space: nowrap; }
+
+.bg-clip-text { -webkit-background-clip: text; background-clip: text; }
+.text-transparent { color: transparent; }
+.bg-gradient-to-r { background-image: linear-gradient(to right, var(--from, #10b981), var(--to, #22d3ee)); }
+.bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--from, #059669), var(--to, #22d3ee)); }
+.from-emerald-400 { --from: #34d399; }
+.to-cyan-400 { --to: #22d3ee; }
+.from-emerald-500 { --from: #10b981; }
+.to-cyan-500 { --to: #06b6d4; }
+.from-emerald-600 { --from: #059669; }
+.from-cyan-500 { --from: #06b6d4; }
+.to-blue-500 { --to: #3b82f6; }
+.from-amber-400 { --from: #fbbf24; }
+.to-orange-500 { --to: #f97316; }
+.to-teal-500 { --to: #14b8a6; }
+
+.text-white { color: #fff; }
+.text-slate-100 { color: #f1f5f9; }
+.text-slate-200 { color: #e2e8f0; }
+.text-slate-300 { color: #cbd5e1; }
+.text-slate-400 { color: #94a3b8; }
+.text-slate-950 { color: #020617; }
+.text-emerald-300 { color: #6ee7b7; }
+.text-emerald-400 { color: #34d399; }
+.text-cyan-300 { color: #67e8f9; }
+.text-cyan-400 { color: #22d3ee; }
+.text-amber-300 { color: #fcd34d; }
+.text-amber-400 { color: #fbbf24; }
+.text-rose-300 { color: #fda4af; }
+.text-rose-400 { color: #fb7185; }
+.text-rose-500 { color: #f43f5e; }
+.text-purple-300 { color: #d8b4fe; }
+.text-purple-400 { color: #c084fc; }
+.text-teal-300 { color: #5eead4; }
+.text-blue-300 { color: #93c5fd; }
+.text-indigo-300 { color: #a5b4fc; }
+.text-sky-400 { color: #38bdf8; }
+.text-orange-300 { color: #fdba74; }
+
+.bg-transparent { background: transparent; }
+.bg-slate-800 { background: #1e293b; }
+.bg-slate-900 { background: #0f172a; }
+.bg-slate-950 { background: #020617; }
+.bg-white { background: #fff; }
+.bg-emerald-500 { background: #10b981; }
+.bg-cyan-500 { background: #06b6d4; }
+.bg-rose-500 { background: #f43f5e; }
+.bg-purple-500 { background: #a855f7; }
+.bg-emerald-500\/10 { background: rgba(16,185,129,.1); }
+.bg-emerald-500\/15 { background: rgba(16,185,129,.15); }
+.bg-emerald-500\/20 { background: rgba(16,185,129,.2); }
+.bg-cyan-500\/10 { background: rgba(6,182,212,.1); }
+.bg-cyan-500\/15 { background: rgba(6,182,212,.15); }
+.bg-cyan-500\/25 { background: rgba(6,182,212,.25); }
+.bg-rose-500\/15 { background: rgba(244,63,94,.15); }
+.bg-rose-500\/20 { background: rgba(244,63,94,.2); }
+.bg-amber-500\/15 { background: rgba(245,158,11,.15); }
+.bg-purple-500\/15 { background: rgba(168,85,247,.15); }
+.bg-purple-500\/20 { background: rgba(168,85,247,.2); }
+.bg-slate-950\/85 { background: rgba(2,6,23,.85); }
+.bg-slate-950\/90 { background: rgba(2,6,23,.9); }
+.bg-black\/85 { background: rgba(0,0,0,.85); }
+.bg-black\/90 { background: rgba(0,0,0,.9); }
+
+.border { border: 1px solid #1e293b; }
+.border-b { border-bottom: 1px solid #1e293b; }
+.border-slate-800 { border-color: #1e293b; }
+.border-slate-700 { border-color: #334155; }
+.border-emerald-400 { border-color: #34d399; }
+.border-emerald-500\/30 { border-color: rgba(16,185,129,.3); }
+.border-emerald-500\/40 { border-color: rgba(16,185,129,.4); }
+.border-rose-500\/40 { border-color: rgba(244,63,94,.4); }
+.border-cyan-500\/30 { border-color: rgba(6,182,212,.3); }
+.border-amber-500\/35 { border-color: rgba(245,158,11,.35); }
+.border-purple-500\/35 { border-color: rgba(168,85,247,.35); }
+
+.rounded-md { border-radius: 6px; }
+.rounded-lg { border-radius: 8px; }
+.rounded-xl { border-radius: 12px; }
+.rounded-2xl { border-radius: 16px; }
+.rounded-full { border-radius: 9999px; }
+.shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,.4); }
+.shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); }
+.backdrop-blur-2xl { backdrop-filter: blur(24px); }
+
+.glass {
+  background: rgba(13,20,38,.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.6);
+}
+.ibox {
+  background: rgba(4,9,23,.8);
+  border: 1px solid rgba(51,65,85,.6);
+  color: #f8fafc;
+}
+
+input[type="text"], input[type="number"], input[type="time"], select, textarea {
+  background: rgba(4,9,23,.8);
+  border: 1px solid rgba(51,65,85,.6);
+  border-radius: 12px;
+  color: #f8fafc;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: #34d399; }
+input::placeholder, textarea::placeholder { color: #64748b; }
+select option { background: #0f172a; color: #e2e8f0; }
+
+.bg-gradient-to-r, .bg-gradient-to-tr { color: #020617; font-weight: 800; }
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+.px-2\.5 { padding-left: 10px; padding-right: 10px; }
+.px-3\.5 { padding-left: 14px; padding-right: 14px; }
+.px-6 { padding-left: 24px; padding-right: 24px; }
+.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+.py-1 { padding-top: 4px; padding-bottom: 4px; }
+.px-1\.5 { padding-left: 6px; padding-right: 6px; }
+
+button.rounded-xl, button.rounded-full, button.rounded-lg, a.rounded-xl {
+  transition: background-color .2s, border-color .2s, color .2s, transform .15s;
+}
+button:active { transform: scale(.97); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .3s;
+}
+.modal.show { opacity: 1; pointer-events: auto; visibility: visible; }
+.modal > .glass { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
+
+#stageHeader { position: sticky; top: 0; z-index: 40; height: 80px; padding: 0 24px; background: rgba(2,6,23,.85); border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#stageTicker { background: rgba(2,6,23,.9); border-bottom: 1px solid rgba(30,41,59,.8); padding: 8px 0; overflow: hidden; }
+
+main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
 </head>
 <body class="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
 
@@ -91,7 +363,6 @@
   </div>
 </div>
 
-<!-- ALWAYS 2x2 DESKTOP GRID ON BOTH PHONE & DESKTOP -->
 <main class="w-[1280px] max-w-7xl mx-auto p-6 grid grid-cols-2 gap-6">
 <!-- MODULE 1: AI ASSISTANT + QUICK SYMPTOM CHIPS -->
 <div id="stageBox1" class="glass p-6 flex flex-col h-[670px]">
@@ -181,2477 +452,238 @@
   </div>
   <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:220,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
 </div>
-
-<!-- MODULE 3: BMI, HYDRATION, BP/SUGAR VITALS LOG & AI DIET -->
-<div id="stageBox3" class="glass p-6 flex flex-col h-[650px] justify-between">
-  <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-    <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-utensils text-emerald-400"></i> Vitals, Hydration &amp; Diet</h3>
-    <div class="flex items-center gap-2">
-      <button onclick="openProfileModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-full ibox text-cyan-400 hover:border-cyan-400 transition" title="Edit Member Profile">
-        <i class="fa-solid fa-user-pen mr-1"></i><span id="profileBtnLabel">Profile</span>
-      </button>
-      <span id="bmiBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">BMI: --</span>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 gap-2.5 my-1.5">
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Height (cm)</label>
-      <input id="vitalsHeight" type="number" placeholder="170" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
-    </div>
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Weight (kg)</label>
-      <input id="vitalsWeight" type="number" placeholder="65" oninput="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
-    </div>
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Age &amp; Gender</label>
-      <div class="flex gap-1.5 mt-0.5">
-        <input id="dietAge" type="number" placeholder="25" oninput="calcHealthPlan()" class="ibox w-1/2 px-3 py-2 rounded-xl text-sm">
-        <select id="dietGender" onchange="calcHealthPlan()" class="ibox w-1/2 px-2 py-2 rounded-xl text-sm">
-          <option value="Male">M</option>
-          <option value="Female">F</option>
-        </select>
-      </div>
-    </div>
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Activity Level</label>
-      <select id="dietActivity" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
-        <option value="1.2">Sedentary (Desk)</option>
-        <option value="1.55" selected>Moderate (Walk/Gym)</option>
-        <option value="1.725">Active (Sports/Heavy)</option>
-      </select>
-    </div>
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Diet Type</label>
-      <select id="dietType" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
-        <option value="Vegetarian">Vegetarian</option>
-        <option value="Non-Vegetarian">Non-Vegetarian</option>
-        <option value="Eggetarian">Eggetarian</option>
-        <option value="Vegan">Vegan</option>
-      </select>
-    </div>
-    <div>
-      <label class="text-[11px] font-bold text-slate-400">Health Goal</label>
-      <select id="dietGoal" onchange="calcHealthPlan()" class="ibox w-full px-3 py-2 rounded-xl text-sm mt-0.5">
-        <option value="Maintain">Maintain Fitness</option>
-        <option value="Weight Loss">Weight Loss</option>
-        <option value="Muscle Gain">Muscle Gain</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="ibox p-2.5 rounded-xl border-slate-700/80 space-y-1.5">
-    <div class="flex items-center justify-between">
-      <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1"><i class="fa-solid fa-heart-circle-check"></i> Daily Vitals Log (Syncs to QR Pass)</span>
-      <span id="vitalsStatusPill" class="text-[10px] font-bold text-slate-400">Not logged today</span>
-    </div>
-    <div class="grid grid-cols-4 gap-1.5">
-      <input id="logBpInput" type="text" placeholder="BP 120/80" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-rose-400">
-      <input id="logSugarInput" type="number" placeholder="Sugar mg/dL" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-amber-400">
-      <input id="logPulseInput" type="number" placeholder="Pulse bpm" class="ibox px-2 py-1.5 rounded-lg text-xs focus:outline-none focus:border-cyan-400">
-      <button type="button" onclick="saveDailyVitals()" class="py-1.5 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-extrabold text-[11px] transition">Save</button>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-3 gap-2 my-1">
-    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-between">
-      <p class="text-[10px] text-cyan-400 font-bold"><i class="fa-solid fa-droplet mr-1"></i>Water</p>
-      <p id="waterTargetOut" class="text-sm font-extrabold text-slate-100">-- L</p>
-      <div class="flex items-center justify-center gap-1 mt-0.5">
-        <button type="button" onclick="adjustWaterGlasses(-1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">-</button>
-        <span id="waterGlassProgress" class="text-[10px] font-extrabold text-cyan-300">0/8</span>
-        <button type="button" onclick="adjustWaterGlasses(1)" class="w-5 h-5 rounded bg-cyan-500/25 hover:bg-cyan-500/40 text-xs font-bold text-cyan-300">+</button>
-      </div>
-    </div>
-    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-center">
-      <p class="text-[10px] text-amber-400 font-bold"><i class="fa-regular fa-clock mr-1"></i>Meals</p>
-      <p id="mealFreqOut" class="text-sm font-extrabold text-slate-100 mt-0.5">-- Meals</p>
-      <p id="mealGapOut" class="text-[9px] text-slate-400">Select goal</p>
-    </div>
-    <div class="ibox p-2 rounded-xl text-center flex flex-col justify-center">
-      <p class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-fire mr-1"></i>Target</p>
-      <p id="calTargetOut" class="text-sm font-extrabold text-slate-100 mt-0.5">-- kcal</p>
-      <p id="bmiResult" class="text-[9px] text-slate-400">BMI: --</p>
-    </div>
-  </div>
-
-  <button onclick="generateDietPlan()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Diet &amp; Schedule
-  </button>
-</div>
-
-<!-- MODULE 4: CLINIC & MEDS AI + MEDICINE REMINDER NOTIFICATIONS -->
-<div id="stageBox4" class="glass p-6 flex flex-col h-[650px] justify-between">
-  <div class="flex justify-between items-center border-b pb-4 border-slate-800 gap-2">
-    <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Clinic &amp; Meds AI</h3>
-    <div class="flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-      <button id="tabLabBtn" onclick="switchAnalyzerTab('lab')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition">Lab/Rx</button>
-      <button id="tabRxBtn" onclick="switchAnalyzerTab('rx')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Schedule</button>
-      <button id="tabDrugBtn" onclick="switchAnalyzerTab('drug')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Interactions</button>
-      <button id="tabGenericBtn" onclick="switchAnalyzerTab('generic')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition">Salt Saver</button>
-    </div>
-  </div>
-
-  <div id="labTabPanel" class="flex-1 flex flex-col justify-between my-3 gap-2">
-    <div>
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <label class="text-xs font-bold text-slate-400">Paste Report / Prescription or Snap Photo</label>
-        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 hover:bg-cyan-500/25 text-[10px] font-extrabold flex items-center gap-1 transition">
-          <i class="fa-solid fa-camera"></i> Scan Photo
-          <input id="reportPhotoInput" type="file" accept="image/*" capture="environment" onchange="scanReportPhoto(event)" class="hidden">
-        </label>
-      </div>
-      <textarea id="labInputText" rows="2" placeholder="Paste blood test (e.g., Hb 10.8, HbA1c 6.4%) or prescription text..." class="ibox w-full p-2.5 rounded-xl text-xs resize-none focus:outline-none focus:border-cyan-400"></textarea>
-    </div>
-    <div id="labResultBox" class="flex-1 overflow-y-auto ibox p-3 rounded-2xl text-xs text-slate-300 leading-relaxed">
-      <p class="text-slate-400"><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Snap a photo or paste any blood test / doctor prescription above to decode abnormal markers, active salts, and exact daily timings in plain English or Hindi.</p>
-    </div>
-    <button onclick="analyzeLabReport()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-file-waveform"></i> Explain Report / Prescription
-    </button>
-  </div>
-
-  <!-- SCHEDULE TAB WITH EXACT ALARM TIME & + BUTTON NOTIFICATION GATE -->
-  <div id="rxTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-2">
-    <div class="space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <label class="text-xs font-bold text-slate-400">Add Medicine &amp; Exact Reminder Time</label>
-        <button id="medNotifPermBtn" type="button" onclick="openMedicineNotifGateModal()" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition" title="Manage Medicine Reminder Notifications">
-          <i class="fa-solid fa-bell"></i> <span id="medNotifPermLabel">Enable Alerts</span>
-        </button>
-      </div>
-      <div class="flex gap-1.5">
-        <input id="rxMedNameInput" type="text" placeholder="e.g., Metformin 500mg" onkeydown="if(event.key==='Enter')handleAddMedicineClick()" class="ibox flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs focus:outline-none focus:border-emerald-400">
-        <select id="rxTimingSelect" class="ibox px-2 py-2 rounded-xl text-[11px] font-bold text-emerald-300">
-          <option value="Morning (After Food)">Morning (After Food)</option>
-          <option value="Morning (Empty Stomach)">Morning (Empty Stomach)</option>
-          <option value="Morning + Night (After Food)">1-0-1 (After Food)</option>
-          <option value="Morning + Afternoon + Night">1-1-1 (Thrice Daily)</option>
-          <option value="Night (Before Sleep)">Night (Before Sleep)</option>
-          <option value="SOS (As Needed)">SOS (As Needed)</option>
-        </select>
-        <input id="rxTimeInput" type="time" value="09:00" title="Reminder Alarm Time" class="ibox px-2 py-2 rounded-xl text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400">
-        <button onclick="handleAddMedicineClick()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0" title="Add Medicine & Set Reminder">
-          <i class="fa-solid fa-plus"></i>
-        </button>
-      </div>
-    </div>
-    <div id="rxScheduleList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
-    <div class="grid grid-cols-2 gap-2">
-      <button type="button" onclick="testMedicineNotification()" class="py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-        <i class="fa-solid fa-bell-concierge"></i> Test Notification
-      </button>
-      <button onclick="openMedicalIdCard()" class="py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
-        <i class="fa-solid fa-qrcode"></i> Doctor QR Pass
-      </button>
-    </div>
-  </div>
-
-  <div id="drugTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-2.5">
-    <div>
-      <label class="text-xs font-bold text-slate-400">Enter 2 or More Medicines (comma separated)</label>
-      <input id="drugInputText" type="text" placeholder="e.g., Azithromycin 500mg, Paracetamol 650mg, Pantoprazole" class="ibox w-full px-3.5 py-2.5 rounded-xl text-xs mt-1 focus:outline-none focus:border-amber-400">
-    </div>
-    <div id="drugResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
-      <p class="text-slate-400"><i class="fa-solid fa-capsules text-amber-400 mr-1.5"></i>Check potential interactions, whether to take before or after meals, and key side-effect warnings.</p>
-    </div>
-    <button onclick="checkDrugInteractions()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-shield-virus"></i> Check Interactions &amp; Timing
-    </button>
-  </div>
-
-  <div id="genericTabPanel" class="hidden flex-1 flex-col justify-between my-3 gap-2.5">
-    <div>
-      <label class="text-xs font-bold text-slate-400">Enter Branded Medicine Name (India)</label>
-      <input id="genericInputText" type="text" placeholder="e.g., Augmentin 625, Telma 40, Pan-D, Dolo 650" onkeydown="if(event.key==='Enter')findGenericSalt()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-xs mt-1 focus:outline-none focus:border-emerald-400">
-    </div>
-    <div id="genericResultBox" class="flex-1 overflow-y-auto ibox p-3.5 rounded-2xl text-xs text-slate-300 leading-relaxed">
-      <p class="text-slate-400"><i class="fa-solid fa-indian-rupee-sign text-emerald-400 mr-1.5"></i>Find the exact active salt composition, Jan Aushadhi generic equivalent, and estimated monthly savings before buying at a pharmacy.</p>
-    </div>
-    <button onclick="findGenericSalt()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-      <i class="fa-solid fa-tags"></i> Find Salt &amp; Generic Savings
-    </button>
-  </div>
-</div>
 </main>
 
-<!-- 1. INITIAL DASHBOARD OPEN NOTIFICATION PERMISSION PROMPT -->
-<div id="notifWelcomeBanner" class="hidden fixed bottom-6 right-6 z-[70] w-[410px] p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
-  <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 flex items-center justify-center text-white text-xl shadow-lg shadow-emerald-500/25 shrink-0">
-    <i class="fa-solid fa-heart-pulse"></i>
-  </div>
-  <div class="flex-1 min-w-0">
-    <p id="notifBannerTitle" class="text-xs font-extrabold text-white">Allow MyDoctorG to send notifications?</p>
-    <p id="notifBannerDesc" class="text-[11px] text-slate-300 leading-snug mt-0.5">Get timely medicine alerts and health updates directly in your phone &amp; desktop Notification Center.</p>
-    <div class="flex gap-2 mt-2.5">
-      <button id="notifBannerPrimaryBtn" type="button" onclick="allowMyDoctorGNotifications()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] transition">
-        Allow Notifications
-      </button>
-      <button type="button" onclick="dismissWelcomeNotifBanner()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] transition">
-        Later
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- 2. + ICON MEDICINE NOTIFICATION ENABLE MODAL (WHEN BLOCKED OR NOT YET ALLOWED) -->
-<div id="medNotifEnableModal" class="modal fixed inset-0 z-[75] flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-4 border border-emerald-500/50 shadow-2xl text-center">
-    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-2xl mx-auto">
-      <i class="fa-solid fa-bell-ring"></i>
-    </div>
-    <div class="space-y-1.5">
-      <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Smart Dose Reminder</span>
-      <h3 class="font-extrabold text-lg text-white">Want to get a notification to take your medicine?</h3>
-      <p id="medGateBodyText" class="text-xs text-slate-300 leading-relaxed">
-        Allow <strong class="text-emerald-400">MyDoctorG</strong> to send notifications so you never forget to take <strong id="medGatePendingName" class="text-cyan-300">your medicine</strong> on time.
-      </p>
-    </div>
-
-    <!-- Instructions shown ONLY if user previously clicked "Block" in browser -->
-    <div id="medGateBlockedSteps" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-left text-[11px] text-amber-200 space-y-1">
-      <p class="font-extrabold text-amber-300"><i class="fa-solid fa-lock-open mr-1"></i>Notifications are currently blocked in your browser:</p>
-      <p>1. Tap the <strong>Lock / Tune icon</strong> next to the website URL at the top.</p>
-      <p>2. Open <strong>Permissions → Notifications</strong> and switch it to <strong>Allow</strong>.</p>
-      <p>3. Tap <strong>Allow &amp; Confirm</strong> below.</p>
-    </div>
-
-    <div class="flex gap-2 pt-1">
-      <button type="button" onclick="skipNotifAndSaveMedicine()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-        Save Without Alert
-      </button>
-      <button id="medGateEnableBtn" type="button" onclick="enableNotificationsFromMedicineGate()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-bell"></i> <span>Enable</span>
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- MEDICINE TIME NOTIFICATION MODAL ("It's medicine time Sir/Mam!") -->
-<div id="medicineReminderModal" class="modal fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-4 border-2 border-amber-400/70 shadow-2xl text-center">
-    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-2xl mx-auto animate-bounce">
-      <i class="fa-solid fa-pills"></i>
-    </div>
-    <div class="space-y-1.5">
-      <span id="medAlertMemberBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300">Self</span>
-      <h3 class="font-extrabold text-xl text-white">It's Medicine Time, Sir/Mam!</h3>
-      <p id="medAlertDetailText" class="text-sm font-bold text-emerald-400">Time to take your medicine.</p>
-      <p id="medAlertSubText" class="text-xs text-slate-400">Scheduled dose reminder</p>
-    </div>
-    <div class="flex gap-2 pt-2">
-      <button type="button" onclick="snoozeMedicineAlert()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-        <i class="fa-regular fa-clock mr-1"></i> Snooze 5m
-      </button>
-      <button type="button" onclick="acknowledgeMedicineAlert()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition">
-        <i class="fa-solid fa-check mr-1"></i> Mark Taken
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- OTHER MODALS -->
-<div id="sosEmergencyModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-4 border border-rose-500/50 shadow-2xl">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-base text-rose-400 flex items-center gap-2"><i class="fa-solid fa-truck-medical animate-pulse"></i> Emergency SOS (India)</h3>
-      <button onclick="toggleModal('sosEmergencyModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <div class="grid grid-cols-2 gap-2.5">
-      <a href="tel:112" class="py-3.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-center text-sm shadow-lg shadow-rose-600/30 flex flex-col items-center gap-1">
-        <span class="text-lg">112</span>
-        <span class="text-[10px] uppercase tracking-wider">National SOS</span>
-      </a>
-      <a href="tel:108" class="py-3.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-center text-sm shadow-lg shadow-amber-500/30 flex flex-col items-center gap-1">
-        <span class="text-lg">108</span>
-        <span class="text-[10px] uppercase tracking-wider">Ambulance</span>
-      </a>
-    </div>
-    <div id="sosPatientSnapshot" class="ibox p-3.5 rounded-xl text-xs space-y-1.5 border-rose-500/30"></div>
-    <button onclick="toggleModal('sosEmergencyModal');openMedicalIdCard()" class="w-full py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-extrabold text-xs flex items-center justify-center gap-1.5">
-      <i class="fa-solid fa-qrcode"></i> Open Full-Screen Medical ID QR
-    </button>
-  </div>
-</div>
-
-<div id="findDoctorWizardModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-md p-6 space-y-4 border border-emerald-500/40 shadow-2xl">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <div>
-        <h3 class="font-extrabold text-base text-emerald-400 flex items-center gap-2">
-          <i class="fa-solid fa-location-dot"></i> Smart Local Doctor Finder
-        </h3>
-        <p id="wizardStepIndicator" class="text-[11px] text-slate-400">Step 1 of 4 • Confirm Your City</p>
-      </div>
-      <button onclick="toggleModal('findDoctorWizardModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-
-    <div id="wizardStep1" class="space-y-3">
-      <label class="block text-xs font-bold text-slate-300">1. Which city are you searching in?</label>
-      <input id="wizardCityInput" type="text" placeholder="e.g., Bengaluru, Mumbai, Delhi..." onkeydown="if(event.key==='Enter')confirmWizardCity()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-emerald-400">
-      <p id="wizardStep1Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="toggleModal('findDoctorWizardModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Cancel</button>
-        <button onclick="confirmWizardCity()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Next: Local Address →</button>
-      </div>
-    </div>
-
-    <div id="wizardStep2" class="hidden space-y-3">
-      <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
-        City: <strong id="wizardSelectedCityLabel" class="text-emerald-400"></strong>
-      </div>
-
-      <div id="savedLocalityQuickBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-bookmark mr-1"></i>Saved Verified Locality</span>
-          <button type="button" onclick="clearSavedMemberLocation()" class="text-[10px] text-rose-400 hover:text-rose-300 font-bold">Clear</button>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <p id="savedLocalityQuickText" class="text-xs font-bold text-white truncate"></p>
-          <button type="button" onclick="useSavedVerifiedLocation()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition">
-            Use Saved →
-          </button>
-        </div>
-      </div>
-
-      <label class="block text-xs font-bold text-slate-300">2. Enter your local address / locality strictly inside this city (e.g., Whitefield)</label>
-      <input id="wizardLocalAddressInput" type="text" placeholder="Type your locality, e.g., Whitefield" onkeydown="if(event.key==='Enter')verifyAndProceedAddress()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <p class="text-[11px] text-slate-400">Verified locations auto-save to this family member's profile for instant reuse.</p>
-      <p id="wizardStep2Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
-      <div class="flex justify-between gap-2 pt-1">
-        <button onclick="goToWizardStep(1)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
-        <button id="wizardVerifyAddrBtn" onclick="verifyAndProceedAddress()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-shield-check"></i> Verify &amp; Save Address
-        </button>
-      </div>
-    </div>
-
-    <div id="wizardStep3" class="hidden space-y-3">
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200 flex items-center justify-between gap-2">
-        <span>✓ Verified &amp; Saved: <strong id="wizardVerifiedAddressLabel"></strong></span>
-      </div>
-      <label class="block text-xs font-bold text-slate-300">3. In how much range do you want care? (Max 5 km)</label>
-      <div class="grid grid-cols-5 gap-2">
-        <button type="button" onclick="selectWizardRange(1, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">1 km</button>
-        <button type="button" onclick="selectWizardRange(2, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">2 km</button>
-        <button type="button" onclick="selectWizardRange(3, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">3 km</button>
-        <button type="button" onclick="selectWizardRange(4, this)" class="wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold">4 km</button>
-        <button type="button" onclick="selectWizardRange(5, this)" class="wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold">5 km</button>
-      </div>
-      <p id="wizardStep3Error" class="hidden text-[11px] font-semibold text-rose-400"></p>
-      <div class="flex justify-between gap-2 pt-1">
-        <button onclick="goToWizardStep(2)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
-        <button onclick="confirmWizardRange()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Next: Doctor / Clinic / Hospital →</button>
-      </div>
-    </div>
-
-    <div id="wizardStep4" class="hidden space-y-3">
-      <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300">
-        <strong id="wizardSummaryLine" class="text-cyan-300"></strong>
-      </div>
-      <label class="block text-xs font-bold text-slate-300">4. What do you want?</label>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="selectWizardFacility('Doctor', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
-          <i class="fa-solid fa-user-doctor text-emerald-400"></i> Doctor
-        </button>
-        <button type="button" onclick="selectWizardFacility('Clinic', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
-          <i class="fa-solid fa-house-medical text-cyan-400"></i> Clinic
-        </button>
-        <button type="button" onclick="selectWizardFacility('Hospital', this)" class="wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2">
-          <i class="fa-solid fa-hospital text-rose-400"></i> Hospital
-        </button>
-        <button type="button" onclick="selectWizardFacility('Clinic or Hospital', this)" class="wizard-fac-btn p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold text-left flex items-center gap-2">
-          <i class="fa-solid fa-notes-medical"></i> Clinic or Hospital
-        </button>
-      </div>
-      <div class="flex justify-between gap-2 pt-1">
-        <button onclick="goToWizardStep(3)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">← Back</button>
-        <button onclick="finishWizardAndSearchDocs()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-magnifying-glass"></i> Show Doctors
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="chatHistoryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col border border-cyan-500/40 shadow-2xl">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <div>
-        <h3 class="font-extrabold text-base text-cyan-300 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left"></i> Previous Chats <span id="historyModalMemberBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">Self</span></h3>
-        <p class="text-[11px] text-slate-400">Tap any past consultation to reload it into AI Assistant</p>
-      </div>
-      <button onclick="toggleModal('chatHistoryModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <div class="flex gap-2">
-      <input id="chatHistorySearch" type="text" oninput="renderChatHistoryList()" placeholder="Search past symptoms or AI replies..." class="ibox flex-1 px-3.5 py-2 rounded-xl text-xs focus:outline-none focus:border-cyan-400">
-      <button onclick="startNewChat();toggleModal('chatHistoryModal')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0 flex items-center gap-1">
-        <i class="fa-solid fa-plus"></i> New Chat
-      </button>
-    </div>
-    <div id="chatHistoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
-    <div class="flex justify-between items-center pt-1 border-t border-slate-800/80">
-      <button onclick="clearMemberChatHistory()" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold flex items-center gap-1">
-        <i class="fa-solid fa-trash-can"></i> Clear All for Member
-      </button>
-      <button onclick="toggleModal('chatHistoryModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Close</button>
-    </div>
-  </div>
-</div>
-
-<div id="visitSummaryModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col border border-emerald-500/40">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-base text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-file-medical"></i> Doctor Visit Summary Report</h3>
-      <button onclick="toggleModal('visitSummaryModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <div id="printableSummaryCard" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">Compiling your clinical summary...</div>
-    <div class="flex gap-2">
-      <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs"><i class="fa-solid fa-print mr-1"></i> Print / Save PDF</button>
-      <button onclick="toggleModal('visitSummaryModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Close</button>
-    </div>
-  </div>
-</div>
-
-<div id="signupGateModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-4 border border-emerald-500/40 text-center shadow-2xl">
-    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mx-auto">
-      <i class="fa-solid fa-user-lock"></i>
-    </div>
-    <div class="space-y-1">
-      <h3 class="font-extrabold text-lg text-white">Account Required</h3>
-      <p class="text-xs text-slate-400 leading-relaxed">Sign up or log in to your MyDoctorG account first to search specialists near you and unlock personalized doctor recommendations.</p>
-    </div>
-    <div class="flex flex-col gap-2 pt-1">
-      <a href="index.html" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-user-plus"></i> Go to Sign Up / Log In
-      </a>
-      <button onclick="toggleModal('signupGateModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Maybe Later</button>
-    </div>
-  </div>
-</div>
-
-<div id="logoutConfirmModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-4 border border-rose-500/40 text-center shadow-2xl">
-    <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mx-auto">
-      <i class="fa-solid fa-right-from-bracket"></i>
-    </div>
-    <div class="space-y-1">
-      <h3 class="font-extrabold text-lg text-white">Are you sure you want to logout?</h3>
-      <p class="text-xs text-slate-400 leading-relaxed">Please enter your full name that you entered while signing in.</p>
-    </div>
-    <div class="text-left space-y-1.5">
-      <label for="logoutConfirmNameInput" class="block text-[11px] font-bold text-slate-300">Enter your full name</label>
-      <input id="logoutConfirmNameInput" type="text" placeholder="Enter your full name" onkeydown="if(event.key==='Enter')verifyAndLogout()" class="ibox w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-rose-500">
-      <p id="logoutConfirmError" class="hidden text-[11px] font-semibold text-rose-400"></p>
-    </div>
-    <div class="flex gap-2 pt-1">
-      <button onclick="toggleModal('logoutConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Cancel</button>
-      <button id="confirmLogoutBtn" onclick="verifyAndLogout()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs shadow-lg shadow-rose-500/20 transition flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-right-from-bracket"></i> Confirm Logout
-      </button>
-    </div>
-  </div>
-</div>
-
-<div id="addMemberModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-sm p-6 space-y-3.5 border border-purple-500/40 shadow-2xl">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-base text-purple-300 flex items-center gap-2"><i class="fa-solid fa-people-roof"></i> Add Family Member</h3>
-      <button onclick="toggleModal('addMemberModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <p class="text-[11px] text-slate-400">Create a dedicated health profile, chat history, medication schedule, saved doctors list, and Doctor Visit QR Pass for a family member.</p>
-    <div class="space-y-2.5">
-      <div>
-        <label class="text-[11px] font-bold text-slate-400">Relation</label>
-        <select id="newMemberRelation" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
-          <option value="Father">Father</option>
-          <option value="Mother">Mother</option>
-          <option value="Spouse">Spouse</option>
-          <option value="Child">Child</option>
-          <option value="Sibling">Sibling</option>
-          <option value="Grandparent">Grandparent</option>
-        </select>
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-400">Full Name</label>
-        <input id="newMemberName" type="text" placeholder="e.g., Rajesh Pandey" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="text-[11px] font-bold text-slate-400">Age</label>
-          <input id="newMemberAge" type="number" placeholder="45" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-400">Blood Group</label>
-          <select id="newMemberBlood" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
-            <option value="O+">O+</option><option value="O-">O-</option>
-            <option value="A+">A+</option><option value="A-">A-</option>
-            <option value="B+">B+</option><option value="B-">B-</option>
-            <option value="AB+">AB+</option><option value="AB-">AB-</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-400">Allergies / Conditions</label>
-        <input id="newMemberHistory" type="text" placeholder="e.g., Hypertension, Penicillin allergy" class="ibox w-full p-2.5 rounded-xl text-sm mt-1">
-      </div>
-    </div>
-    <p id="addMemberError" class="hidden text-[11px] font-semibold text-rose-400"></p>
-    <div class="flex gap-2 pt-1">
-      <button onclick="toggleModal('addMemberModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Cancel</button>
-      <button onclick="createFamilyMember()" class="flex-1 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-xs shadow-lg shadow-purple-500/20">Add Member</button>
-    </div>
-  </div>
-</div>
-
-<div id="dietModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-  <div class="glass w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <h3 class="font-extrabold text-base text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-bowl-food"></i> Your Personalized Diet &amp; Water Schedule</h3>
-      <button onclick="toggleModal('dietModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <div id="dietPlanContent" class="flex-1 overflow-y-auto ibox p-4 rounded-2xl text-xs leading-relaxed space-y-2 text-slate-200">Generating your custom plan...</div>
-    <button onclick="toggleModal('dietModal')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs">Close</button>
-  </div>
-</div>
-
-<div id="profileModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-  <div class="glass w-full max-w-md p-6 space-y-3 border-emerald-500/30 max-h-[90vh] overflow-y-auto">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <div>
-        <h3 class="font-extrabold text-emerald-400">Member Profile <span id="profileModalMemberBadge" class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">Self</span></h3>
-        <p class="text-[11px] text-slate-400">Set up health details for the active family member</p>
-      </div>
-      <button onclick="toggleModal('profileModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <input id="profileName" type="text" placeholder="Full Name" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <div class="grid grid-cols-2 gap-2.5">
-      <input id="profileAge" type="number" placeholder="Age" class="ibox w-full p-2.5 rounded-xl text-sm">
-      <select id="profileBlood" class="ibox w-full p-2.5 rounded-xl text-sm">
-        <option value="A+">Blood: A+</option><option value="A-">Blood: A-</option>
-        <option value="B+">Blood: B+</option><option value="B-">Blood: B-</option>
-        <option value="O+">Blood: O+</option><option value="O-">Blood: O-</option>
-        <option value="AB+">Blood: AB+</option><option value="AB-">Blood: AB-</option>
-      </select>
-    </div>
-    <input id="profileCity" type="text" placeholder="City" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <div id="profileSavedLocationBox" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-400 block">Verified Clinic Search Area</span>
-        <p id="profileSavedLocationText" class="text-xs font-bold text-slate-200 truncate"></p>
-      </div>
-      <button type="button" onclick="clearSavedMemberLocation()" class="text-[10px] px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold shrink-0">Remove</button>
-    </div>
-    <input id="profilePhone" type="text" placeholder="Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <input id="profileEmergency" type="text" placeholder="Emergency Contact &amp; Phone" class="ibox w-full p-2.5 rounded-xl text-sm">
-    <textarea id="profileHistory" placeholder="Medical History / Allergies" class="ibox w-full p-2.5 rounded-xl text-sm resize-none"></textarea>
-    <div class="flex gap-2 pt-1">
-      <button onclick="saveProfile()" class="flex-1 py-3 bg-emerald-500 text-slate-950 font-extrabold rounded-xl text-xs">Save &amp; Continue</button>
-      <button onclick="openMedicalIdCard()" class="px-4 py-3 ibox border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 font-extrabold rounded-xl text-xs flex items-center gap-1.5">
-        <i class="fa-solid fa-qrcode"></i> Doctor QR Pass
-      </button>
-      <button id="deleteMemberBtn" onclick="deleteActiveFamilyMember()" class="hidden px-3 py-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 font-extrabold text-xs" title="Remove Family Member">
-        <i class="fa-solid fa-trash"></i>
-      </button>
-    </div>
-  </div>
-</div>
-
-<div id="medicalIdModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-  <div class="glass w-full max-w-md p-6 space-y-3.5 border-cyan-500/40 max-h-[92vh] overflow-y-auto">
-    <div class="flex justify-between items-center border-b pb-3 border-slate-800">
-      <div>
-        <h3 class="font-extrabold text-base text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-id-card-clip"></i> Doctor Visit Pass &amp; Medical ID</h3>
-        <p id="livePassStatusBadge" class="text-[10px] text-emerald-400 font-bold mt-0.5">● Offline Emergency Mode Ready</p>
-      </div>
-      <button onclick="toggleModal('medicalIdModal')" class="text-slate-400 hover:text-white p-1">✕</button>
-    </div>
-    <div id="printableIdCard" class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b1528] to-slate-950 border border-cyan-500/30 shadow-xl space-y-3.5">
-      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
-        <div>
-          <span class="text-[9px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">MyDoctorG Pass • <span id="cardRelationTag">Self</span></span>
-          <h4 id="cardName" class="text-lg font-extrabold text-white mt-1.5">Patient Name</h4>
-          <p id="cardMeta" class="text-xs text-slate-400">Age: -- • City: --</p>
-        </div>
-        <div class="text-right">
-          <span class="text-[10px] text-slate-400 block">Blood Group</span>
-          <span id="cardBlood" class="text-2xl font-extrabold text-rose-500">--</span>
-        </div>
-      </div>
-      <div class="flex items-center justify-between gap-4">
-        <div class="space-y-2 text-xs flex-1 min-w-0">
-          <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase block">Allergies / Conditions &amp; Vitals</span>
-            <p id="cardHistory" class="text-slate-200 font-semibold">None listed</p>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase block">Active Medications</span>
-            <p id="cardMeds" class="text-cyan-300 font-semibold truncate">None listed</p>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase block">Emergency ICE Contact</span>
-            <p id="cardEmergency" class="text-emerald-400 font-bold">Not set</p>
-          </div>
-        </div>
-        <div class="bg-white p-2 rounded-xl shrink-0" id="medicalQrBox" title="Doctor scans this QR code"></div>
-      </div>
-      <div class="pt-2 border-t border-slate-800/80">
-        <span class="text-[10px] font-bold text-cyan-400 uppercase block">Latest AI Pre-Visit Summary</span>
-        <p id="cardAiSummary" class="text-[11px] text-slate-300 line-clamp-3 mt-0.5">No recent symptom chat logged.</p>
-      </div>
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <button id="genLivePassBtn" onclick="generateLiveSupabaseDoctorPass()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20">
-        <i class="fa-solid fa-bolt"></i> Generate 2-Hr Live Link
-      </button>
-      <button onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-extrabold text-xs flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-print"></i> Print / Save PDF
-      </button>
-    </div>
-  </div>
-</div>
-
+<!-- ===== MYDOCTORG SUPABASE-FIRST + GROQ FALLBACK BOOKING ENGINE ===== -->
 <script>
-const API_URL = "/api/chat";
-const GROK_VERIFY_URL = "/api/grok-verify";
-const SUPABASE_URL = "https://adxqckxcmssodpphqtjv.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_oB2cIWxbVVCBuGbfkrUIQA_4m6eg6M8";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+(function () {
+  const DEFAULT_CC = "91";
+  const VERIFIED_CACHE = new Map();
+  let observer = null;
+  let enrichTimer = null;
 
-let history=[], currentSessionId=null, currentDocs=[], showingSaved=false, autoSpeak=false, activeUser=null;
-let familyVault = { activeId: 'self', members: {} };
-let searchFilters = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
-let wizardState = { city: '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
-let targetWaterGlasses = 8;
-let activeMedAlert = null;
-let medReminderInterval = null;
-let swRegistration = null;
-let pendingMedDraft = null;
-let cachedPngIconUrl = null;
-
-// Generates a crisp 192x192 PNG data URL on the fly so mobile browsers never drop notifications due to missing/SVG icons
-function getMyDoctorGPngIcon() {
-  if (cachedPngIconUrl) return cachedPngIconUrl;
-  try {
-    const c = document.createElement('canvas');
-    c.width = 192;
-    c.height = 192;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#070b14';
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 192, 192, 42);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
-    ctx.strokeStyle = '#10b981';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(78, 32); ctx.lineTo(114, 32); ctx.lineTo(114, 78);
-    ctx.lineTo(160, 78); ctx.lineTo(160, 114); ctx.lineTo(114, 114);
-    ctx.lineTo(114, 160); ctx.lineTo(78, 160); ctx.lineTo(78, 114);
-    ctx.lineTo(32, 114); ctx.lineTo(32, 78); ctx.lineTo(78, 78);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 10;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(42, 98);
-    ctx.lineTo(72, 98);
-    ctx.lineTo(86, 70);
-    ctx.lineTo(104, 124);
-    ctx.lineTo(118, 98);
-    ctx.lineTo(150, 98);
-    ctx.stroke();
-
-    cachedPngIconUrl = c.toDataURL('image/png');
-    return cachedPngIconUrl;
-  } catch (e) {
-    return '/favicon.ico';
-  }
-}
-
-const DEFAULT_WELCOME_HTML = `
-  <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2">
-    <span>Hello! Ask me any health question or describe symptoms in English, Hinglish, Hindi, or Kannada. Your symptom summary auto-syncs to your Doctor Visit QR Pass!</span>
-    <button onclick="speakText('Hello! Ask me any health question or describe symptoms.')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button>
-  </div>`;
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function loadFamilyVault() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('mydoctorg_family_vault') || 'null');
-    if (saved && saved.members && saved.members.self) {
-      familyVault = saved;
-      Object.values(familyVault.members).forEach(m => {
-        if (!Array.isArray(m.chatSessions)) m.chatSessions = [];
-        if (!Array.isArray(m.medications)) m.medications = [];
-        if (!m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
-        if (typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
-        if (!m.verifiedLocation) m.verifiedLocation = null;
-      });
-      return;
-    }
-  } catch (e) {}
-  let legacyProfile = {};
-  let legacyDocs = [];
-  try { legacyProfile = JSON.parse(localStorage.getItem('mydoctorg_profile') || '{}'); } catch (e) {}
-  try { legacyDocs = JSON.parse(localStorage.getItem('mydoctorg_saved_docs') || '[]'); } catch (e) {}
-  familyVault = {
-    activeId: 'self',
-    members: {
-      self: {
-        id: 'self',
-        relation: 'Self',
-        profile: legacyProfile,
-        savedDocs: legacyDocs,
-        medications: [],
-        vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
-        waterGlasses: 0,
-        verifiedLocation: null,
-        chatSessions: []
-      }
-    }
+  window.normalizeDoctorPhone = function (raw = "", cc = DEFAULT_CC) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.length === 10) return cc + digits;
+    if (digits.startsWith("0") && digits.length === 11) return cc + digits.slice(1);
+    return digits;
   };
-  saveFamilyVault();
-}
 
-function saveFamilyVault() {
-  localStorage.setItem('mydoctorg_family_vault', JSON.stringify(familyVault));
-  const active = getActiveMember();
-  if (active) {
-    localStorage.setItem('mydoctorg_profile', JSON.stringify(active.profile || {}));
-    localStorage.setItem('mydoctorg_saved_docs', JSON.stringify(active.savedDocs || []));
-  }
-}
-
-function getActiveMember() {
-  const m = familyVault.members[familyVault.activeId] || familyVault.members.self;
-  if (m && !Array.isArray(m.chatSessions)) m.chatSessions = [];
-  if (m && !Array.isArray(m.medications)) m.medications = [];
-  if (m && !m.vitalsLog) m.vitalsLog = { bp: '', sugar: '', pulse: '', updatedAt: '' };
-  if (m && typeof m.waterGlasses !== 'number') m.waterGlasses = 0;
-  if (m && m.verifiedLocation === undefined) m.verifiedLocation = null;
-  return m;
-}
-
-// ==========================================
-// PERSISTED VERIFIED LOCATION HELPERS
-// ==========================================
-function saveVerifiedLocationToMember(locData) {
-  const member = getActiveMember();
-  if (!member) return;
-  member.verifiedLocation = {
-    city: locData.city,
-    localAddress: locData.localAddress,
-    verifiedAddress: locData.verifiedAddress,
-    rangeKm: Math.min(5, Math.max(1, Number(locData.rangeKm) || 5)),
-    facilityType: locData.facilityType || 'Clinic or Hospital',
-    savedAt: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })
+  window.extractPhoneFromText = function (text = "") {
+    const match = String(text || "").match(/(?:\+?\d[\d\s\-()]{8,15}\d)/);
+    return match ? window.normalizeDoctorPhone(match[0]) : "";
   };
-  if (member.profile) {
-    member.profile.city = locData.city;
+
+  function getSupabaseClient() {
+    if (window.supabaseClient) return window.supabaseClient;
+    if (window.sb) return window.sb;
+    if (window.supabase && typeof window.supabase.from === "function") return window.supabase;
+    return null;
   }
-  saveFamilyVault();
-  syncVerifiedLocationToUI();
-}
 
-function clearSavedMemberLocation() {
-  const member = getActiveMember();
-  if (!member) return;
-  member.verifiedLocation = null;
-  searchFilters = { city: document.getElementById('searchCity')?.value || '', localAddress: '', verifiedAddress: '', rangeKm: 5, facilityType: 'Clinic or Hospital' };
-  saveFamilyVault();
-  syncVerifiedLocationToUI();
-  const quickBox = document.getElementById('savedLocalityQuickBox');
-  if (quickBox) quickBox.classList.add('hidden');
-}
+  function normalizeNameKey(name = "", city = "") {
+    return `${String(name).toLowerCase().replace(/\bdr\.?\b/g, "").replace(/[^a-z0-9]/g, "")}|${String(city).toLowerCase().trim()}`;
+  }
 
-function syncVerifiedLocationToUI() {
-  const member = getActiveMember();
-  const savedLoc = member?.verifiedLocation;
-  const bar = document.getElementById('activeFilterSummary');
-  const txt = document.getElementById('activeFilterText');
-  const profLocBox = document.getElementById('profileSavedLocationBox');
-  const profLocText = document.getElementById('profileSavedLocationText');
+  window.resolveDoctorContact = async function (doc = {}) {
+    const name = (doc.name || "").trim();
+    const city = (doc.city || document.getElementById("searchCity")?.value || "").trim();
+    const cacheKey = normalizeNameKey(name, city);
 
-  if (savedLoc && savedLoc.verifiedAddress) {
-    searchFilters = {
-      city: savedLoc.city,
-      localAddress: savedLoc.localAddress,
-      verifiedAddress: savedLoc.verifiedAddress,
-      rangeKm: savedLoc.rangeKm || 5,
-      facilityType: savedLoc.facilityType || 'Clinic or Hospital'
-    };
-    const cityInp = document.getElementById('searchCity');
-    if (cityInp && savedLoc.city) cityInp.value = savedLoc.city;
-    if (bar && txt) {
-      txt.innerText = `Saved: ${savedLoc.verifiedAddress} • ≤${savedLoc.rangeKm} km • ${savedLoc.facilityType}`;
-      bar.classList.remove('hidden');
+    if (cacheKey && VERIFIED_CACHE.has(cacheKey)) {
+      return VERIFIED_CACHE.get(cacheKey);
     }
-    if (profLocBox && profLocText) {
-      profLocText.innerText = `${savedLoc.verifiedAddress} (≤${savedLoc.rangeKm} km)`;
-      profLocBox.classList.remove('hidden');
-    }
-  } else {
-    if (bar) bar.classList.add('hidden');
-    if (profLocBox) profLocBox.classList.add('hidden');
-  }
-}
 
-function useSavedVerifiedLocation() {
-  const savedLoc = getActiveMember()?.verifiedLocation;
-  if (!savedLoc) return;
-  wizardState.city = savedLoc.city;
-  wizardState.localAddress = savedLoc.localAddress;
-  wizardState.verifiedAddress = savedLoc.verifiedAddress;
-  wizardState.rangeKm = savedLoc.rangeKm || 5;
-  wizardState.facilityType = savedLoc.facilityType || 'Clinic or Hospital';
+    const sb = getSupabaseClient();
+    const cleanName = name.replace(/^dr\.?\s*/i, "").trim();
 
-  document.getElementById('searchCity').value = savedLoc.city;
-  document.getElementById('wizardVerifiedAddressLabel').innerText = `${savedLoc.verifiedAddress} (Saved in Vault)`;
+    if (sb && cleanName) {
+      try {
+        let query = sb
+          .from("doctors")
+          .select("name, phone, clinic, specialty, city, verified")
+          .ilike("name", `%${cleanName}%`)
+          .limit(3);
 
-  document.querySelectorAll('.wizard-range-btn').forEach(b => {
-    const val = parseInt(b.textContent, 10);
-    const active = val === wizardState.rangeKm;
-    b.className = active
-      ? 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold'
-      : 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
-  });
-  goToWizardStep(3);
-}
-
-// ==========================================
-// NOTIFICATION LIFECYCLE: ON LOAD + ON + MEDICINE CLICK
-// ==========================================
-async function initMyDoctorGPushSystem() {
-  if ('serviceWorker' in navigator) {
-    try {
-      swRegistration = await navigator.serviceWorker.register('/sw.js');
-    } catch (e) {}
-  }
-
-  updateNotifPermissionBadge();
-
-  // Ask user on first visit if permission is 'default' and they haven't dismissed it this session
-  if ('Notification' in window && window.isSecureContext && Notification.permission === 'default') {
-    if (!sessionStorage.getItem('mydoctorg_banner_dismissed')) {
-      document.getElementById('notifWelcomeBanner')?.classList.remove('hidden');
-    }
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      updateNotifPermissionBadge();
-    }
-  });
-  window.addEventListener('focus', updateNotifPermissionBadge);
-}
-
-function dismissWelcomeNotifBanner() {
-  sessionStorage.setItem('mydoctorg_banner_dismissed', '1');
-  document.getElementById('notifWelcomeBanner')?.classList.add('hidden');
-}
-
-async function allowMyDoctorGNotifications() {
-  const banner = document.getElementById('notifWelcomeBanner');
-
-  if (!('Notification' in window) || !window.isSecureContext) {
-    if (banner) banner.classList.add('hidden');
-    triggerMedicineNotification({ id: 'test', name: 'Sample Vitamin', timing: 'Morning (After Food)', alarmTime: 'Now' }, 'Self');
-    return;
-  }
-
-  updateNotifPermissionBadge();
-
-  if (Notification.permission === 'granted') {
-    if (banner) banner.classList.add('hidden');
-    await sendSystemNotificationWithLogo(
-      'MyDoctorG • Notifications Ready',
-      'You will now receive crisp medicine & health reminders right here.'
-    );
-    return;
-  }
-
-  if (Notification.permission === 'denied') {
-    if (banner) banner.classList.add('hidden');
-    openMedicineNotifGateModal('your medicine reminders');
-    return;
-  }
-
-  try {
-    const perm = await Notification.requestPermission();
-    updateNotifPermissionBadge();
-    if (perm === 'granted') {
-      if (banner) banner.classList.add('hidden');
-      await sendSystemNotificationWithLogo(
-        'MyDoctorG • Connected',
-        'Smart medicine reminders are now active in your Notification Center.'
-      );
-    } else {
-      dismissWelcomeNotifBanner();
-    }
-  } catch (e) {}
-}
-
-// Called whenever user clicks the + button to add a medicine
-function handleAddMedicineClick() {
-  const nameInp = document.getElementById('rxMedNameInput');
-  const timingSel = document.getElementById('rxTimingSelect');
-  const timeInp = document.getElementById('rxTimeInput');
-  const name = (nameInp?.value || '').trim();
-  const timing = timingSel?.value || 'Morning (After Food)';
-  const alarmTime = (timeInp?.value || '').trim();
-
-  if (!name) {
-    nameInp?.focus();
-    return;
-  }
-
-  // If browser Notification API is unsupported or already granted -> save immediately & show confirmation notification
-  if (!('Notification' in window) || !window.isSecureContext || Notification.permission === 'granted') {
-    commitMedicineToSchedule({ name, timing, alarmTime }, true);
-    return;
-  }
-
-  // Otherwise (user blocked or ignored earlier) -> ask them nicely to enable medicine notifications!
-  pendingMedDraft = { name, timing, alarmTime };
-  openMedicineNotifGateModal(name);
-}
-
-function openMedicineNotifGateModal(medLabel = 'your medicine') {
-  const nameEl = document.getElementById('medGatePendingName');
-  const blockedBox = document.getElementById('medGateBlockedSteps');
-  const enableBtn = document.getElementById('medGateEnableBtn');
-
-  if (nameEl) nameEl.innerText = medLabel;
-
-  const isDenied = ('Notification' in window) && Notification.permission === 'denied';
-  if (blockedBox) blockedBox.classList.toggle('hidden', !isDenied);
-  if (enableBtn) {
-    enableBtn.innerHTML = isDenied
-      ? '<i class="fa-solid fa-rotate-right"></i> <span>Allow &amp; Confirm</span>'
-      : '<i class="fa-solid fa-bell"></i> <span>Enable</span>';
-  }
-
-  document.getElementById('medNotifEnableModal').classList.add('show');
-}
-
-async function enableNotificationsFromMedicineGate() {
-  if (!('Notification' in window) || !window.isSecureContext) {
-    toggleModal('medNotifEnableModal');
-    if (pendingMedDraft) {
-      commitMedicineToSchedule(pendingMedDraft, true);
-      pendingMedDraft = null;
-    }
-    return;
-  }
-
-  // Re-check permission in case user just toggled Allow in browser lock settings
-  if (Notification.permission === 'granted') {
-    updateNotifPermissionBadge();
-    toggleModal('medNotifEnableModal');
-    if (pendingMedDraft) {
-      commitMedicineToSchedule(pendingMedDraft, true);
-      pendingMedDraft = null;
-    } else {
-      await sendSystemNotificationWithLogo(
-        'MyDoctorG • Medicine Reminders On',
-        'Notifications are enabled! You will never miss a scheduled dose.'
-      );
-    }
-    return;
-  }
-
-  if (Notification.permission === 'default') {
-    try {
-      const perm = await Notification.requestPermission();
-      updateNotifPermissionBadge();
-      if (perm === 'granted') {
-        document.getElementById('notifWelcomeBanner')?.classList.add('hidden');
-        toggleModal('medNotifEnableModal');
-        if (pendingMedDraft) {
-          commitMedicineToSchedule(pendingMedDraft, true);
-          pendingMedDraft = null;
-        } else {
-          await sendSystemNotificationWithLogo(
-            'MyDoctorG • Medicine Reminders On',
-            'Notifications are enabled! You will never miss a scheduled dose.'
-          );
+        if (city) {
+          query = query.ilike("city", `%${city}%`);
         }
-        return;
+
+        const { data, error } = await query;
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const verifiedRow = data.find((r) => r.verified !== false && r.phone) || data[0];
+          const digits = window.normalizeDoctorPhone(verifiedRow?.phone || "");
+          if (digits) {
+            const resolved = {
+              phone: digits,
+              source: "supabase",
+              verified: true,
+              clinic: verifiedRow.clinic || doc.clinic || ""
+            };
+            if (cacheKey) VERIFIED_CACHE.set(cacheKey, resolved);
+            return resolved;
+          }
+        }
+      } catch (err) {
+        console.warn("MyDoctorG Supabase lookup skipped:", err);
       }
-    } catch (e) {}
-  }
+    }
 
-  // Still denied -> keep modal open and highlight the browser Lock icon instruction
-  updateNotifPermissionBadge();
-  const blockedBox = document.getElementById('medGateBlockedSteps');
-  const enableBtn = document.getElementById('medGateEnableBtn');
-  if (blockedBox) blockedBox.classList.remove('hidden');
-  if (enableBtn) enableBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> <span>Check Again</span>';
-}
-
-function skipNotifAndSaveMedicine() {
-  toggleModal('medNotifEnableModal');
-  if (pendingMedDraft) {
-    commitMedicineToSchedule(pendingMedDraft, false);
-    pendingMedDraft = null;
-  }
-}
-
-async function commitMedicineToSchedule(draft, sendConfirmationNotif = true) {
-  const member = getActiveMember();
-  member.medications.push({
-    id: 'med_' + Date.now(),
-    name: draft.name,
-    timing: draft.timing,
-    alarmTime: draft.alarmTime,
-    takenToday: false,
-    lastNotifiedDate: '',
-    lastResetDate: new Date().toDateString()
-  });
-  const nameInp = document.getElementById('rxMedNameInput');
-  if (nameInp) nameInp.value = '';
-  saveFamilyVault();
-  renderRxScheduleList();
-  checkMedicineAlarms();
-
-  if (sendConfirmationNotif && ('Notification' in window) && Notification.permission === 'granted') {
-    const timeLabel = draft.alarmTime ? ` at ${formatTime12h(draft.alarmTime)}` : '';
-    await sendSystemNotificationWithLogo(
-      `Reminder Set • ${draft.name}`,
-      `Scheduled (${draft.timing})${timeLabel}. MyDoctorG will alert you right on time!`
+    const fallbackDigits = window.normalizeDoctorPhone(
+      doc.phone || doc.whatsapp || doc.contact || window.extractPhoneFromText(doc.rawText || "")
     );
-  }
-}
 
-async function sendSystemNotificationWithLogo(title, bodyText) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const fallback = {
+      phone: fallbackDigits,
+      source: fallbackDigits ? "groq_fallback" : "none",
+      verified: false,
+      clinic: doc.clinic || ""
+    };
 
-  const iconUrl = getMyDoctorGPngIcon();
-  const options = {
-    body: bodyText,
-    icon: iconUrl,
-    badge: iconUrl,
-    tag: 'mydoctorg-med-alert-' + Date.now(),
-    renotify: true,
-    requireInteraction: true,
-    vibrate: [180, 90, 180]
+    if (cacheKey) VERIFIED_CACHE.set(cacheKey, fallback);
+    return fallback;
   };
 
-  try {
-    if (swRegistration && swRegistration.showNotification) {
-      await swRegistration.showNotification(title, options);
-      return;
-    }
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
-      if (reg && reg.showNotification) {
-        await reg.showNotification(title, options);
-        return;
-      }
-    }
-  } catch (e) {}
+  window.getDoctorWhatsAppUrl = function (docOrPhone, doctorName = "", specialty = "", clinic = "") {
+    const doc = typeof docOrPhone === "object" && docOrPhone !== null
+      ? docOrPhone
+      : { phone: docOrPhone, name: doctorName, specialty, clinic };
 
-  try {
-    const n = new Notification(title, options);
-    n.onclick = () => { window.focus(); n.close(); };
-  } catch (e) {}
-}
+    const digits = window.normalizeDoctorPhone(doc.phone || doc.whatsapp || doc.contact || "");
+    if (!digits) return "";
 
-function formatTime12h(time24) {
-  if (!time24 || !time24.includes(':')) return '';
-  const [hStr, mStr] = time24.split(':');
-  let h = parseInt(hStr, 10);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  return `${h}:${mStr} ${ampm}`;
-}
-
-function updateNotifPermissionBadge() {
-  const lbl = document.getElementById('medNotifPermLabel');
-  const btn = document.getElementById('medNotifPermBtn');
-  const banner = document.getElementById('notifWelcomeBanner');
-  if (!lbl || !btn) return;
-
-  if (!('Notification' in window) || !window.isSecureContext) {
-    lbl.innerText = 'In-App Alerts On';
-    if (banner) banner.classList.add('hidden');
-    return;
-  }
-
-  const perm = Notification.permission;
-  if (perm === 'granted') {
-    lbl.innerText = 'Alerts Active';
-    btn.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold flex items-center gap-1 transition';
-    if (banner) banner.classList.add('hidden');
-  } else if (perm === 'denied') {
-    lbl.innerText = 'Alerts Blocked';
-    btn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
-  } else {
-    lbl.innerText = 'Enable Alerts';
-    btn.className = 'px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[10px] font-extrabold flex items-center gap-1 transition';
-  }
-}
-
-function playReminderChime() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-      gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.14);
-      osc.stop(ctx.currentTime + i * 0.14 + 0.36);
-    });
-  } catch (e) {}
-}
-
-function triggerMedicineNotification(med, memberLabel = 'Self', memberId = null) {
-  activeMedAlert = { medId: med.id, memberId: memberId || familyVault.activeId, med };
-  const titleText = `💊 Medicine Time • ${med.name}`;
-  const bodyText = `Take ${med.name} (${med.timing})${memberLabel !== 'Self' ? ` for ${memberLabel}` : ''}. Tap to mark taken.`;
-
-  sendSystemNotificationWithLogo(titleText, bodyText);
-
-  playReminderChime();
-  if ('speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(`It's medicine time Sir or Mam. Please take ${med.name}.`);
-      utter.lang = 'en-IN';
-      utter.rate = 0.98;
-      window.speechSynthesis.speak(utter);
-    } catch (e) {}
-  }
-
-  const badgeEl = document.getElementById('medAlertMemberBadge');
-  const detailEl = document.getElementById('medAlertDetailText');
-  const subEl = document.getElementById('medAlertSubText');
-  if (badgeEl) badgeEl.innerText = memberLabel;
-  if (detailEl) detailEl.innerText = `Take ${med.name}`;
-  if (subEl) subEl.innerText = `${med.timing}${med.alarmTime ? ' • Scheduled at ' + formatTime12h(med.alarmTime) : ''}`;
-  document.getElementById('medicineReminderModal').classList.add('show');
-}
-
-function acknowledgeMedicineAlert() {
-  if (activeMedAlert && activeMedAlert.medId !== 'test') {
-    const member = familyVault.members[activeMedAlert.memberId] || getActiveMember();
-    const med = (member.medications || []).find(m => m.id === activeMedAlert.medId);
-    if (med) {
-      med.takenToday = true;
-      saveFamilyVault();
-      renderRxScheduleList();
-    }
-  }
-  activeMedAlert = null;
-  document.getElementById('medicineReminderModal').classList.remove('show');
-}
-
-function snoozeMedicineAlert() {
-  if (activeMedAlert && activeMedAlert.medId !== 'test') {
-    const member = familyVault.members[activeMedAlert.memberId] || getActiveMember();
-    const med = (member.medications || []).find(m => m.id === activeMedAlert.medId);
-    if (med) {
-      const snoozeDate = new Date(Date.now() + 5 * 60000);
-      const hh = String(snoozeDate.getHours()).padStart(2, '0');
-      const mm = String(snoozeDate.getMinutes()).padStart(2, '0');
-      med.alarmTime = `${hh}:${mm}`;
-      med.lastNotifiedDate = '';
-      saveFamilyVault();
-      renderRxScheduleList();
-    }
-  }
-  activeMedAlert = null;
-  document.getElementById('medicineReminderModal').classList.remove('show');
-}
-
-function testMedicineNotification() {
-  if ('Notification' in window && window.isSecureContext && Notification.permission !== 'granted') {
-    openMedicineNotifGateModal('your test medicine alert');
-    return;
-  }
-  const member = getActiveMember();
-  const sampleMed = (member.medications || [])[0] || {
-    id: 'test',
-    name: 'Morning Vitamin',
-    timing: 'After Food',
-    alarmTime: ''
+    const namePart = doc.name ? `Dr. ${doc.name.replace(/^dr\.?\s*/i, "")}` : "Doctor";
+    const specPart = doc.specialty ? ` (${doc.specialty})` : "";
+    const clinicPart = doc.clinic ? ` at ${doc.clinic}` : "";
+    const msg = `Namaste ${namePart}${specPart}${clinicPart}, I found you on MyDoctorG and would like to book an appointment.`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
   };
-  const label = member.id === 'self' ? 'Self' : `${member.relation}${member.profile?.name ? ' (' + member.profile.name + ')' : ''}`;
-  triggerMedicineNotification(sampleMed, label, member.id);
-}
 
-function checkMedicineAlarms() {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const currentHHMM = `${hh}:${mm}`;
-  const todayKey = now.toDateString();
+  window.renderDoctorActionButtons = function (doc) {
+    const digits = window.normalizeDoctorPhone(doc.phone || doc.whatsapp || doc.contact || "");
+    const telHref = digits ? `tel:+${digits}` : "";
+    const waHref = window.getDoctorWhatsAppUrl(doc);
+    const isVerified = doc.source === "supabase" || doc.verified === true;
 
-  Object.values(familyVault.members || {}).forEach(member => {
-    let changed = false;
-    (member.medications || []).forEach(med => {
-      if (med.lastResetDate && med.lastResetDate !== todayKey) {
-        med.takenToday = false;
-        med.lastResetDate = todayKey;
-        changed = true;
-      } else if (!med.lastResetDate) {
-        med.lastResetDate = todayKey;
-        changed = true;
-      }
+    const badge = digits
+      ? isVerified
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Verified (Supabase)</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Groq Fallback (Unverified)</span>`
+      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">No Phone</span>`;
 
-      if (med.alarmTime === currentHHMM && !med.takenToday && med.lastNotifiedDate !== `${todayKey}_${currentHHMM}`) {
-        med.lastNotifiedDate = `${todayKey}_${currentHHMM}`;
-        changed = true;
-        const label = member.id === 'self' ? 'Self' : `${member.relation}${member.profile?.name ? ' (' + member.profile.name + ')' : ''}`;
-        triggerMedicineNotification(med, label, member.id);
-      }
-    });
-    if (changed) saveFamilyVault();
-  });
-}
-
-function startMedicineReminderWatcher() {
-  if (medReminderInterval) clearInterval(medReminderInterval);
-  checkMedicineAlarms();
-  medReminderInterval = setInterval(checkMedicineAlarms, 5000);
-}
-
-// ==========================================
-// DAILY VITALS & WATER COUNTER
-// ==========================================
-function saveDailyVitals() {
-  const member = getActiveMember();
-  const bp = (document.getElementById('logBpInput')?.value || '').trim();
-  const sugar = (document.getElementById('logSugarInput')?.value || '').trim();
-  const pulse = (document.getElementById('logPulseInput')?.value || '').trim();
-  if (!bp && !sugar && !pulse) return;
-  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  member.vitalsLog = { bp, sugar, pulse, updatedAt: timeStr };
-  saveFamilyVault();
-  renderVitalsLogUI();
-}
-
-function renderVitalsLogUI() {
-  const v = getActiveMember().vitalsLog || {};
-  const bpEl = document.getElementById('logBpInput');
-  const sugarEl = document.getElementById('logSugarInput');
-  const pulseEl = document.getElementById('logPulseInput');
-  const pill = document.getElementById('vitalsStatusPill');
-  if (bpEl) bpEl.value = v.bp || '';
-  if (sugarEl) sugarEl.value = v.sugar || '';
-  if (pulseEl) pulseEl.value = v.pulse || '';
-  if (pill) {
-    if (v.bp || v.sugar || v.pulse) {
-      const parts = [v.bp ? `BP ${v.bp}` : '', v.sugar ? `Sugar ${v.sugar}` : '', v.pulse ? `${v.pulse} bpm` : ''].filter(Boolean);
-      pill.innerText = `✓ ${parts.join(' • ')} (${v.updatedAt})`;
-      pill.className = 'text-[10px] font-bold text-emerald-400';
-    } else {
-      pill.innerText = 'Not logged today';
-      pill.className = 'text-[10px] font-bold text-slate-400';
-    }
-  }
-}
-
-function adjustWaterGlasses(delta) {
-  const member = getActiveMember();
-  member.waterGlasses = Math.max(0, Math.min(25, (member.waterGlasses || 0) + delta));
-  saveFamilyVault();
-  updateWaterCounterUI();
-}
-
-function updateWaterCounterUI() {
-  const member = getActiveMember();
-  const el = document.getElementById('waterGlassProgress');
-  if (el) el.innerText = `${member.waterGlasses || 0}/${targetWaterGlasses}`;
-}
-
-function quickSymptomPrompt(text) {
-  const inp = document.getElementById('chatInput');
-  if (!inp) return;
-  inp.value = text;
-  sendChat();
-}
-
-function getLatestClinicalSummaryForMember(member) {
-  const sessions = member.chatSessions || [];
-  if (!sessions.length) return 'Routine checkup / No recent symptom chat logged.';
-  const msgs = sessions[0].messages || [];
-  const lastUser = [...msgs].reverse().find(m => m.role === 'user')?.content || '';
-  const lastAi = [...msgs].reverse().find(m => m.role === 'assistant')?.content || '';
-  if (!lastUser && !lastAi) return 'Routine checkup.';
-  const combined = `Patient reported: "${lastUser}". AI guidance: ${lastAi}`;
-  return combined.length > 260 ? combined.slice(0, 260) + '...' : combined;
-}
-
-function updateChatHistoryCount() {
-  const el = document.getElementById('chatHistoryCount');
-  if (el) el.innerText = (getActiveMember().chatSessions || []).length;
-}
-
-function saveCurrentChatSession() {
-  if (!history.length) return;
-  const member = getActiveMember();
-  if (!currentSessionId) currentSessionId = 'chat_' + Date.now();
-  const firstUserMsg = history.find(m => m.role === 'user')?.content || 'Health Consultation';
-  const title = firstUserMsg.length > 48 ? firstUserMsg.slice(0, 48) + '...' : firstUserMsg;
-  const nowStr = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-  const idx = member.chatSessions.findIndex(s => s.id === currentSessionId);
-  const sessionObj = { id: currentSessionId, title, updatedAt: nowStr, messages: [...history] };
-  if (idx > -1) member.chatSessions[idx] = sessionObj;
-  else member.chatSessions.unshift(sessionObj);
-
-  if (member.chatSessions.length > 30) member.chatSessions = member.chatSessions.slice(0, 30);
-  saveFamilyVault();
-  updateChatHistoryCount();
-}
-
-function renderChatMessagesToBox(msgs) {
-  const box = document.getElementById('chatBox');
-  box.innerHTML = DEFAULT_WELCOME_HTML;
-  (msgs || []).forEach(m => {
-    if (m.role === 'user') {
-      box.innerHTML += `<div class="p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${escapeHtml(m.content)}</div>`;
-    } else {
-      const safeAttr = m.content.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      box.innerHTML += `<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${escapeHtml(m.content)}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
-    }
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-function startNewChat() {
-  history = [];
-  currentSessionId = null;
-  renderChatMessagesToBox([]);
-}
-
-function openChatHistoryModal() {
-  const member = getActiveMember(), p = member.profile || {};
-  const badge = document.getElementById('historyModalMemberBadge');
-  if (badge) badge.innerText = member.id === 'self' ? 'Self' : `${member.relation}${p.name ? ' • ' + p.name.split(/\s+/)[0] : ''}`;
-  const searchEl = document.getElementById('chatHistorySearch');
-  if (searchEl) searchEl.value = '';
-  renderChatHistoryList();
-  document.getElementById('chatHistoryModal').classList.add('show');
-}
-
-function renderChatHistoryList() {
-  const listEl = document.getElementById('chatHistoryList');
-  const query = (document.getElementById('chatHistorySearch')?.value || '').trim().toLowerCase();
-  const sessions = getActiveMember().chatSessions || [];
-  const filtered = query
-    ? sessions.filter(s => s.title.toLowerCase().includes(query) || s.messages.some(m => m.content.toLowerCase().includes(query)))
-    : sessions;
-
-  if (!filtered.length) {
-    listEl.innerHTML = `<div class="p-8 text-center text-slate-400 text-xs">${sessions.length ? 'No matching chats found.' : 'No previous chats saved yet for this member. Start a conversation in AI Assistant!'}</div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map(s => {
-    const isCurrent = s.id === currentSessionId;
-    const lastReply = [...s.messages].reverse().find(m => m.role === 'assistant')?.content || '';
-    const preview = lastReply ? (lastReply.length > 95 ? lastReply.slice(0, 95) + '...' : lastReply) : `${s.messages.length} message(s)`;
-    return `
-      <div class="p-3 rounded-xl border ${isCurrent ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-slate-800 bg-slate-950/70 hover:border-cyan-500/40'} transition flex items-start justify-between gap-2.5">
-        <button onclick="loadChatSession('${s.id}')" class="text-left flex-1 min-w-0 space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-xs text-slate-100 truncate">${escapeHtml(s.title)}</span>
-            ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold shrink-0">Active</span>' : ''}
+    if (!digits) {
+      return `
+        <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">${badge}</div>
+          <div class="flex gap-2">
+            <button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold cursor-not-allowed">No Call</button>
+            <button type="button" disabled class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-500 text-[11px] font-bold cursor-not-allowed">No WhatsApp</button>
           </div>
-          <p class="text-[11px] text-slate-400 truncate">${escapeHtml(preview)}</p>
-          <p class="text-[10px] text-cyan-400/80 font-semibold"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(s.updatedAt)} • ${s.messages.length} msgs</p>
-        </button>
-        <button onclick="deleteChatSession('${s.id}')" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center text-xs shrink-0 transition" title="Delete Chat">
-          <i class="fa-solid fa-trash"></i>
-        </button>
-      </div>`;
-  }).join('');
-}
+        </div>
+      `;
+    }
 
-function loadChatSession(sessionId) {
-  const session = (getActiveMember().chatSessions || []).find(s => s.id === sessionId);
-  if (!session) return;
-  currentSessionId = session.id;
-  history = [...session.messages];
-  renderChatMessagesToBox(history);
-  toggleModal('chatHistoryModal');
-}
+    return `
+      <div class="mydoctorg-booking-actions mt-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">${badge}</div>
+        <div class="flex gap-2">
+          <a href="${telHref}" data-external-link="tel" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-extrabold text-center transition">
+            <i class="fa-solid fa-phone mr-1"></i> Call (+${digits})
+          </a>
+          <a href="${waHref}" target="_blank" rel="noopener noreferrer" data-external-link="wa" class="flex-1 py-1.5 px-2.5 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 text-[11px] font-extrabold text-center transition">
+            <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Book
+          </a>
+        </div>
+      </div>
+    `;
+  };
 
-function deleteChatSession(sessionId) {
-  const member = getActiveMember();
-  member.chatSessions = (member.chatSessions || []).filter(s => s.id !== sessionId);
-  if (currentSessionId === sessionId) startNewChat();
-  saveFamilyVault();
-  updateChatHistoryCount();
-  renderChatHistoryList();
-}
+  async function enrichCard(card) {
+    if (!(card instanceof HTMLElement)) return;
+    if (card.dataset.mydoctorgEnriched === "done" || card.dataset.mydoctorgEnriched === "pending") return;
+    card.dataset.mydoctorgEnriched = "pending";
 
-function clearMemberChatHistory() {
-  const member = getActiveMember();
-  member.chatSessions = [];
-  startNewChat();
-  saveFamilyVault();
-  updateChatHistoryCount();
-  renderChatHistoryList();
-}
+    const rawText = card.innerText || "";
+    const heading = card.querySelector("h3, h4, .font-bold, .font-extrabold");
+    const name = heading ? heading.textContent.trim() : "Doctor";
+    const city = document.getElementById("searchCity")?.value?.trim() || "";
 
-function renderFamilyDropdown() {
-  const sel = document.getElementById('familyMemberSelect');
-  if (!sel) return;
-  const members = Object.values(familyVault.members);
-  sel.innerHTML = members.map(m => {
-    const displayName = m.profile?.name ? m.profile.name.split(/\s+/)[0] : '';
-    const label = m.id === 'self' ? `Self${displayName ? ' (' + displayName + ')' : ''}` : `${m.relation}${displayName ? ' (' + displayName + ')' : ''}`;
-    return `<option value="${m.id}" ${m.id === familyVault.activeId ? 'selected' : ''}>${label}</option>`;
-  }).join('');
-}
+    const resolved = await window.resolveDoctorContact({ name, city, rawText });
+    const existing = card.querySelector(".mydoctorg-booking-actions");
+    if (existing) existing.remove();
 
-function applyActiveMemberToUI() {
-  const member = getActiveMember();
-  const p = member.profile || {};
-  ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k => {
-    const el = document.getElementById('profile' + k);
-    if (el) el.value = p[k.toLowerCase()] || (k === 'Blood' ? 'O+' : '');
-  });
-  document.getElementById('dietAge').value = p.age || '';
-  if (p.city) document.getElementById('searchCity').value = p.city;
-
-  const badgeText = member.id === 'self' ? 'Self' : `${member.relation}${p.name ? ' • ' + p.name.split(/\s+/)[0] : ''}`;
-  const chatTag = document.getElementById('chatMemberTag');
-  const profBadge = document.getElementById('profileModalMemberBadge');
-  const profBtnLbl = document.getElementById('profileBtnLabel');
-  const delBtn = document.getElementById('deleteMemberBtn');
-
-  if (chatTag) chatTag.innerText = badgeText;
-  if (profBadge) profBadge.innerText = badgeText;
-  if (profBtnLbl) profBtnLbl.innerText = member.id === 'self' ? 'Profile' : member.relation;
-  if (delBtn) delBtn.classList.toggle('hidden', member.id === 'self');
-
-  updateSavedCount();
-  updateChatHistoryCount();
-  renderRxScheduleList();
-  renderVitalsLogUI();
-  updateWaterCounterUI();
-  syncVerifiedLocationToUI();
-
-  const latestSession = (member.chatSessions || [])[0];
-  if (latestSession) {
-    currentSessionId = latestSession.id;
-    history = [...latestSession.messages];
-    renderChatMessagesToBox(history);
-  } else {
-    startNewChat();
-  }
-
-  if (showingSaved) renderDoctorCards(getSavedDocs(), true);
-  calcHealthPlan();
-}
-
-function switchFamilyMember(memberId) {
-  if (!familyVault.members[memberId]) return;
-  familyVault.activeId = memberId;
-  saveFamilyVault();
-  renderFamilyDropdown();
-  applyActiveMemberToUI();
-}
-
-function openAddFamilyMemberModal() {
-  document.getElementById('newMemberName').value = '';
-  document.getElementById('newMemberAge').value = '';
-  document.getElementById('newMemberHistory').value = '';
-  const err = document.getElementById('addMemberError');
-  err.textContent = '';
-  err.classList.add('hidden');
-  document.getElementById('addMemberModal').classList.add('show');
-  setTimeout(() => document.getElementById('newMemberName').focus(), 100);
-}
-
-function createFamilyMember() {
-  const relation = document.getElementById('newMemberRelation').value;
-  const name = document.getElementById('newMemberName').value.trim();
-  const age = document.getElementById('newMemberAge').value.trim();
-  const blood = document.getElementById('newMemberBlood').value;
-  const historyVal = document.getElementById('newMemberHistory').value.trim();
-  const err = document.getElementById('addMemberError');
-
-  if (!name) {
-    err.textContent = 'Please enter the family member’s full name.';
-    err.classList.remove('hidden');
-    return;
-  }
-
-  const selfMember = familyVault.members.self || {};
-  const selfProfile = selfMember.profile || {};
-  const id = 'member_' + Date.now();
-  familyVault.members[id] = {
-    id,
-    relation,
-    profile: {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = window.renderDoctorActionButtons({
       name,
-      age,
-      blood,
-      city: selfProfile.city || document.getElementById('searchCity')?.value || '',
-      phone: selfProfile.phone || '',
-      emergency: selfProfile.name ? `${selfProfile.name} (${selfProfile.phone || 'Primary'})` : '',
-      history: historyVal
-    },
-    savedDocs: [],
-    medications: [],
-    vitalsLog: { bp: '', sugar: '', pulse: '', updatedAt: '' },
-    waterGlasses: 0,
-    verifiedLocation: selfMember.verifiedLocation ? { ...selfMember.verifiedLocation } : null,
-    chatSessions: []
-  };
-  familyVault.activeId = id;
-  saveFamilyVault();
-  renderFamilyDropdown();
-  applyActiveMemberToUI();
-  toggleModal('addMemberModal');
-}
-
-function deleteActiveFamilyMember() {
-  if (familyVault.activeId === 'self') return;
-  delete familyVault.members[familyVault.activeId];
-  familyVault.activeId = 'self';
-  saveFamilyVault();
-  renderFamilyDropdown();
-  applyActiveMemberToUI();
-  toggleModal('profileModal');
-}
-
-async function resolveCurrentUser() {
-  if (sb) {
-    try {
-      const { data: { user } } = await sb.auth.getUser();
-      if (user) {
-        const u = {
-          id: user.id,
-          name: user.user_metadata?.full_name || user.email.split('@')[0],
-          email: user.email,
-          phone: user.user_metadata?.phone || ''
-        };
-        localStorage.setItem('mydoctorg_user', JSON.stringify(u));
-        activeUser = u;
-        return u;
-      }
-    } catch (e) {}
-  }
-  try {
-    const cached = JSON.parse(localStorage.getItem('mydoctorg_user') || 'null');
-    if (cached && cached.email) { activeUser = cached; return cached; }
-  } catch (e) {}
-  return null;
-}
-
-function isUserSignedUp() { return !!activeUser; }
-
-function openLogoutConfirmModal() {
-  const inp = document.getElementById('logoutConfirmNameInput');
-  const err = document.getElementById('logoutConfirmError');
-  if (inp) inp.value = '';
-  if (err) { err.textContent = ''; err.classList.add('hidden'); }
-  document.getElementById('logoutConfirmModal').classList.add('show');
-  setTimeout(() => inp?.focus(), 100);
-}
-
-async function verifyAndLogout() {
-  const inp = document.getElementById('logoutConfirmNameInput');
-  const err = document.getElementById('logoutConfirmError');
-  const btn = document.getElementById('confirmLogoutBtn');
-  const enteredName = (inp?.value || '').trim().toLowerCase();
-
-  const selfName = (familyVault.members.self?.profile?.name || '').trim();
-  const registeredFullName = (activeUser?.name || selfName || '').trim().toLowerCase();
-
-  if (!enteredName) {
-    err.textContent = 'Please enter your full name.';
-    err.classList.remove('hidden');
-    return;
-  }
-
-  if (registeredFullName && enteredName !== registeredFullName) {
-    err.textContent = 'Full name does not match the name used during sign in.';
-    err.classList.remove('hidden');
-    return;
-  }
-
-  err.classList.add('hidden');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Logging out...';
-  }
-  await logoutUser();
-}
-
-async function logoutUser() {
-  if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-  localStorage.removeItem('mydoctorg_token');
-  localStorage.removeItem('mydoctorg_user');
-  window.location.href = 'index.html';
-}
-
-async function syncSavedDoctorsFromCloud() {
-  if (!sb || !activeUser || !activeUser.id) return;
-  try {
-    const { data, error } = await sb.from('saved_doctors').select('*').eq('user_id', activeUser.id).order('created_at', { ascending: false });
-    if (!error && Array.isArray(data)) {
-      const mapped = data.map(d => ({
-        name: cleanDoctorName(d.doctor_name),
-        specialty: d.specialty || 'Specialist',
-        hospital: d.hospital || '',
-        address: d.address || d.hospital || '',
-        city: d.city || document.getElementById('searchCity')?.value || 'Bengaluru'
-      }));
-      if (familyVault.members.self) {
-        familyVault.members.self.savedDocs = mapped;
-        saveFamilyVault();
-      }
-      updateSavedCount();
-    }
-  } catch (e) {}
-}
-
-const toggleModal=id=>document.getElementById(id).classList.toggle('show');
-const openProfileModal=()=>{ applyActiveMemberToUI(); document.getElementById('profileModal').classList.add('show'); };
-
-function openSosModal(){
-  const member = getActiveMember(), p = member.profile || {};
-  document.getElementById('sosPatientSnapshot').innerHTML = `
-    <p class="font-extrabold text-rose-300 text-sm">${escapeHtml(p.name || member.relation)} (${escapeHtml(member.relation)})</p>
-    <p><b class="text-slate-400">Blood Group:</b> <span class="text-rose-400 font-extrabold">${escapeHtml(p.blood || 'O+')}</span> • <b class="text-slate-400">Age:</b> ${escapeHtml(p.age || '--')}</p>
-    <p><b class="text-slate-400">Allergies / Conditions:</b> ${escapeHtml(p.history || 'None listed')}</p>
-    <p><b class="text-slate-400">ICE Contact:</b> <span class="text-emerald-400 font-bold">${escapeHtml(p.emergency || 'Not set')}</span></p>
-  `;
-  document.getElementById('sosEmergencyModal').classList.add('show');
-}
-
-function toggleAutoSpeak(){
-  autoSpeak=!autoSpeak;
-  const btn=document.getElementById('ttsToggleBtn'), icon=document.getElementById('ttsIcon'), lbl=document.getElementById('ttsLabel');
-  if(autoSpeak){
-    btn.className='text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5 transition';
-    icon.className='fa-solid fa-volume-high'; lbl.innerText='Voice On';
-  } else {
-    window.speechSynthesis?.cancel();
-    btn.className='text-xs px-2.5 py-1 rounded-full ibox text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 transition';
-    icon.className='fa-solid fa-volume-xmark'; lbl.innerText='Voice Off';
-  }
-}
-
-function speakText(text){
-  if(!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const clean=text.replace(/<[^>]*>?/gm,'').replace(/[*#_]/g,'').trim();
-  if(!clean) return;
-  const lang = document.getElementById('aiLangSelect')?.value || 'English';
-  const utter=new SpeechSynthesisUtterance(clean);
-  utter.lang = lang==='Hindi' ? 'hi-IN' : lang==='Kannada' ? 'kn-IN' : 'en-IN';
-  utter.rate=1.0;
-  window.speechSynthesis.speak(utter);
-}
-
-async function detectCity(tr=false){
-  try{
-    const r=await fetch('https://ipwho.is/');
-    const d=await r.json();
-    const c=d.city||'Bengaluru';
-    document.getElementById('searchCity').value=c;
-    document.getElementById('profileCity').value=c;
-    if(tr && isUserSignedUp()) startFindDoctorWizard();
-  }catch(e){document.getElementById('searchCity').value='Bengaluru';}
-}
-
-function openNearbyCare(queryType){
-  const city = document.getElementById('searchCity').value || 'Bengaluru';
-  const area = searchFilters.verifiedAddress || searchFilters.localAddress;
-  const locPart = area ? `${area}, ${city}` : city;
-  const rangePart = searchFilters.rangeKm ? ` within ${searchFilters.rangeKm} km` : '';
-  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${queryType}${rangePart} near ${locPart}`)}`, '_blank', 'noopener,noreferrer');
-}
-
-document.addEventListener("DOMContentLoaded", async ()=>{
-  loadFamilyVault();
-  renderFamilyDropdown();
-  applyActiveMemberToUI();
-  await initMyDoctorGPushSystem();
-  startMedicineReminderWatcher();
-
-  const member = getActiveMember();
-  const p = member.profile || {};
-  const savedLoc = member.verifiedLocation;
-  if(savedLoc && savedLoc.city) document.getElementById('searchCity').value = savedLoc.city;
-  else if(p.city) document.getElementById('searchCity').value = p.city;
-  else detectCity(false);
-
-  const loggedUser = await resolveCurrentUser();
-  if(loggedUser){
-    const firstName = loggedUser.name.trim().split(/\s+/)[0] || 'User';
-    const greetingChip = document.getElementById('userGreetingChip'), greetingName = document.getElementById('userGreetingName'), logoutBtn = document.getElementById('headerLogoutBtn');
-    if(greetingChip && greetingName){ greetingName.textContent = `Hi, ${firstName}`; greetingChip.classList.remove('hidden'); greetingChip.classList.add('inline-flex'); }
-    if(logoutBtn){ logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex'); }
-
-    const selfMember = familyVault.members.self;
-    if (selfMember) {
-      if (!selfMember.profile.name) selfMember.profile.name = loggedUser.name;
-      if (!selfMember.profile.phone && loggedUser.phone) selfMember.profile.phone = loggedUser.phone;
-      saveFamilyVault();
-      renderFamilyDropdown();
-      applyActiveMemberToUI();
-    }
-    await syncSavedDoctorsFromCloud();
-    document.getElementById('doctorResults').innerHTML = `
-      <div class="p-6 text-center space-y-2.5 text-slate-300">
-        <i class="fa-solid fa-map-location-dot text-2xl text-emerald-400"></i>
-        <p class="text-xs font-bold">Click <span class="text-emerald-400">Find Doctor</span> to choose your City, Local Address (strict city check), Range (up to 5 km), and Doctor / Clinic / Hospital.</p>
-      </div>`;
-  } else {
-    const signupLink=document.getElementById('headerSignupLink');
-    if(signupLink){ signupLink.classList.remove('hidden'); signupLink.classList.add('inline-flex'); }
-    document.getElementById('doctorResults').innerHTML=`
-      <div class="p-8 text-center space-y-3">
-        <p class="text-xs text-slate-400">Sign up or log in to search doctors in your city.</p>
-        <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition">
-          <i class="fa-solid fa-user-plus"></i> Sign Up / Log In Now
-        </a>
-      </div>`;
-  }
-});
-
-function switchAnalyzerTab(tab){
-  const panels = { lab: 'labTabPanel', rx: 'rxTabPanel', drug: 'drugTabPanel', generic: 'genericTabPanel' };
-  const btns = {
-    lab: { id: 'tabLabBtn', active: 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold transition' },
-    rx: { id: 'tabRxBtn', active: 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold transition' },
-    drug: { id: 'tabDrugBtn', active: 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-extrabold transition' },
-    generic: { id: 'tabGenericBtn', active: 'px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 text-[11px] font-extrabold transition' }
-  };
-  const idleClass = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-extrabold transition';
-
-  Object.keys(panels).forEach(k => {
-    const pEl = document.getElementById(panels[k]);
-    const bEl = document.getElementById(btns[k].id);
-    const isMatch = k === tab;
-    if (pEl) {
-      pEl.classList.toggle('hidden', !isMatch);
-      pEl.classList.toggle('flex', isMatch);
-    }
-    if (bEl) bEl.className = isMatch ? btns[k].active : idleClass;
-  });
-}
-
-async function scanReportPhoto(event){
-  const file = event.target?.files?.[0];
-  if (!file) return;
-  const out = document.getElementById('labResultBox');
-  const inp = document.getElementById('labInputText');
-  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Scanning photo text (OCR)...</p></div>`;
-  try {
-    const worker = await Tesseract.createWorker('eng');
-    const ret = await worker.recognize(file);
-    await worker.terminate();
-    const extracted = (ret.data?.text || '').trim();
-    if (!extracted) {
-      out.innerHTML = `<p class="text-rose-400">Could not read text clearly from the image. Please try a sharper photo or type the values above.</p>`;
-      return;
-    }
-    inp.value = extracted;
-    await analyzeLabReport();
-  } catch (e) {
-    out.innerHTML = `<p class="text-rose-400">Photo scan error: ${escapeHtml(e.message)}</p>`;
-  } finally {
-    event.target.value = '';
-  }
-}
-
-async function analyzeLabReport(){
-  const raw = document.getElementById('labInputText').value.trim(), out = document.getElementById('labResultBox');
-  const member = getActiveMember(), p = member.profile || {};
-  const lang = document.getElementById('aiLangSelect')?.value || 'English';
-  if(!raw){ out.innerHTML = `<p class="text-rose-400">Please paste your blood test / prescription values or tap Scan Photo first.</p>`; return; }
-  out.innerHTML = `<div class="p-6 text-center text-cyan-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Decoding report &amp; prescription for ${escapeHtml(p.name || member.relation)}...</p></div>`;
-  try{
-    const reply = await callAI([
-      {role:"system",content:`You are MyDoctorG Lab & Prescription Explainer AI. Reply in ${lang}. If input is a lab report, translate markers into simple patient-friendly language, highlight abnormal values with <b> tags, and list 2 questions for the doctor. If input is a prescription, decode each medicine's purpose, active salt, and exact daily timing (Morning/Afternoon/Night, Before/After food). Use clean HTML (<br>, <b>) without markdown asterisks.`},
-      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}) report or prescription:\n${raw}`}
-    ]);
-    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
-}
-
-function toggleMedTaken(medId){
-  const member = getActiveMember();
-  const med = (member.medications || []).find(m => m.id === medId);
-  if (med) {
-    med.takenToday = !med.takenToday;
-    saveFamilyVault();
-    renderRxScheduleList();
-  }
-}
-
-function deleteActiveMedication(medId){
-  const member = getActiveMember();
-  member.medications = (member.medications || []).filter(m => m.id !== medId);
-  saveFamilyVault();
-  renderRxScheduleList();
-}
-
-function renderRxScheduleList(){
-  const listEl = document.getElementById('rxScheduleList');
-  if (!listEl) return;
-  const meds = getActiveMember().medications || [];
-  if (!meds.length) {
-    listEl.innerHTML = `<div class="ibox p-4 rounded-xl text-center text-xs text-slate-400">No active medicines logged for this member yet. Add a medicine and tap <strong>+</strong> above to enable reminders!</div>`;
-    return;
-  }
-  listEl.innerHTML = meds.map(m => `
-    <div class="p-2.5 rounded-xl ibox flex items-center justify-between gap-2 ${m.takenToday ? 'border-emerald-500/40 bg-emerald-500/10' : ''}">
-      <button onclick="toggleMedTaken('${m.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-        <span class="w-5 h-5 rounded-md border ${m.takenToday ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 text-transparent'} flex items-center justify-center text-[10px] font-extrabold shrink-0">
-          <i class="fa-solid fa-check"></i>
-        </span>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <p class="text-xs font-extrabold ${m.takenToday ? 'line-through text-slate-400' : 'text-slate-100'} truncate">${escapeHtml(m.name)}</p>
-            ${m.alarmTime ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[9px] font-extrabold shrink-0"><i class="fa-regular fa-bell mr-0.5"></i>${formatTime12h(m.alarmTime)}</span>` : ''}
-          </div>
-          <p class="text-[10px] text-cyan-400 font-semibold">${escapeHtml(m.timing)}</p>
-        </div>
-      </button>
-      <button onclick="deleteActiveMedication('${m.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-1.5" title="Remove">
-        <i class="fa-solid fa-trash"></i>
-      </button>
-    </div>
-  `).join('');
-}
-
-async function checkDrugInteractions(){
-  const meds = document.getElementById('drugInputText').value.trim(), out = document.getElementById('drugResultBox');
-  const member = getActiveMember(), p = member.profile || {};
-  if(!meds){ out.innerHTML = `<p class="text-rose-400">Please enter at least 2 medicine names.</p>`; return; }
-  out.innerHTML = `<div class="p-6 text-center text-amber-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Checking interactions &amp; food timing...</p></div>`;
-  try{
-    const reply = await callAI([
-      {role:"system",content:"You are MyDoctorG Pharmacology Assistant. Check potential interactions between the listed medications, specify whether each should be taken before or after food, and note key precautions. Use clean HTML (<br>, <b>) without markdown asterisks."},
-      {role:"user",content:`Patient (${member.relation}, Age: ${p.age || 'N/A'}, Allergies/History: ${p.history || 'None'}) medications: ${meds}`}
-    ]);
-    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
-}
-
-async function findGenericSalt(){
-  const brand = document.getElementById('genericInputText').value.trim(), out = document.getElementById('genericResultBox');
-  if(!brand){ out.innerHTML = `<p class="text-rose-400">Please enter an Indian branded medicine name first.</p>`; return; }
-  out.innerHTML = `<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-1"></i><p>Finding active salt &amp; Jan Aushadhi generic price...</p></div>`;
-  try{
-    const reply = await callAI([
-      {role:"system",content:"You are MyDoctorG Generic Medicine Assistant for India. Given a branded Indian medicine, output: 1) <b>Active Salt Composition</b>, 2) <b>Approx. Branded MRP vs. Jan Aushadhi Generic Price (₹)</b>, 3) <b>Primary Use</b>, and 4) A short reminder to confirm with a pharmacist/doctor before switching. Use clean HTML (<br>, <b>) without markdown asterisks."},
-      {role:"user",content:`Branded medicine in India: ${brand}`}
-    ]);
-    out.innerHTML = `<div class="space-y-1.5 text-slate-200">${reply.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ out.innerHTML = `<p class="text-rose-400">Error: ${escapeHtml(e.message)}</p>`; }
-}
-
-async function generateVisitSummary(){
-  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
-  const recentChat = history.slice(-4).map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n') || 'No recent symptom chat logged.';
-  const medsStr = (member.medications || []).map(m => `${m.name} (${m.timing}${m.alarmTime ? ' @ ' + formatTime12h(m.alarmTime) : ''})`).join(', ') || 'None listed';
-  const vitalsStr = [v.bp ? `BP: ${v.bp}` : '', v.sugar ? `Sugar: ${v.sugar} mg/dL` : '', v.pulse ? `Pulse: ${v.pulse} bpm` : ''].filter(Boolean).join(', ') || 'Not logged';
-  const box = document.getElementById('printableSummaryCard');
-  box.innerHTML = `<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Compiling Doctor Visit Summary for ${escapeHtml(p.name || member.relation)}...</p></div>`;
-  toggleModal('visitSummaryModal');
-  const prompt = `Create a structured, concise 1-page Doctor Visit Summary Sheet for:\n- Patient: ${p.name || 'Patient'} (${member.relation}), Age: ${p.age || 'N/A'}, Blood Group: ${p.blood || 'N/A'}, City: ${p.city || 'N/A'}\n- Today's Vitals: ${vitalsStr}\n- Allergies/History: ${p.history || 'None reported'}\n- Active Medications: ${medsStr}\n- Recent AI Symptom Discussion: ${recentChat}\n\nFormat cleanly with sections: Patient Overview, Vitals & Active Medications, Chief Symptoms Discussed, and Suggested Questions for Doctor. Use HTML tags (<b>, <br>) without markdown asterisks.`;
-  try{
-    const summary = await callAI([{role:"system",content:"You are MyDoctorG Clinical Scribe AI. Format a crisp, doctor-ready visit summary using clean HTML tags (<b>, <br>) without markdown asterisks."},{role:"user",content:prompt}]);
-    box.innerHTML = `<div class="space-y-2">${summary.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){
-    box.innerHTML = `<div class="space-y-2"><p class="font-extrabold text-emerald-400 text-sm">MyDoctorG Clinical Snapshot (${escapeHtml(member.relation)})</p><p><b>Patient:</b> ${escapeHtml(p.name || 'Guest')} (${escapeHtml(p.age || '--')} yrs, Blood: ${escapeHtml(p.blood || '--')})</p><p><b>Vitals:</b> ${escapeHtml(vitalsStr)}</p><p><b>Allergies/History:</b> ${escapeHtml(p.history || 'None listed')}</p><p><b>Active Meds:</b> ${escapeHtml(medsStr)}</p></div>`;
-  }
-}
-
-function openMedicalIdCard(){
-  saveProfile(false);
-  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
-  const medsList = (member.medications || []).map(m => `${m.name} (${m.timing})`);
-  const aiSummary = getLatestClinicalSummaryForMember(member);
-  const vitalsStr = [v.bp ? `BP ${v.bp}` : '', v.sugar ? `Sugar ${v.sugar}` : '', v.pulse ? `${v.pulse} bpm` : ''].filter(Boolean).join(', ');
-  const historyAndVitals = [p.history || 'No known allergies', vitalsStr ? `Vitals: ${vitalsStr}` : ''].filter(Boolean).join(' • ');
-
-  document.getElementById('cardRelationTag').innerText = member.relation || 'Self';
-  document.getElementById('cardName').innerText = p.name || 'Guest Patient';
-  document.getElementById('cardMeta').innerText = `Age: ${p.age || '--'} • City: ${p.city || '--'} • Ph: ${p.phone || '--'}`;
-  document.getElementById('cardBlood').innerText = p.blood || 'O+';
-  document.getElementById('cardHistory').innerText = historyAndVitals;
-  document.getElementById('cardMeds').innerText = medsList.length ? medsList.join(', ') : 'None listed';
-  document.getElementById('cardEmergency').innerText = p.emergency || 'Not set';
-  document.getElementById('cardAiSummary').innerText = aiSummary;
-  document.getElementById('livePassStatusBadge').innerText = '● Offline Emergency QR Active (Tap below for 2-Hr Live Clinic Link)';
-  document.getElementById('livePassStatusBadge').className = 'text-[10px] text-cyan-400 font-bold mt-0.5';
-
-  const qrBox = document.getElementById('medicalQrBox');
-  qrBox.innerHTML = '';
-  new QRCode(qrBox, {
-    text: `MYDOCTORG CLINIC PASS (${member.relation})\nName: ${p.name || 'N/A'}\nBlood: ${p.blood || 'N/A'}\nAge: ${p.age || 'N/A'}\n${historyAndVitals}\nMeds: ${medsList.join('; ') || 'None'}\nSummary: ${aiSummary.slice(0, 110)}\nICE: ${p.emergency || 'N/A'}`,
-    width: 104,
-    height: 104,
-    colorDark: "#070b14",
-    colorLight: "#ffffff"
-  });
-  document.getElementById('profileModal').classList.remove('show');
-  document.getElementById('medicalIdModal').classList.add('show');
-}
-
-async function generateLiveSupabaseDoctorPass(){
-  const btn = document.getElementById('genLivePassBtn');
-  const statusEl = document.getElementById('livePassStatusBadge');
-  if (!isUserSignedUp() || !activeUser?.id) {
-    statusEl.innerText = '● Log in first to generate a cloud-hosted 2-Hr Live Link (Offline QR still works!)';
-    statusEl.className = 'text-[10px] text-amber-400 font-bold mt-0.5';
-    return;
-  }
-
-  const member = getActiveMember(), p = member.profile || {}, v = member.vitalsLog || {};
-  const bmiTxt = document.getElementById('bmiBadge')?.innerText || 'BMI: --';
-  const waterTxt = document.getElementById('waterTargetOut')?.innerText || '-- L';
-  const medsList = (member.medications || []).map(m => `${m.name} (${m.timing})`);
-  const aiSummary = getLatestClinicalSummaryForMember(member);
-  const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
-
-  btn.disabled = true;
-  const oldHtml = btn.innerHTML;
-  btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Creating Pass...';
-
-  try {
-    const payload = {
-      user_id: activeUser.id,
-      patient_name: `${p.name || member.relation} (${member.relation})`,
-      age_gender: `${p.age || '--'} yrs`,
-      blood_group: p.blood || 'O+',
-      vitals: { bmi: bmiTxt, water_target: waterTxt, bp: v.bp || '', sugar: v.sugar || '', pulse: v.pulse || '', allergies: p.history || 'None' },
-      medications: medsList,
-      ai_summary: aiSummary,
-      expires_at: expiresAt
-    };
-
-    const { data, error } = await sb.from('doctor_passes').insert([payload]).select('id').single();
-    if (error) throw error;
-
-    const passUrl = `${window.location.origin}/visit.html?token=${data.id}`;
-    const qrBox = document.getElementById('medicalQrBox');
-    qrBox.innerHTML = '';
-    new QRCode(qrBox, {
-      text: passUrl,
-      width: 104,
-      height: 104,
-      colorDark: "#070b14",
-      colorLight: "#ffffff"
+      clinic: resolved.clinic,
+      phone: resolved.phone,
+      source: resolved.source,
+      verified: resolved.verified
     });
 
-    const expTime = new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    statusEl.innerText = `● LIVE 2-Hr Clinic Pass Active • Auto-expires at ${expTime}`;
-    statusEl.className = 'text-[10px] text-emerald-400 font-extrabold mt-0.5';
-  } catch (e) {
-    statusEl.innerText = `● Cloud Pass Note: Create 'doctor_passes' table in Supabase (${e.message})`;
-    statusEl.className = 'text-[10px] text-rose-400 font-bold mt-0.5';
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = oldHtml;
-  }
-}
-
-function calcHealthPlan(){
-  const h=parseFloat(document.getElementById('vitalsHeight').value), w=parseFloat(document.getElementById('vitalsWeight').value);
-  const age=parseFloat(document.getElementById('dietAge').value)||25, gender=document.getElementById('dietGender').value;
-  const act=parseFloat(document.getElementById('dietActivity').value), goal=document.getElementById('dietGoal').value;
-  const badge=document.getElementById('bmiBadge'), bmiOut=document.getElementById('bmiResult'), waterOut=document.getElementById('waterTargetOut'), freqOut=document.getElementById('mealFreqOut'), gapOut=document.getElementById('mealGapOut'), calOut=document.getElementById('calTargetOut');
-
-  if(!w){ waterOut.innerText='-- L'; targetWaterGlasses=8; calOut.innerText='-- kcal'; }
-  else {
-    const actBonus = act > 1.55 ? 0.6 : (act > 1.2 ? 0.3 : 0);
-    const liters = ((w * 0.035) + actBonus).toFixed(1);
-    targetWaterGlasses = Math.max(4, Math.round((liters * 1000) / 250));
-    waterOut.innerText = `${liters} L`;
-    if(goal==='Muscle Gain'){ freqOut.innerText='5–6 Meals'; gapOut.innerText='Every 2.5–3 hrs'; }
-    else if(goal==='Weight Loss'){ freqOut.innerText='4 Meals'; gapOut.innerText='Every 3.5–4 hrs'; }
-    else { freqOut.innerText='3–4 Meals'; gapOut.innerText='Every 4 hrs'; }
-    if(h){
-      const bmr = (10 * w) + (6.25 * h) - (5 * age) + (gender==='Male' ? 5 : -161);
-      let tdee = Math.round(bmr * act);
-      if(goal==='Weight Loss') tdee -= 400;
-      if(goal==='Muscle Gain') tdee += 350;
-      calOut.innerText = `${tdee} kcal`;
-    }
-  }
-  updateWaterCounterUI();
-  if(!h || !w){ badge.innerText='BMI: --'; bmiOut.innerText='BMI: --'; return; }
-  const bmi=(w/((h/100)**2)).toFixed(1), status=bmi<18.5?'Underweight':bmi<25?'Normal':bmi<30?'Overweight':'Obese';
-  badge.innerText=`BMI: ${bmi} (${status})`; bmiOut.innerText=`BMI: ${bmi}`;
-}
-
-async function generateDietPlan(){
-  const member = getActiveMember(), p = member.profile || {};
-  const h=document.getElementById('vitalsHeight').value||'170', w=document.getElementById('vitalsWeight').value||'65', age=document.getElementById('dietAge').value||p.age||'25', gender=document.getElementById('dietGender').value;
-  const actText=document.getElementById('dietActivity').options[document.getElementById('dietActivity').selectedIndex].text, dietType=document.getElementById('dietType').value, goal=document.getElementById('dietGoal').value;
-  const water=document.getElementById('waterTargetOut').innerText, cals=document.getElementById('calTargetOut').innerText;
-  const allergies = p.history || 'None';
-  const contentEl=document.getElementById('dietPlanContent');
-  contentEl.innerHTML=`<div class="p-8 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin text-2xl mb-2"></i><p>Building personalized Indian diet &amp; hydration schedule for ${escapeHtml(p.name || member.relation)}...</p></div>`;
-  toggleModal('dietModal');
-  const prompt=`Create a practical, clean Indian daily diet & hydration schedule for ${p.name || 'Patient'} (${member.relation}):\n- Age: ${age}, Gender: ${gender}, Height: ${h}cm, Weight: ${w}kg\n- Activity: ${actText}, Diet Type: ${dietType}, Goal: ${goal}\n- Target Calories: ${cals}, Target Water: ${water}\n- Medical History/Allergies: ${allergies}\n\nFormat clearly with exact timestamps (Morning Hydration, Breakfast, Mid-Morning, Lunch, Evening Snack, Dinner). Keep it concise and easy to follow.`;
-  try{
-    const plan=await callAI([{role:"system",content:"You are MyDoctorG Nutrition AI. Provide clear, practical Indian diet plans with exact meal timings and water intake reminders. Use clean HTML tags like <b> and <br> without markdown asterisks."},{role:"user",content:prompt}]);
-    contentEl.innerHTML=`<div class="space-y-2 text-slate-200">${plan.replace(/\n/g,'<br>')}</div>`;
-  }catch(e){ contentEl.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
-}
-
-function saveProfile(closeAfter=true){
-  const member = getActiveMember();
-  const p = member.profile || {};
-  ['Name','Age','Blood','City','Phone','Emergency','History'].forEach(k=>p[k.toLowerCase()]=document.getElementById('profile'+k).value);
-  member.profile = p;
-  saveFamilyVault();
-  renderFamilyDropdown();
-  applyActiveMemberToUI();
-  if(closeAfter) toggleModal('profileModal');
-  if(p.city)document.getElementById('searchCity').value=p.city;
-  if(p.age)document.getElementById('dietAge').value=p.age;
-}
-
-async function callAI(msgs){
-  const r=await fetch(API_URL,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages:msgs}) });
-  const text=await r.text();
-  let d; try{ d=JSON.parse(text); }catch(e){ throw new Error("Backend /api/chat not running"); }
-  if(!r.ok) throw new Error(d.error||`HTTP ${r.status}`);
-  return d.reply;
-}
-
-async function sendChat(){
-  const inp=document.getElementById('chatInput'),box=document.getElementById('chatBox'),msg=inp.value.trim(), lang=document.getElementById('aiLangSelect')?.value || 'English';
-  const member = getActiveMember(), p = member.profile || {};
-  if(!msg)return;
-  box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-semibold self-end">${escapeHtml(msg)}</div>`;
-  inp.value=""; history.push({role:"user",content:msg});
-  saveCurrentChatSession();
-  try{
-    const memberCtx = `Active patient: ${p.name || member.relation} (${member.relation}, Age: ${p.age || 'unknown'}, Blood: ${p.blood || 'unknown'}, Allergies/History: ${p.history || 'none'}).`;
-    const rep=await callAI([{role:"system",content:`You are MyDoctorG AI. ${memberCtx} Reply in ${lang}. Give concise medical guidance tailored to this patient. If user mentions a condition, end with [SPECIALIST: EnglishSpecialtyName] else [SPECIALIST: NONE].`},...history]);
-    const match=rep.match(/\[SPECIALIST:\s*([^\]]+)\]/i);
-    if(match&&match[1]!=='NONE'){
-      showingSaved=false;
-      updateSavedBtn();
-      document.getElementById('searchSpecialty').value=match[1];
-      if(isUserSignedUp() && searchFilters.verifiedAddress) searchDocs();
-    }
-    const cleanRep=rep.replace(/\[SPECIALIST:[^\]]+\]/gi,'').trim(), safeAttr=cleanRep.replace(/'/g,"\\'").replace(/"/g,'&quot;');
-    box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-slate-200 flex justify-between items-start gap-2"><span>${escapeHtml(cleanRep)}</span><button onclick="speakText('${safeAttr}')" class="text-emerald-400/70 hover:text-emerald-300 text-xs pt-0.5 shrink-0" title="Listen"><i class="fa-solid fa-volume-high"></i></button></div>`;
-    history.push({role:"assistant",content:cleanRep});
-    saveCurrentChatSession();
-    if(autoSpeak) speakText(cleanRep);
-  }catch(e){ box.innerHTML+=`<div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
-  box.scrollTop=box.scrollHeight;
-}
-
-function checkScroll(){const el=document.getElementById('doctorResults'),btn=document.getElementById('scrollArrowBtn');if(!btn||!el)return;btn.classList.toggle('opacity-0',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));btn.classList.toggle('pointer-events-none',!(el.scrollHeight>el.clientHeight&&el.scrollTop+el.clientHeight<el.scrollHeight-20));}
-function cleanDoctorName(name) { return (name || 'Specialist').replace(/^dr\.?\s*/i, '').trim(); }
-function getSavedDocs(){ return getActiveMember().savedDocs || []; }
-function updateSavedCount(){document.getElementById('savedCount').innerText=getSavedDocs().length;}
-function updateSavedBtn(){
-  const btn=document.getElementById('savedTabBtn');
-  btn.className=showingSaved ? 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 transition' : 'text-xs font-bold px-3 py-1 rounded-full ibox text-amber-400 hover:border-amber-400 transition';
-}
-
-function toggleSavedView(){
-  showingSaved=!showingSaved; updateSavedBtn();
-  if(showingSaved) renderDoctorCards(getSavedDocs(), true); else renderDoctorCards(currentDocs, false);
-}
-
-async function toggleBookmark(idx){
-  const list=showingSaved ? getSavedDocs() : currentDocs, doc=list[idx];
-  if(!doc) return;
-  const member = getActiveMember();
-  let saved = [...(member.savedDocs || [])];
-  const docName=cleanDoctorName(doc.name), exists=saved.findIndex(s=>cleanDoctorName(s.name)===docName && s.hospital===doc.hospital);
-  if(exists>-1) {
-    saved.splice(exists,1);
-    if (sb && activeUser && activeUser.id && member.id === 'self') sb.from('saved_doctors').delete().eq('user_id', activeUser.id).eq('doctor_name', docName).eq('hospital', doc.hospital).then(()=>{});
-  } else {
-    saved.push({...doc, name: docName, savedAt: new Date().toLocaleDateString()});
-    if (sb && activeUser && activeUser.id && member.id === 'self') sb.from('saved_doctors').insert({ user_id: activeUser.id, doctor_name: docName, specialty: doc.specialty || 'Specialist', hospital: doc.hospital, address: doc.address || doc.hospital, city: doc.city || document.getElementById('searchCity')?.value || 'Bengaluru' }).then(()=>{});
-  }
-  member.savedDocs = saved;
-  saveFamilyVault();
-  updateSavedCount();
-  renderDoctorCards(showingSaved ? saved : currentDocs, showingSaved);
-}
-
-function formatDistanceLabel(rawDist) {
-  if (rawDist === undefined || rawDist === null || rawDist === '') return '';
-  const str = String(rawDist).trim();
-  return /km$/i.test(str) ? str : `${str} km`;
-}
-
-function formatFeeLabel(rawFee) {
-  if (rawFee === undefined || rawFee === null || rawFee === '') return '';
-  const str = String(rawFee).trim();
-  return /^₹|rs/i.test(str) ? str : `₹${str}`;
-}
-
-function renderDoctorCards(docs, isSavedTab){
-  const res=document.getElementById('doctorResults'), countEl=document.getElementById('docResultCount'), city=document.getElementById('searchCity').value||'', saved=getSavedDocs();
-  if(countEl) countEl.innerText = docs && docs.length ? `(${docs.length})` : '';
-  if(!docs || !docs.length){
-    res.innerHTML=`<div class="p-8 text-center text-slate-400 text-xs">${isSavedTab ? 'No bookmarked doctors yet for this member. Click the ★ icon on any doctor to save them.' : 'No specialists found strictly inside this city, range, and facility type.'}</div>`;
-    checkScroll(); return;
-  }
-  res.innerHTML=docs.map((d,i)=>{
-    const docName=cleanDoctorName(d.name), isBookmarked=saved.some(s=>cleanDoctorName(s.name)===docName && s.hospital===d.hospital);
-    const areaText = d.area || searchFilters.verifiedAddress || '';
-    const mapUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.hospital} ${areaText} ${d.address} ${d.city||city}`)}`;
-    const cardStyle=d.isTop && !isSavedTab ? 'border-blue-500/40 bg-blue-500/10' : 'border-emerald-500/30 bg-emerald-500/5';
-    const titleColor=d.isTop && !isSavedTab ? 'text-blue-300' : 'text-emerald-300';
-    const distLabel = formatDistanceLabel(d.distance_km);
-    const feeLabel = formatFeeLabel(d.fee);
-    const timingsLabel = (d.timings || '').trim();
-
-    return `
-      <div class="p-3 rounded-xl border ${cardStyle} space-y-1.5">
-        <div class="flex justify-between items-start gap-2">
-          <div class="font-bold text-xs ${titleColor} flex flex-wrap items-center gap-1.5">
-            <span>Dr. ${escapeHtml(docName)}</span>
-            ${d.isTop && !isSavedTab ? '<span class="bg-blue-500/20 text-blue-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Top Pick</span>' : ''}
-            ${distLabel ? `<span class="bg-purple-500/20 border border-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold"><i class="fa-solid fa-route mr-0.5"></i>${escapeHtml(distLabel)}</span>` : ''}
-            ${d.facility_type && !isSavedTab ? `<span class="bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.facility_type)}</span>` : ''}
-            ${d.specialty && isSavedTab ? `<span class="bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">${escapeHtml(d.specialty)}</span>` : ''}
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold flex items-center gap-1 transition" title="Open in Google Maps">
-              <i class="fa-solid fa-diamond-turn-right"></i> Maps
-            </a>
-            <button onclick="toggleBookmark(${i})" class="w-6 h-6 rounded-lg ${isBookmarked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800/80 text-slate-400 hover:text-amber-300'} flex items-center justify-center text-[11px] transition" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Doctor'}">
-              <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star"></i>
-            </button>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-200 truncate"><i class="fa-solid fa-hospital mr-1 text-slate-400"></i>${escapeHtml(d.hospital)}</p>
-        <p class="text-[11px] text-slate-400 truncate"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(d.address)}</p>
-        ${(feeLabel || timingsLabel) ? `
-          <div class="flex items-center gap-2 pt-1 border-t border-slate-800/70 text-[10px]">
-            ${feeLabel ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-extrabold shrink-0"><i class="fa-solid fa-indian-rupee-sign mr-0.5"></i>${escapeHtml(feeLabel.replace(/^₹/i, ''))} Fee</span>` : ''}
-            ${timingsLabel ? `<span class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-800 text-slate-300 font-semibold truncate"><i class="fa-regular fa-clock text-amber-400 mr-1"></i>${escapeHtml(timingsLabel)}</span>` : ''}
-          </div>
-        ` : ''}
-      </div>`;
-  }).join('');
-  setTimeout(checkScroll,100);
-}
-
-function startFindDoctorWizard() {
-  if (!isUserSignedUp()) { toggleModal('signupGateModal'); return; }
-  const savedLoc = getActiveMember()?.verifiedLocation;
-  const currentCity = (document.getElementById('searchCity')?.value || savedLoc?.city || '').trim();
-  wizardState = {
-    city: currentCity,
-    localAddress: savedLoc?.localAddress || searchFilters.localAddress || '',
-    verifiedAddress: savedLoc?.verifiedAddress || '',
-    rangeKm: savedLoc?.rangeKm || searchFilters.rangeKm || 5,
-    facilityType: savedLoc?.facilityType || searchFilters.facilityType || 'Clinic or Hospital'
-  };
-  document.getElementById('wizardCityInput').value = wizardState.city;
-  document.getElementById('wizardLocalAddressInput').value = wizardState.localAddress;
-  document.getElementById('wizardStep1Error').classList.add('hidden');
-  document.getElementById('wizardStep2Error').classList.add('hidden');
-  document.getElementById('wizardStep3Error').classList.add('hidden');
-
-  goToWizardStep(1);
-  document.getElementById('findDoctorWizardModal').classList.add('show');
-  setTimeout(() => {
-    if (!wizardState.city) document.getElementById('wizardCityInput').focus();
-    else document.getElementById('wizardLocalAddressInput').focus();
-  }, 80);
-}
-
-function goToWizardStep(stepNum) {
-  [1, 2, 3, 4].forEach(n => {
-    const el = document.getElementById('wizardStep' + n);
-    if (el) el.classList.toggle('hidden', n !== stepNum);
-  });
-  const titles = {
-    1: 'Step 1 of 4 • Enter Your City',
-    2: 'Step 2 of 4 • Enter & Verify Local Address (Strict City Check)',
-    3: 'Step 3 of 4 • Select Range (Max 5 km)',
-    4: 'Step 4 of 4 • Doctor, Clinic, or Hospital?'
-  };
-  document.getElementById('wizardStepIndicator').innerText = titles[stepNum] || '';
-
-  if (stepNum === 2) {
-    const savedLoc = getActiveMember()?.verifiedLocation;
-    const quickBox = document.getElementById('savedLocalityQuickBox');
-    const quickText = document.getElementById('savedLocalityQuickText');
-    if (savedLoc && savedLoc.verifiedAddress && quickBox && quickText) {
-      quickText.innerText = `${savedLoc.verifiedAddress} (≤${savedLoc.rangeKm || 5} km)`;
-      quickBox.classList.remove('hidden');
-    } else if (quickBox) {
-      quickBox.classList.add('hidden');
-    }
-  }
-}
-
-function confirmWizardCity() {
-  const cityVal = (document.getElementById('wizardCityInput')?.value || '').trim();
-  const errEl = document.getElementById('wizardStep1Error');
-  if (!cityVal || cityVal.length < 2) {
-    errEl.textContent = 'Please enter a valid city name first.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  errEl.classList.add('hidden');
-  wizardState.city = cityVal;
-  document.getElementById('searchCity').value = cityVal;
-  document.getElementById('wizardSelectedCityLabel').innerText = cityVal;
-  goToWizardStep(2);
-  setTimeout(() => document.getElementById('wizardLocalAddressInput').focus(), 60);
-}
-
-async function verifyLocalAddressWithGrok(city, localAddress) {
-  const cleanCity = String(city || '').trim();
-  const cleanArea = String(localAddress || '').trim();
-  const areaLower = cleanArea.toLowerCase();
-  const cityLower = cleanCity.toLowerCase();
-
-  const blockedWords = new Set(['abcd', 'abc', 'test', 'demo', 'foo', 'bar', 'xxx', 'none', 'na', 'n/a', 'mp', 'up']);
-  if (
-    cleanArea.length < 3 ||
-    blockedWords.has(areaLower) ||
-    /^(.)\1{2,}$/.test(areaLower) ||
-    !/[aeiou]/i.test(cleanArea)
-  ) {
-    return {
-      exists: false,
-      normalizedAddress: `${cleanArea}, ${cleanCity}`,
-      reason: `"${cleanArea}" is not a valid locality name inside ${cleanCity}.`
-    };
+    if (observer) observer.disconnect();
+    card.appendChild(wrapper.firstElementChild);
+    card.dataset.mydoctorgEnriched = "done";
+    attachObserver();
   }
 
-  try {
-    const r = await fetch(GROK_VERIFY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        city: cleanCity,
-        localAddress: cleanArea,
-        strictCityOnly: true,
-        provider: 'grok'
-      })
-    });
-    if (r.ok) {
-      const data = await r.json();
-      if (typeof data.exists === 'boolean') {
-        return {
-          exists: data.exists,
-          normalizedAddress: data.normalizedAddress || `${cleanArea}, ${cleanCity}`,
-          reason: data.reason || (data.exists ? `Verified inside ${cleanCity}.` : `Not found strictly inside ${cleanCity}.`)
-        };
+  function injectBookingButtonsIntoCards() {
+    const container = document.getElementById("doctorResults");
+    if (!container) return;
+    Array.from(container.children).forEach((card) => {
+      if (card instanceof HTMLElement && !card.dataset.mydoctorgEnriched) {
+        enrichCard(card);
       }
-    }
-  } catch (e) {}
-
-  const q = encodeURIComponent(`${cleanArea}, ${cleanCity}, Karnataka, India`);
-  const geoRes = await fetch(
-    `https://nominatim.openstreetmap.org/search?q=${q}&format=jsonv2&addressdetails=1&limit=8`
-  );
-  const geoList = geoRes.ok ? await geoRes.json() : [];
-
-  const isBengaluru = cityLower === 'bengaluru' || cityLower === 'bangalore';
-  const wordRegex = new RegExp(`(^|[^a-z0-9])${areaLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i');
-
-  const strictMatches = (Array.isArray(geoList) ? geoList : []).filter(item => {
-    const addr = item.address || {};
-    const cityField = String(addr.city || addr.town || addr.municipality || '').toLowerCase();
-    const districtField = String(addr.state_district || addr.county || '').toLowerCase();
-    const displayLower = String(item.display_name || '').toLowerCase();
-    const itemName = String(item.name || '').toLowerCase();
-
-    const insideCity = isBengaluru
-      ? (cityField.includes('bengaluru') || cityField.includes('bangalore') || districtField.includes('bengaluru urban'))
-      : (cityField.includes(cityLower) || displayLower.includes(`, ${cityLower}`));
-
-    const realLocalityMatch =
-      wordRegex.test(itemName) ||
-      wordRegex.test(String(addr.suburb || '')) ||
-      wordRegex.test(String(addr.neighbourhood || '')) ||
-      wordRegex.test(String(addr.quarter || '')) ||
-      wordRegex.test(String(addr.road || ''));
-
-    return insideCity && realLocalityMatch;
-  });
-
-  if (!strictMatches.length) {
-    return {
-      exists: false,
-      normalizedAddress: `${cleanArea}, ${cleanCity}`,
-      reason: `"${cleanArea}" was not found strictly inside ${cleanCity}.`
-    };
-  }
-
-  return {
-    exists: true,
-    normalizedAddress: `${cleanArea}, ${cleanCity}`,
-    reason: `Verified inside ${cleanCity}.`
-  };
-}
-
-async function verifyAndProceedAddress() {
-  const addrInput = document.getElementById('wizardLocalAddressInput');
-  const errEl = document.getElementById('wizardStep2Error');
-  const btn = document.getElementById('wizardVerifyAddrBtn');
-  const localAddr = (addrInput?.value || '').trim();
-
-  if (!localAddr || localAddr.length < 2) {
-    errEl.textContent = 'Please enter your local address (e.g., Whitefield).';
-    errEl.classList.remove('hidden');
-    return;
-  }
-
-  errEl.classList.add('hidden');
-  btn.disabled = true;
-  const oldHtml = btn.innerHTML;
-  btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Grok Checking...';
-
-  try {
-    const check = await verifyLocalAddressWithGrok(wizardState.city, localAddr);
-    if (!check.exists) {
-      errEl.textContent = `Could not verify "${localAddr}" strictly inside ${wizardState.city}. ${check.reason} Please enter a real locality inside ${wizardState.city} (like Whitefield).`;
-      errEl.classList.remove('hidden');
-      return;
-    }
-
-    wizardState.localAddress = localAddr;
-    wizardState.verifiedAddress = check.normalizedAddress;
-    saveVerifiedLocationToMember(wizardState);
-    document.getElementById('wizardVerifiedAddressLabel').innerText = `${check.normalizedAddress} (${check.reason})`;
-
-    const defaultRange = Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5));
-    wizardState.rangeKm = defaultRange;
-    document.querySelectorAll('.wizard-range-btn').forEach(b => {
-      const val = parseInt(b.textContent, 10);
-      const active = val === defaultRange;
-      b.className = active
-        ? 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold'
-        : 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
     });
-
-    goToWizardStep(3);
-  } catch (e) {
-    errEl.textContent = `Address verification failed: ${e.message}. Please try again.`;
-    errEl.classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = oldHtml;
   }
-}
 
-function selectWizardRange(km, btnEl) {
-  const safeKm = Math.min(5, Math.max(1, Number(km) || 5));
-  wizardState.rangeKm = safeKm;
-  document.getElementById('wizardStep3Error').classList.add('hidden');
-  document.querySelectorAll('.wizard-range-btn').forEach(b => {
-    b.className = 'wizard-range-btn py-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-extrabold';
+  function attachObserver() {
+    const container = document.getElementById("doctorResults");
+    if (!container) return;
+    if (!observer) {
+      observer = new MutationObserver(() => {
+        clearTimeout(enrichTimer);
+        enrichTimer = setTimeout(injectBookingButtonsIntoCards, 120);
+      });
+    }
+    observer.observe(container, { childList: true });
+  }
+
+  const fallbackHandlers = [
+    "openMedicalIdCard", "generateVisitSummary", "openSosModal",
+    "openAddFamilyMemberModal", "openLogoutConfirmModal", "openChatHistoryModal",
+    "startNewChat", "toggleAutoSpeak", "quickSymptomPrompt", "sendChat",
+    "toggleSavedView", "detectCity", "openNearbyCare", "startFindDoctorWizard",
+    "searchDocs", "openProfileModal", "calcHealthPlan", "switchFamilyMember"
+  ];
+
+  fallbackHandlers.forEach((fnName) => {
+    if (typeof window[fnName] !== "function") {
+      window[fnName] = function () {
+        console.warn(`[MyDoctorG] ${fnName}() is not defined in Part 4 yet.`);
+      };
+    }
   });
-  if (btnEl) {
-    btnEl.className = 'wizard-range-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold';
-  }
-}
 
-function confirmWizardRange() {
-  const errEl = document.getElementById('wizardStep3Error');
-  const km = Number(wizardState.rangeKm);
-  if (!km || km < 1 || km > 5) {
-    errEl.textContent = 'Select a range between 1 km and 5 km (max 5 km).';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  errEl.classList.add('hidden');
-  document.getElementById('wizardSummaryLine').innerText =
-    `${wizardState.verifiedAddress} • Within ${km} km`;
-  goToWizardStep(4);
-}
+  document.addEventListener("click", (e) => {
+    const anchor = e.target.closest("a[data-external-link]");
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (!href) return;
 
-function selectWizardFacility(facility, btnEl) {
-  wizardState.facilityType = facility;
-  document.querySelectorAll('.wizard-fac-btn').forEach(b => {
-    b.className = 'wizard-fac-btn p-2.5 rounded-xl ibox border-slate-700 hover:border-emerald-400 text-xs font-bold text-left flex items-center gap-2';
+    const capBrowser = window.Capacitor?.Plugins?.Browser;
+    if (anchor.dataset.externalLink === "wa" && capBrowser?.open) {
+      e.preventDefault();
+      capBrowser.open({ url: href });
+    }
   });
-  if (btnEl) {
-    btnEl.className = 'wizard-fac-btn p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold text-left flex items-center gap-2';
-  }
-}
 
-function finishWizardAndSearchDocs() {
-  searchFilters = {
-    city: wizardState.city,
-    localAddress: wizardState.localAddress,
-    verifiedAddress: wizardState.verifiedAddress,
-    rangeKm: Math.min(5, Math.max(1, Number(wizardState.rangeKm) || 5)),
-    facilityType: wizardState.facilityType || 'Clinic or Hospital'
-  };
-  saveVerifiedLocationToMember(searchFilters);
-  toggleModal('findDoctorWizardModal');
-  searchDocs();
-}
-
-async function searchDocs(){
-  if(!isUserSignedUp()){ toggleModal('signupGateModal'); return; }
-  const city = (searchFilters.city || document.getElementById('searchCity').value || '').trim();
-  const localArea = (searchFilters.localAddress || '').trim();
-  const rangeKm = Math.min(5, Math.max(1, Number(searchFilters.rangeKm) || 5));
-  const facilityType = searchFilters.facilityType || 'Clinic or Hospital';
-  const spec = document.getElementById('searchSpecialty').value || 'General Physician';
-  const res = document.getElementById('doctorResults');
-
-  if (!city || !localArea) {
-    startFindDoctorWizard();
-    return;
-  }
-
-  res.innerHTML=`<div class="p-6 text-center text-emerald-400"><i class="fa-solid fa-spinner animate-spin"></i> Finding ${escapeHtml(facilityType)} (${escapeHtml(spec)}) strictly inside ${escapeHtml(localArea)}, ${escapeHtml(city)} within ${rangeKm} km...</div>`;
-  try{
-    const raw=await callAI([
-      {role:"system",content:`Return ONLY valid JSON with no markdown or extra text. You MUST provide exactly 1 top_pick and 5 items in other_doctors (6 results total). Every result must be strictly inside the requested city and locality (never outside the city or in neighbouring towns/districts). Include realistic Indian consultation fees in INR (e.g., "₹500") and clinic timings (e.g., "10:00 AM – 8:00 PM"). Format: {"top_pick":{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":"","fee":"","timings":""},"other_doctors":[{"name":"","hospital":"","address":"","area":"","facility_type":"","distance_km":"","fee":"","timings":""}]}`},
-      {role:"user",content:`List 6 real ${spec} options matching facility preference "${facilityType}" strictly inside local area "${localArea}", ${city}, India (strictly inside ${city} city limits, NOT neighbouring areas) within ${rangeKm} km (maximum 5 km allowed). Include 1 top_pick + 5 in other_doctors. Keep addresses short, set distance_km up to ${rangeKm}, and include consultation fee (₹) and clinic timings.`}
-    ]);
-    const js=JSON.parse(raw.replace(/```json|```/g,'').trim());
-    currentDocs=[
-      ...(js.top_pick ? [{...js.top_pick, isTop:true, specialty:spec, city, area: js.top_pick.area || localArea, facility_type: js.top_pick.facility_type || facilityType}] : []),
-      ...(js.other_doctors||[]).map(d=>({...d, isTop:false, specialty:spec, city, area: d.area || localArea, facility_type: d.facility_type || facilityType}))
-    ];
-    if(!showingSaved) renderDoctorCards(currentDocs, false);
-  }catch(e){ res.innerHTML=`<div class="p-4 text-center text-rose-400 text-xs">Error: ${escapeHtml(e.message)}</div>`; }
-}
+  window.addEventListener("DOMContentLoaded", () => {
+    attachObserver();
+    injectBookingButtonsIntoCards();
+  });
+})();
 </script>
-<footer class="mt-auto py-6 border-t transition dark:bg-slate-950/60 dark:border-slate-900 bg-white/60 border-slate-200">
-<div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">© 2026 MyDoctorG Healthcare Systems. All rights reserved.</div>
-</footer>
 </body>
 </html>
