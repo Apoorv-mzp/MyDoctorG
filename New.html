@@ -418,10 +418,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
   <div class="grid grid-cols-2 gap-3 my-3">
     <div>
       <label class="text-xs font-bold text-slate-400">City</label>
-      <div class="relative">
-        <input id="searchCity" type="text" placeholder="e.g., Bengaluru" class="ibox w-full pl-3 pr-8 py-2.5 rounded-xl text-sm">
-        <button onclick="detectCity(true)" class="absolute right-2.5 top-3 text-emerald-400"><i id="locIcon" class="fa-solid fa-location-crosshairs"></i></button>
-      </div>
+      <input id="searchCity" type="text" value="Bengaluru" placeholder="e.g., Bengaluru" class="ibox w-full px-3 py-2.5 rounded-xl text-sm">
     </div>
     <div>
       <label class="text-xs font-bold text-slate-400">Specialty</label>
@@ -448,7 +445,9 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
   </div>
   <button onclick="showingSaved=false;updateSavedBtn();startFindDoctorWizard()" class="w-full py-2.5 rounded-xl bg-emerald-500 active:scale-[0.99] text-slate-950 font-extrabold text-sm mb-3">Find Doctor</button>
   <div id="doctorResults" onscroll="checkScroll()" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-    <div class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-2xl text-emerald-500"></i><p class="text-xs mt-2">Detecting location...</p></div>
+    <div class="p-8 text-center text-slate-400">
+      <p class="text-xs">Enter city &amp; specialty, then click <b>Find Doctor</b>.</p>
+    </div>
   </div>
   <button id="scrollArrowBtn" onclick="document.getElementById('doctorResults').scrollBy({top:220,behavior:'smooth'})" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none animate-bounce"><i class="fa-solid fa-arrow-down text-xs"></i></button>
 </div>
@@ -461,6 +460,33 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
   const VERIFIED_CACHE = new Map();
   let observer = null;
   let enrichTimer = null;
+
+  window.detectCity = function () {
+    const cityInput = document.getElementById("searchCity");
+    if (cityInput && !cityInput.value.trim()) {
+      cityInput.value = "Bengaluru";
+    }
+    return Promise.resolve(cityInput ? cityInput.value : "Bengaluru");
+  };
+
+  if (navigator.geolocation && !navigator.geolocation.__mydoctorgDisabled) {
+    const disabledGeo = {
+      __mydoctorgDisabled: true,
+      getCurrentPosition(_ok, err) {
+        if (typeof err === "function") err({ code: 1, message: "Live location disabled" });
+      },
+      watchPosition() {
+        return 0;
+      },
+      clearWatch() {}
+    };
+    try {
+      Object.defineProperty(navigator, "geolocation", {
+        value: disabledGeo,
+        configurable: true
+      });
+    } catch (_) {}
+  }
 
   window.normalizeDoctorPhone = function (raw = "", cc = DEFAULT_CC) {
     const digits = String(raw || "").replace(/\D/g, "");
@@ -654,7 +680,7 @@ main { width: 1280px; max-width: 80rem; margin: 0 auto; padding: 24px; display: 
     "openMedicalIdCard", "generateVisitSummary", "openSosModal",
     "openAddFamilyMemberModal", "openLogoutConfirmModal", "openChatHistoryModal",
     "startNewChat", "toggleAutoSpeak", "quickSymptomPrompt", "sendChat",
-    "toggleSavedView", "detectCity", "openNearbyCare", "startFindDoctorWizard",
+    "toggleSavedView", "openNearbyCare", "startFindDoctorWizard",
     "searchDocs", "openProfileModal", "calcHealthPlan", "switchFamilyMember"
   ];
 
