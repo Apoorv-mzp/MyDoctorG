@@ -1,9 +1,10 @@
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 30 * 60 * 1000;
 const cache = new Map();
 
 const OVERPASS_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
 ];
 
 module.exports = async function handler(req, res) {
@@ -17,14 +18,14 @@ module.exports = async function handler(req, res) {
 
   const cached = cache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return res.status(200).json(cached.payload);
+    return res.status(200).json({ ...cached.payload, cached: true });
   }
 
   try {
     const geoUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${city}, India`)}`;
     const geoRes = await fetch(geoUrl, {
       headers: { 'User-Agent': 'MyDoctorG/1.0 (contact@mydoctorg.app)' },
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(6000)
     });
     const geoData = await geoRes.json().catch(() => []);
     const first = Array.isArray(geoData) ? geoData[0] : null;
@@ -35,15 +36,9 @@ module.exports = async function handler(req, res) {
 
     const lat = Number(first.lat);
     const lon = Number(first.lon);
-    const radiusMeters = 6000;
+    const radiusMeters = 3500;
 
-    const query = `
-      [out:json][timeout:12];
-      (
-        nwr["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon});
-      );
-      out center 25;
-    `;
+    const query = `[out:json][timeout:8];(node["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon});way["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon}););out center 15;`;
 
     let elements = [];
     let lastError = null;
@@ -54,7 +49,7 @@ module.exports = async function handler(req, res) {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: `data=${encodeURIComponent(query)}`,
-          signal: AbortSignal.timeout(14000)
+          signal: AbortSignal.timeout(7500)
         });
         if (!overpassRes.ok) {
           lastError = `Overpass HTTP ${overpassRes.status}`;
@@ -66,6 +61,10 @@ module.exports = async function handler(req, res) {
       } catch (err) {
         lastError = err?.message || 'Overpass request failed';
       }
+    }
+
+    if (!elements.length && cached?.payload?.doctors?.length) {
+      return res.status(200).json({ ...cached.payload, stale: true, error: lastError });
     }
 
     if (!elements.length && lastError) {
@@ -103,6 +102,9 @@ module.exports = async function handler(req, res) {
     cache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, payload });
     return res.status(200).json(payload);
   } catch (err) {
+    if (cached?.payload?.doctors?.length) {
+      return res.status(200).json({ ...cached.payload, stale: true, error: err?.message });
+    }
     return res.status(200).json({ doctors: [], source: 'osm', error: err?.message || 'OSM lookup failed' });
   }
-}
+};
