@@ -7,6 +7,28 @@ const OVERPASS_ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
 ];
 
+async function fetchOverpassElements(query) {
+  const attempts = OVERPASS_ENDPOINTS.map(async (endpoint) => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `data=${encodeURIComponent(query)}`,
+      signal: AbortSignal.timeout(4500)
+    });
+    if (!res.ok) {
+      throw new Error(`Overpass HTTP ${res.status}`);
+    }
+    const data = await res.json().catch(() => ({}));
+    const elements = Array.isArray(data.elements) ? data.elements : [];
+    if (!elements.length) {
+      throw new Error('Overpass returned no elements');
+    }
+    return elements;
+  });
+
+  return Promise.any(attempts);
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -18,6 +40,7 @@ module.exports = async function handler(req, res) {
 
   const cached = cache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     return res.status(200).json({ ...cached.payload, cached: true });
   }
 
@@ -25,7 +48,7 @@ module.exports = async function handler(req, res) {
     const geoUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${city}, India`)}`;
     const geoRes = await fetch(geoUrl, {
       headers: { 'User-Agent': 'MyDoctorG/1.0 (contact@mydoctorg.app)' },
-      signal: AbortSignal.timeout(6000)
+      signal: AbortSignal.timeout(4500)
     });
     const geoData = await geoRes.json().catch(() => []);
     const first = Array.isArray(geoData) ? geoData[0] : null;
@@ -37,39 +60,9 @@ module.exports = async function handler(req, res) {
     const lat = Number(first.lat);
     const lon = Number(first.lon);
     const radiusMeters = 3500;
+    const query = `[out:json][timeout:6];(node["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon});way["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon}););out center 15;`;
 
-    const query = `[out:json][timeout:8];(node["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon});way["amenity"~"clinic|doctors|hospital"](around:${radiusMeters},${lat},${lon}););out center 15;`;
-
-    let elements = [];
-    let lastError = null;
-
-    for (const endpoint of OVERPASS_ENDPOINTS) {
-      try {
-        const overpassRes = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: `data=${encodeURIComponent(query)}`,
-          signal: AbortSignal.timeout(7500)
-        });
-        if (!overpassRes.ok) {
-          lastError = `Overpass HTTP ${overpassRes.status}`;
-          continue;
-        }
-        const overpassData = await overpassRes.json().catch(() => ({}));
-        elements = Array.isArray(overpassData.elements) ? overpassData.elements : [];
-        break;
-      } catch (err) {
-        lastError = err?.message || 'Overpass request failed';
-      }
-    }
-
-    if (!elements.length && cached?.payload?.doctors?.length) {
-      return res.status(200).json({ ...cached.payload, stale: true, error: lastError });
-    }
-
-    if (!elements.length && lastError) {
-      return res.status(200).json({ doctors: [], source: 'osm', error: lastError });
-    }
+    const elements = await fetchOverpassElements(query);
 
     const specLower = specialty.toLowerCase();
     const doctors = elements
@@ -100,9 +93,11 @@ module.exports = async function handler(req, res) {
 
     const payload = { doctors, source: 'osm' };
     cache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, payload });
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     return res.status(200).json(payload);
   } catch (err) {
     if (cached?.payload?.doctors?.length) {
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
       return res.status(200).json({ ...cached.payload, stale: true, error: err?.message });
     }
     return res.status(200).json({ doctors: [], source: 'osm', error: err?.message || 'OSM lookup failed' });
